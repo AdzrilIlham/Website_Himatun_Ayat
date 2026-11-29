@@ -50,7 +50,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('/email-otp/resend', [EmailOtpController::class, 'resend'])->name('email-otp.resend');
 
     // Setup Wajib Autentikasi Dua Faktor (hanya untuk user yang terautentikasi dan belum enroll)
-    Route::middleware(['auth', 'admin'])->group(function () {
+    Route::middleware(['auth', 'admin', 'verified', 'idle.timeout', 'remember.challenge'])->group(function () {
         Route::get('/two-factor-setup', [TwoFactorSetupController::class, 'show'])->name('two-factor-setup');
         Route::post('/two-factor-setup', [TwoFactorSetupController::class, 'confirm'])->name('two-factor-setup.confirm');
     });

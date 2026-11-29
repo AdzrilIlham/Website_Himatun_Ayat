@@ -3,9 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -171,5 +172,59 @@ class AdminAuthTest extends TestCase
         // Generic response prevents account enumeration: both return the same status message
         $responseNonExistent->assertSessionHas('status');
         $responseNonExistent->assertSessionDoesntHaveErrors();
+    }
+
+    public function test_spoofed_x_forwarded_for_header_does_not_bypass_login_throttling(): void
+    {
+        for ($i = 1; $i <= 5; $i++) {
+            $this->withHeader('X-Forwarded-For', "10.0.0.{$i}")
+                ->post('/admin/login', [
+                    'email' => 'admin@himmatunayat.org',
+                    'password' => 'wrong-pass',
+                ]);
+        }
+
+        $response = $this->withHeader('X-Forwarded-For', '10.0.0.99')
+            ->post('/admin/login', [
+                'email' => 'admin@himmatunayat.org',
+                'password' => 'wrong-pass',
+            ]);
+
+        $response->assertStatus(429);
+        $this->assertGuest();
+    }
+
+    public function test_spoofed_x_forwarded_host_does_not_poison_password_reset_link(): void
+    {
+        Notification::fake();
+
+        $admin = User::firstOrFail();
+
+        $this->withHeader('X-Forwarded-Host', 'evil.example')
+            ->post('/admin/forgot-password', [
+                'email' => $admin->email,
+            ])
+            ->assertSessionHas('status');
+
+        Notification::assertSentTo($admin, ResetPassword::class, function (ResetPassword $notification) {
+            $resetUrl = url(route('password.reset', ['token' => $notification->token, 'email' => 'admin@himmatunayat.org'], false));
+
+            return ! str_contains($resetUrl, 'evil.example');
+        });
+    }
+
+    public function test_security_headers_are_applied_to_web_responses(): void
+    {
+        $response = $this->get('/admin/login');
+
+        $response->assertStatus(200);
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        $response->assertHeader('Content-Security-Policy', "frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
+
+        $httpsResponse = $this->get('https://localhost/admin/login');
+        $httpsResponse->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
 }

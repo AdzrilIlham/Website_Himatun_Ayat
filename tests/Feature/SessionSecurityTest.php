@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Middleware\ConvertRememberToChallenge;
 use App\Http\Middleware\EnforceIdleTimeout;
+use App\Models\TrustedDevice;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -182,5 +184,74 @@ class SessionSecurityTest extends TestCase
         $response->assertRedirect();
         $this->assertDatabaseMissing('sessions', ['id' => $otherSession1]);
         $this->assertDatabaseMissing('sessions', ['id' => $otherSession2]);
+    }
+
+    public function test_remember_token_with_missing_issued_at_is_invalidated_fail_closed(): void
+    {
+        $this->admin->forceFill([
+            'remember_token_issued_at' => null,
+        ])->save();
+
+        $guard = Auth::guard('web');
+        $guard->login($this->admin, true);
+
+        $ref = new \ReflectionProperty($guard, 'viaRemember');
+        $ref->setValue($guard, true);
+
+        $middleware = new ConvertRememberToChallenge;
+        $request = Request::create('/admin/dashboard', 'GET');
+        $request->setLaravelSession(session()->driver());
+
+        $response = $middleware->handle($request, fn () => response('OK'));
+
+        $this->assertEquals(route('login'), $response->headers->get('Location'));
+        $this->assertFalse($guard->check());
+    }
+
+    public function test_password_reset_revokes_active_sessions_and_trusted_devices(): void
+    {
+        DB::table('sessions')->insert([
+            'id' => 'active-session-before-reset',
+            'user_id' => $this->admin->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'Chrome',
+            'payload' => 'payload',
+            'last_activity' => time(),
+        ]);
+
+        $device = TrustedDevice::create([
+            'user_id' => $this->admin->id,
+            'device_id' => 'device-reset-123',
+            'token_hash' => hash('sha256', 'validator'),
+            'device_name' => 'Chrome on Windows',
+            'expires_at' => now()->addDays(30),
+        ]);
+
+        (new ResetUserPassword)->reset($this->admin, [
+            'password' => 'NewSecret123!',
+            'password_confirmation' => 'NewSecret123!',
+        ]);
+
+        $this->assertDatabaseMissing('sessions', ['id' => 'active-session-before-reset']);
+        $this->assertNotNull($device->fresh()->revoked_at);
+        $this->assertNull($this->admin->fresh()->remember_token_issued_at);
+    }
+
+    public function test_two_factor_setup_enforces_verified_email_and_idle_timeout(): void
+    {
+        $unverified = User::factory()->unverified()->create();
+
+        $this->actingAs($unverified)
+            ->get(route('admin.two-factor-setup'))
+            ->assertRedirect(route('verification.notice'));
+
+        $expiredTime = time() - (EnforceIdleTimeout::TIMEOUT_SECONDS + 60);
+
+        $this->actingAs($this->admin)
+            ->withSession(['last_activity_timestamp' => $expiredTime])
+            ->get(route('admin.two-factor-setup'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
     }
 }

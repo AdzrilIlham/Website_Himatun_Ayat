@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Services\CloudflareR2Service;
+use App\Services\CloudinaryImageService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -53,7 +53,7 @@ class AnakAsuh extends Model
             ? substr($this->foto_path, 8)
             : $this->foto_path;
 
-        return app(CloudflareR2Service::class)->getPublicUrl($cleanPath);
+        return app(CloudinaryImageService::class)->publicUrl($cleanPath);
     }
 
     public function getUsiaAttribute(): ?int

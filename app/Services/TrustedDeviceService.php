@@ -88,6 +88,10 @@ class TrustedDeviceService
         ]);
 
         $cookiePayload = $deviceId.':'.$rawValidator;
+        $secureCookie = config('session.secure');
+        if ($secureCookie === null) {
+            $secureCookie = $request->isSecure() || str_starts_with((string) config('app.url'), 'https://');
+        }
 
         return Cookie::make(
             name: self::COOKIE_NAME,
@@ -95,7 +99,7 @@ class TrustedDeviceService
             minutes: self::DEVICE_EXPIRY_DAYS * 24 * 60,
             path: '/',
             domain: config('session.domain'),
-            secure: config('session.secure', false),
+            secure: (bool) $secureCookie,
             httpOnly: true,
             raw: false,
             sameSite: config('session.same_site', 'lax')

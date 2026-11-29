@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Services\CloudflareR2Service;
+use App\Services\CloudinaryImageService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -85,7 +85,7 @@ class BeritaKegiatan extends Model
         }
 
         return str_starts_with($this->gambar, 'berita/') || str_starts_with($this->gambar, 'http') || str_starts_with($this->gambar, 'storage/')
-            ? app(CloudflareR2Service::class)->getPublicUrl($this->gambar)
+            ? app(CloudinaryImageService::class)->publicUrl($this->gambar)
             : asset('images/User/'.$this->gambar);
     }
 

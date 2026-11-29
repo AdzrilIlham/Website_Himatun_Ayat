@@ -115,6 +115,8 @@ class AdminUserController extends Controller
                     'two_factor_secret' => null,
                     'two_factor_recovery_codes' => null,
                     'two_factor_confirmed_at' => null,
+                    'remember_token' => Str::random(60),
+                    'remember_token_issued_at' => null,
                 ] : []),
             ])->save();
 
@@ -122,6 +124,7 @@ class AdminUserController extends Controller
                 $admin->trustedDevices()->delete();
                 $admin->emailOtps()->delete();
                 DB::table('password_reset_tokens')->where('email', $oldEmail)->delete();
+                DB::table('sessions')->where('user_id', $admin->id)->delete();
             }
 
             SecurityAuditLog::record('admin.account_updated', auth()->user(), [

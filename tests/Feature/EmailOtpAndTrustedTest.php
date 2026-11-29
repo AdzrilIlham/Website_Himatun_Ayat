@@ -9,6 +9,7 @@ use App\Notifications\EmailOtpNotification;
 use App\Services\EmailOtpService;
 use App\Services\TrustedDeviceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -246,5 +247,41 @@ class EmailOtpAndTrustedTest extends TestCase
 
         $response->assertRedirect();
         $this->assertNotNull($device->fresh()->revoked_at);
+    }
+
+    public function test_email_otp_account_rate_limiter_blocks_across_ip_changes(): void
+    {
+        Notification::fake();
+
+        $this->otpService->generateAndSend($this->admin, 'login_new_device');
+
+        for ($i = 1; $i <= 5; $i++) {
+            $this->withSession([
+                'login.totp_passed' => true,
+                'login.id' => $this->admin->id,
+            ])->withServerVariables(['REMOTE_ADDR' => "192.0.2.{$i}"])
+                ->post(route('admin.email-otp.verify'), ['code' => '000000'])
+                ->assertSessionHasErrors('code');
+        }
+
+        $response = $this->withSession([
+            'login.totp_passed' => true,
+            'login.id' => $this->admin->id,
+        ])->withServerVariables(['REMOTE_ADDR' => '192.0.2.250'])
+            ->post(route('admin.email-otp.verify'), ['code' => '000000']);
+
+        $response->assertSessionHasErrors('code');
+        $this->assertStringContainsString('Terlalu banyak percobaan', session('errors')->first('code'));
+    }
+
+    public function test_trusted_device_cookie_sets_secure_flag_on_https_when_session_secure_is_null(): void
+    {
+        config(['session.secure' => null]);
+
+        $httpsRequest = Request::create('https://localhost/admin/email-otp', 'POST');
+        $cookie = $this->deviceService->registerCurrentDevice($httpsRequest, $this->admin);
+
+        $this->assertTrue($cookie->isSecure());
+        $this->assertTrue($cookie->isHttpOnly());
     }
 }

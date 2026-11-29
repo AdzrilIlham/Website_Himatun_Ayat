@@ -6,7 +6,7 @@ use App\Models\AnakAsuh;
 use App\Models\BeritaKegiatan;
 use App\Models\Kampanye;
 use App\Models\User;
-use App\Services\CloudflareR2Service;
+use App\Services\CloudinaryImageService;
 use App\Services\LaporanService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -91,37 +91,37 @@ class LegacyModelsAndStorageCleanupTest extends TestCase
     public function test_all_public_image_modules_store_cloudinary_references_and_remove_deleted_assets(): void
     {
         $kampanyeResponse = $this->post(route('admin.kelola-kampanye.store'), [
-            'judul' => 'Kampanye Bersama R2 Service',
+            'judul' => 'Kampanye Bersama Cloudinary',
             'kategori' => 'Dakwah & Syiar',
-            'deskripsi' => 'Deskripsi kampanye pengujian R2.',
+            'deskripsi' => 'Deskripsi kampanye pengujian Cloudinary.',
             'target_dana' => 10000000,
             'status' => 'aktif',
             'banner' => $this->cloudinaryImageReference('banner'),
         ]);
         $kampanyeResponse->assertRedirect(route('admin.kelola-kampanye.index'));
 
-        $kampanye = Kampanye::where('judul', 'Kampanye Bersama R2 Service')->firstOrFail();
+        $kampanye = Kampanye::where('judul', 'Kampanye Bersama Cloudinary')->firstOrFail();
         $this->assertNotNull($kampanye->banner_path);
         $this->assertSame($kampanye->banner_cloudinary['secure_url'], $kampanye->banner_url);
 
         $beritaResponse = $this->post(route('admin.berita.store'), [
-            'judul' => 'Berita Bersama R2 Service',
+            'judul' => 'Berita Bersama Cloudinary',
             'kategori' => 'Pendidikan',
             'tanggal_publikasi' => today()->toDateString(),
             'status' => 'tayang',
-            'ringkasan' => 'Ringkasan berita pengujian R2.',
-            'konten' => '<p>Konten berita pengujian R2.</p>',
+            'ringkasan' => 'Ringkasan berita pengujian Cloudinary.',
+            'konten' => '<p>Konten berita pengujian Cloudinary.</p>',
             'gambar' => $this->cloudinaryImageReference('gambar'),
         ]);
         $beritaResponse->assertRedirect(route('admin.berita.index'));
 
-        $berita = BeritaKegiatan::where('judul', 'Berita Bersama R2 Service')->firstOrFail();
+        $berita = BeritaKegiatan::where('judul', 'Berita Bersama Cloudinary')->firstOrFail();
         $this->assertNotNull($berita->gambar);
         $this->assertSame($berita->gambar_cloudinary['secure_url'], $berita->gambar_url);
 
         $anakResponse = $this->post(route('admin.anak-asuh.store'), [
-            'nama_lengkap' => 'Anak Asuh R2 Service',
-            'nama_panggilan' => 'Asuh R2',
+            'nama_lengkap' => 'Anak Asuh Cloudinary',
+            'nama_panggilan' => 'Asuh Cloudinary',
             'jenis_kelamin' => 'L',
             'tanggal_lahir' => '2016-01-01',
             'pendidikan_terakhir' => 'SD',
@@ -130,7 +130,7 @@ class LegacyModelsAndStorageCleanupTest extends TestCase
         ]);
         $anakResponse->assertRedirect(route('admin.anak-asuh.index'));
 
-        $anak = AnakAsuh::where('nama_lengkap', 'Anak Asuh R2 Service')->firstOrFail();
+        $anak = AnakAsuh::where('nama_lengkap', 'Anak Asuh Cloudinary')->firstOrFail();
         $this->assertNotNull($anak->foto_path);
         $this->assertSame($anak->foto_cloudinary['secure_url'], $anak->foto_url);
 
@@ -145,28 +145,38 @@ class LegacyModelsAndStorageCleanupTest extends TestCase
     }
 
     /**
-     * Poin 3 (Tambahan): Memastikan getPublicUrl dan deletePublic CloudflareR2Service menangani format path dengan baik.
+     * Poin 3 (Tambahan): Memastikan fallback URL lokal dan penghapusan aset lokal di CloudinaryImageService bekerja dengan baik.
      */
-    public function test_cloudflare_r2_service_url_and_deletion_utilities(): void
+    public function test_cloudinary_image_service_local_fallback_url_and_deletion_utilities(): void
     {
+        Storage::fake('local');
         Storage::fake('public');
-        $service = app(CloudflareR2Service::class);
+        $service = app(CloudinaryImageService::class);
 
         // Path lokal
         Storage::disk('public')->put('berita/sample.jpg', 'content');
-        $url = $service->getPublicUrl('berita/sample.jpg');
+        $url = $service->publicUrl('berita/sample.jpg');
         $this->assertNotEmpty($url);
 
         // Path dengan prefix storage/
-        $urlStorage = $service->getPublicUrl('storage/berita/sample.jpg');
+        $urlStorage = $service->publicUrl('storage/berita/sample.jpg');
         $this->assertEquals($url, $urlStorage);
 
         // URL eksternal tidak diubah
         $external = 'https://example.com/image.jpg';
-        $this->assertEquals($external, $service->getPublicUrl($external));
+        $this->assertEquals($external, $service->publicUrl($external));
 
-        // Hapus file
-        $deleted = $service->deletePublic('berita/sample.jpg');
+        // Private receipt fallback
+        Storage::disk('public')->put('bukti-transfer/sample.jpg', 'receipt');
+        $this->assertSame(Storage::disk('public')->url('bukti-transfer/sample.jpg'), $service->localPrivateUrl('bukti-transfer/sample.jpg'));
+        $this->assertSame('', $service->localPrivateUrl('bukti-transfer/missing.jpg'));
+
+        // Aset statis / URL eksternal tidak dihapus
+        $this->assertFalse($service->deleteLocalPublic('images/sample.jpg'));
+        $this->assertFalse($service->deleteLocalPublic($external));
+
+        // Hapus file lokal
+        $deleted = $service->deleteLocalPublic('berita/sample.jpg');
         $this->assertTrue($deleted);
         Storage::disk('public')->assertMissing('berita/sample.jpg');
     }
