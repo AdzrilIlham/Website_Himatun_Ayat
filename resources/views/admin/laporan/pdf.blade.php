@@ -149,13 +149,12 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th width="4%">No</th>
-                <th width="12%">Tanggal</th>
-                <th width="20%">Nama Donatur</th>
-                <th width="14%">Kontak (WA)</th>
-                <th width="22%">Program Kampanye</th>
-                <th width="15%">Nominal</th>
-                <th width="13%">Status</th>
+                <th width="5%">No</th>
+                <th width="15%">Tanggal</th>
+                <th width="26%">Nama Donatur</th>
+                <th width="28%">Program Kampanye</th>
+                <th width="14%">Nominal</th>
+                <th width="12%">Status</th>
             </tr>
         </thead>
         <tbody>
@@ -164,14 +163,13 @@
                     <td align="center">{{ $index + 1 }}</td>
                     <td>{{ $item->created_at->format('d/m/Y H:i') }}</td>
                     <td><strong>{{ $item->nama_donatur }}</strong></td>
-                    <td>{{ $item->no_whatsapp ?: '-' }}</td>
                     <td>{{ $item->kampanye?->judul ?? 'Donasi Operasional Yayasan' }}</td>
                     <td class="nominal">Rp{{ number_format($item->nominal, 0, ',', '.') }}</td>
                     <td align="center">Terverifikasi</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" align="center" style="padding: 15px; color: #888;">
+                    <td colspan="6" align="center" style="padding: 15px; color: #888;">
                         Tidak ada data donasi terverifikasi pada periode ini.
                     </td>
                 </tr>
@@ -180,7 +178,7 @@
         @if($donasi->count() > 0)
             <tfoot>
                 <tr style="background-color: #f1f5f9; font-weight: bold;">
-                    <td colspan="5" align="right" style="padding: 8px;">TOTAL KESELURUHAN:</td>
+                    <td colspan="4" align="right" style="padding: 8px;">TOTAL KESELURUHAN:</td>
                     <td class="nominal" style="padding: 8px;">Rp{{ number_format($donasi->sum('nominal'), 0, ',', '.') }}</td>
                     <td></td>
                 </tr>
