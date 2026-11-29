@@ -11,7 +11,7 @@ Aplikasi ini menghubungkan masyarakat/calon donatur dengan pengelola yayasan mel
 ## Informasi Yayasan
 - **Nama Yayasan**: Yayasan Himatun Ayat Bandung
 - **Alamat**: Jl. Cibiru Indah 7 RT/RW 04/14 Des. Cibiru Wetan, Kec. Cileunyi, Kab. Bandung
-- **Integrasi Eksternal**: Google Maps API, WhatsApp Direct API, Cloudflare R2 Storage
+- **Integrasi Eksternal**: Google Maps API, WhatsApp Direct API, Cloudinary
 
 ---
 
@@ -23,27 +23,28 @@ Aplikasi ini menghubungkan masyarakat/calon donatur dengan pengelola yayasan mel
 | **UI Components & Styling** | **Preline UI & Tailwind CSS v4** | Komponen UI modern & responsif (sidebar offcanvas drawer, modal popups, tabel responsif, stat cards, dropdown). |
 | **Interaktivitas Client-side** | **Preline JS & Alpine.js** | Interaksi drawer/modal bebas reload, instant photo preview, dan manipulasi form yang ringan dan cepat. |
 | **Build Tools** | **Vite** | Bundler aset modern berkecepatan tinggi dengan integrasi `@tailwindcss/vite`. |
-| **Cloud Storage** | **Cloudflare R2** | *Object storage* dengan *zero egress fee* untuk penyimpanan aset gambar & dokumen. |
+| **Cloud Storage** | **Cloudinary** | Penyimpanan & pengiriman aset gambar publik serta bukti transfer terautentikasi. |
 | **Laporan & Ekspor** | **DomPDF & Maatwebsite Excel** | *Engine* pembuatan laporan rekap donasi format PDF dan berkas spreadsheet Excel. |
 | **Database** | **MySQL** | Basis data relasional untuk anak asuh, kampanye, transaksi donasi, dan berita. |
 
 ---
 
-## Keamanan Penyimpanan Data (Cloudflare R2)
+## Keamanan Penyimpanan Data (Cloudinary)
 
-Sistem menerapkan prinsip pemisahan bucket untuk menjamin keamanan dan privasi donatur:
+Sistem menerapkan pemisahan folder dan tipe pengiriman untuk menjamin keamanan dan privasi donatur:
 
 ```text
-Cloudflare R2 Storage
-├── r2_public (Bucket Publik)
-│   ├── berita/        # Cover dan dokumentasi artikel
-│   ├── anak-asuh/     # Foto profil anak asuh
-│   └──> Diakses langsung melalui URL CDN publik.
+Cloudinary
+├── Delivery type: upload (Publik)
+│   ├── HimatunAyat/campaigns/ # Banner program kampanye
+│   ├── HimatunAyat/news/      # Cover dan dokumentasi artikel berita
+│   ├── HimatunAyat/anak-asuh/ # Foto profil anak asuh
+│   └──> Diakses langsung melalui URL CDN publik Cloudinary.
 │
-└── r2_private (Bucket Tertutup / Privat)
-    └── bukti-transfer/ # Foto struk / slip transfer donatur
+└── Delivery type: authenticated (Privat)
+    └── HimatunAyat/transactions/ # Foto struk / slip transfer donatur
     └──> Akses tertutup total dari publik.
-    └──> Hanya dapat diakses oleh Admin via Temporary Pre-Signed URL (kedaluwarsa dalam 10 menit).
+    └──> Hanya dapat diakses oleh Admin via Signed Download URL (kedaluwarsa dalam 5 menit).
 ```
 
 ---
@@ -71,10 +72,10 @@ Website_Himattun/
 │   ├── Providers/
 │   │   └── AppServiceProvider.php         # Provider konfigurasi pagination & app
 │   └── Services/
-│       ├── CloudflareR2Service.php        # Helper upload & signed URL Cloudflare R2
+│       ├── CloudinaryImageService.php     # Helper otorisasi upload, verifikasi, & signed URL Cloudinary
 │       └── LaporanService.php             # Kalkulasi rumus & rekapitulasi data donasi
 ├── config/
-│   └── filesystems.php                    # Konfigurasi disk r2_public & r2_private
+│   └── services.php                       # Konfigurasi kredensial Cloudinary
 ├── database/
 │   ├── migrations/                        # Skema database inti (anak asuh, donasi, dll.)
 │   └── seeders/                           # Seeder data demo & akun pengurus
@@ -150,7 +151,7 @@ production (Branch rilis stabil / live server)
 | `feature/admin-data-anak-asuh` | **Data Anak Asuh** | Modul CRUD pendataan biodata anak asuh binaan (nama, usia, jenjang pendidikan, status asuhan). |
 | `feature/admin-kelola-donasi` | **Kelola Donasi** | Pencatatan donasi masuk, verifikasi berkas bukti transfer, persetujuan status pembayaran, dan riwayat pesan donatur (KF-08, PY-03). |
 | `feature/admin-kelola-kampanye` | **Kelola Kampanye** | Pengelolaan (CRUD) program kampanye donasi, target nominal dana, deskripsi program, dan status masa berlaku kampanye (KF-07). |
-| `feature/admin-cms-berita` | **CMS Berita** | Editor penulisan artikel/kegiatan yayasan dan manajemen upload foto galeri kegiatan anak asuh ke Cloudflare R2 (KF-07, PY-01, PY-02). |
+| `feature/admin-cms-berita` | **CMS Berita** | Editor penulisan artikel/kegiatan yayasan dan manajemen upload foto galeri kegiatan anak asuh ke Cloudinary (KF-07, PY-01, PY-02). |
 | `feature/admin-laporan-ekspor` | **Laporan & Ekspor** | Rekapitulasi laporan keuangan donasi terpusat dan fasilitas ekspor data ke format PDF/Excel untuk arsip dan transparansi (KNF-02, PY-03). |
 
 ---
@@ -254,7 +255,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Sesuaikan konfigurasi database dan kredensial Cloudflare R2 di `.env`:
+Sesuaikan konfigurasi database dan kredensial Cloudinary di `.env`:
 ```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -263,14 +264,10 @@ DB_DATABASE=website_himattun
 DB_USERNAME=root
 DB_PASSWORD=
 
-# Cloudflare R2 Storage
-CLOUDFLARE_R2_ACCOUNT_ID=your-account-id
-CLOUDFLARE_R2_ACCESS_KEY_ID=your-access-key-id
-CLOUDFLARE_R2_SECRET_ACCESS_KEY=your-secret-access-key
-CLOUDFLARE_R2_ENDPOINT=https://${CLOUDFLARE_R2_ACCOUNT_ID}.r2.cloudflarestorage.com
-CLOUDFLARE_R2_BUCKET_PUBLIC=yayasan-public
-CLOUDFLARE_R2_PUBLIC_URL=https://pub-xxxxxx.r2.dev
-CLOUDFLARE_R2_BUCKET_PRIVATE=yayasan-private
+# Cloudinary (direct image uploads)
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
 ```
 
 ### 4. Migrasi Database

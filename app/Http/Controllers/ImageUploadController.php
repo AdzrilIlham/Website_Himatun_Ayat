@@ -6,7 +6,6 @@ use App\Models\AnakAsuh;
 use App\Models\BeritaKegiatan;
 use App\Models\Donasi;
 use App\Models\Kampanye;
-use App\Services\CloudflareR2Service;
 use App\Services\CloudinaryImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -47,14 +46,14 @@ class ImageUploadController extends Controller
         return response()->json($images->authorize($request, 'buktiTransfer', $donasi->id, $data['bytes'], $data['mime']));
     }
 
-    public function receipt(Donasi $donasi, CloudinaryImageService $images, CloudflareR2Service $legacyStorage): RedirectResponse
+    public function receipt(Donasi $donasi, CloudinaryImageService $images): RedirectResponse
     {
         $path = $donasi->bukti_transfer_path;
         abort_unless($path, 404);
         $url = match (true) {
             $donasi->bukti_transfer_cloudinary !== null => $images->receiptUrl($donasi->bukti_transfer_cloudinary),
             str_starts_with($path, 'images/') => asset($path),
-            default => $legacyStorage->getPrivateTemporaryUrl($path),
+            default => $images->localPrivateUrl($path),
         };
         abort_unless($url, 404);
 

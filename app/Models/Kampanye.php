@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Services\CloudflareR2Service;
+use App\Services\CloudinaryImageService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -98,6 +98,6 @@ class Kampanye extends Model
             return asset('images/kampanye/nutrisi.svg');
         }
 
-        return app(CloudflareR2Service::class)->getPublicUrl($this->banner_path);
+        return app(CloudinaryImageService::class)->publicUrl($this->banner_path);
     }
 }

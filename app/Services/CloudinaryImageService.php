@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -180,8 +181,55 @@ class CloudinaryImageService
         if ($asset !== null) {
             $this->deleteAsset($asset);
         } else {
-            app(CloudflareR2Service::class)->deletePublic($path);
+            $this->deleteLocalPublic($path);
         }
+    }
+
+    public function publicUrl(?string $path): string
+    {
+        if (empty($path)) {
+            return '';
+        }
+
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return $path;
+        }
+
+        $cleanPath = Str::startsWith($path, 'storage/') ? Str::after($path, 'storage/') : $path;
+
+        if (Storage::disk('public')->exists($cleanPath)) {
+            return Storage::disk('public')->url($cleanPath);
+        }
+
+        return asset('storage/'.$cleanPath);
+    }
+
+    public function localPrivateUrl(string $path, int $minutes = 10): string
+    {
+        if (Storage::disk('local')->exists($path)) {
+            return Storage::disk('local')->temporaryUrl($path, now()->addMinutes($minutes));
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            return Storage::disk('public')->url($path);
+        }
+
+        return '';
+    }
+
+    public function deleteLocalPublic(?string $path): bool
+    {
+        if (empty($path) || Str::startsWith($path, ['http://', 'https://', 'images/'])) {
+            return false;
+        }
+
+        $cleanPath = Str::startsWith($path, 'storage/') ? Str::after($path, 'storage/') : $path;
+
+        if (Storage::disk('public')->exists($cleanPath)) {
+            return Storage::disk('public')->delete($cleanPath);
+        }
+
+        return false;
     }
 
     public function deleteAsset(array $asset): void
