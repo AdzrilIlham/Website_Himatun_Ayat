@@ -436,7 +436,7 @@
                             <div class="min-w-0">
                                 {{-- Tanggal di luar bulan aktif (Redup / Disabled) --}}
                                 <template x-if="!cell.isCurrentMonth">
-                                    <div class="flex aspect-square sm:aspect-auto sm:min-h-22 flex-col items-center justify-center sm:items-start sm:justify-between rounded-xl sm:rounded-2xl bg-slate-50/70 p-1 sm:p-2.5 select-none opacity-50">
+                                    <div class="flex aspect-square sm:aspect-auto sm:min-h-28 flex-col items-center justify-center sm:items-start sm:justify-between rounded-xl sm:rounded-2xl bg-slate-50/70 p-2 sm:p-3 select-none opacity-40">
                                         <span class="sm:hidden text-xs font-semibold text-muted-foreground tabular leading-none" x-text="cell.day"></span>
                                         <span class="hidden sm:inline text-xs font-semibold text-muted-foreground tabular leading-none" x-text="cell.outsideLabel"></span>
                                     </div>
@@ -445,48 +445,41 @@
                                 {{-- Tanggal dengan status ADA KEGIATAN TERJADWAL --}}
                                 <template x-if="cell.isCurrentMonth && cell.events && cell.events.length > 0">
                                     <button type="button"
-                                            @click="handleDateClick(cell)"
-                                            class="group relative flex aspect-square sm:aspect-auto sm:min-h-22 w-full min-w-0 flex-col items-center justify-center sm:items-stretch sm:justify-between rounded-xl sm:rounded-2xl p-1 sm:p-2.5 text-center sm:text-left transition duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
-                                            :class="highlightedDateIso === cell.dateIso
-                                                ? 'bg-brand-700 text-white shadow-md ring-2 ring-brand-700 ring-offset-1 sm:ring-offset-2'
-                                                : 'border-2 border-brand-400 bg-brand-50 text-brand-950 hover:bg-brand-100/80 hover:shadow-xs'">
+                                            @click="!cell.isPast && handleDateClick(cell)"
+                                            class="group relative flex aspect-square sm:aspect-auto sm:min-h-28 w-full min-w-0 flex-col items-center justify-center sm:items-stretch sm:justify-between rounded-xl sm:rounded-2xl p-2 sm:p-3 text-center sm:text-left transition duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
+                                            :class="cell.isPast 
+                                                ? 'bg-slate-100/70 border border-slate-200 opacity-60 cursor-not-allowed'
+                                                : (highlightedDateIso === cell.dateIso
+                                                    ? 'bg-brand-700 text-white shadow-md ring-2 ring-brand-700 ring-offset-1 sm:ring-offset-2'
+                                                    : 'border-2 border-brand-400 bg-brand-50 text-brand-950 hover:bg-brand-100/80 hover:shadow-xs')">
 
-                                        {{-- TAMPILAN MOBILE (< 640px): Angka Tanggal di Tengah + Indikator Titik Jumlah Agenda (Tanpa Teks Terpotong) --}}
-                                        <div class="flex sm:hidden flex-col items-center justify-center gap-1">
+                                        {{-- TAMPILAN MOBILE (< 640px): Angka Tanggal di Tengah --}}
+                                        <div class="flex sm:hidden flex-col items-center justify-center">
                                             <span class="text-xs font-extrabold tabular leading-none"
-                                                  :class="highlightedDateIso === cell.dateIso ? 'text-white' : 'text-brand-950'"
+                                                  :class="highlightedDateIso === cell.dateIso ? 'text-white' : (cell.isSunday ? 'text-danger' : 'text-brand-950')"
                                                   x-text="cell.day"></span>
-                                            <div class="flex items-center justify-center gap-1">
-                                                <template x-for="dotIdx in Math.min(cell.events.length, 3)" :key="dotIdx">
-                                                    <span class="size-1.5 rounded-full"
-                                                          :class="highlightedDateIso === cell.dateIso ? 'bg-amber-300' : 'bg-brand-700'"></span>
-                                                </template>
-                                            </div>
                                         </div>
 
                                         {{-- TAMPILAN TABLET & DESKTOP (>= 640px) --}}
                                         <div class="hidden sm:flex w-full items-center justify-between gap-1">
                                             <span class="text-sm font-extrabold tabular leading-none"
-                                                  :class="highlightedDateIso === cell.dateIso ? 'text-white' : 'text-brand-950'"
+                                                  :class="highlightedDateIso === cell.dateIso ? 'text-white' : (cell.isSunday ? 'text-danger' : 'text-brand-950')"
                                                   x-text="cell.day"></span>
-
                                             <template x-if="cell.events.length === 1">
-                                                <span class="size-2.5 rounded-full shrink-0"
+                                                <span class="size-2 rounded-full shrink-0"
                                                       :class="highlightedDateIso === cell.dateIso ? 'bg-amber-300' : 'bg-brand-700'"></span>
                                             </template>
-
                                             <template x-if="cell.events.length > 1">
-                                                <span class="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1.5 text-[9px] font-extrabold leading-none whitespace-nowrap tabular shadow-2xs"
+                                                <span class="inline-flex h-4 items-center justify-center rounded-full px-1.5 text-[9px] font-extrabold leading-none tabular shadow-2xs"
                                                       :class="highlightedDateIso === cell.dateIso
                                                           ? 'bg-amber-300 text-brand-950'
                                                           : 'bg-amber-300/90 text-brand-950'"
-                                                      :title="cell.events.length + ' agenda terjadwal di tanggal ini'"
-                                                      x-text="cell.events.length + ' Agenda'"></span>
+                                                      x-text="cell.events.length"></span>
                                             </template>
                                         </div>
 
                                         <div class="hidden sm:block mt-2 w-full min-w-0">
-                                            <span class="flex w-full items-center justify-center gap-1 truncate rounded-full px-2 py-0.5 text-[10px] font-bold leading-tight shadow-2xs transition"
+                                            <span class="flex w-full items-center justify-center gap-1 truncate rounded-full px-2 py-1 text-[10px] font-bold leading-tight shadow-2xs transition"
                                                   :class="highlightedDateIso === cell.dateIso
                                                       ? 'bg-white text-brand-900'
                                                       : 'bg-brand-700 text-white group-hover:bg-brand-800'">
@@ -499,18 +492,20 @@
                                     </button>
                                 </template>
 
-                                {{-- Tanggal dengan status SLOT TERSEDIA / JADWAL TERBUKA --}}
+                                {{-- Tanggal dengan status SLOT TERSEDIA / JADWAL TERBUKA atau SUDAH LEWAT --}}
                                 <template x-if="cell.isCurrentMonth && (!cell.events || cell.events.length === 0)">
                                     <button type="button"
-                                            @click="handleDateClick(cell)"
-                                            class="group flex aspect-square sm:aspect-auto sm:min-h-22 w-full min-w-0 flex-col items-center justify-center sm:items-stretch sm:justify-between rounded-xl sm:rounded-2xl border border-slate-200/80 bg-white p-1 sm:p-2.5 text-center sm:text-left transition duration-150 hover:border-brand-300 hover:bg-brand-50/40 hover:shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700/40">
+                                            @click="!cell.isPast && handleDateClick(cell)"
+                                            class="group flex aspect-square sm:aspect-auto sm:min-h-28 w-full min-w-0 flex-col items-center justify-center sm:items-stretch sm:justify-between rounded-xl sm:rounded-2xl border p-2 sm:p-3 transition duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
+                                            :class="cell.isPast 
+                                                ? 'bg-slate-200/70 border-slate-300 opacity-60 cursor-not-allowed' 
+                                                : 'border-emerald-300 bg-emerald-50/40 hover:border-emerald-500 hover:bg-emerald-100/60'">
 
-                                        {{-- TAMPILAN MOBILE (< 640px): Angka Tanggal Bersih di Tengah + Titik Halus --}}
-                                        <div class="flex sm:hidden flex-col items-center justify-center gap-1">
+                                        {{-- TAMPILAN MOBILE (< 640px): Angka Tanggal Bersih di Tengah --}}
+                                        <div class="flex sm:hidden flex-col items-center justify-center">
                                             <span class="text-xs font-bold tabular leading-none"
                                                   :class="cell.isSunday ? 'text-danger' : 'text-brand-950'"
                                                   x-text="cell.day"></span>
-                                            <span class="size-1 rounded-full bg-slate-200 transition group-hover:bg-brand-400"></span>
                                         </div>
 
                                         {{-- TAMPILAN TABLET & DESKTOP (>= 640px) --}}
@@ -518,12 +513,16 @@
                                             <span class="text-sm font-bold tabular leading-none"
                                                   :class="cell.isSunday ? 'text-danger' : 'text-brand-950'"
                                                   x-text="cell.day"></span>
-                                            <span class="size-2 rounded-full bg-slate-200 shrink-0 transition group-hover:bg-brand-400"></span>
+                                            <span class="size-2 rounded-full shrink-0"
+                                                  :class="cell.isPast ? 'bg-slate-400' : 'bg-emerald-500'"></span>
                                         </div>
 
                                         <div class="hidden sm:block mt-2 w-full min-w-0">
-                                            <span class="block w-full truncate rounded-md border border-slate-100 bg-slate-50 px-1.5 py-0.5 text-center text-[10px] font-medium text-muted-foreground transition group-hover:border-brand-200 group-hover:bg-brand-100/70 group-hover:text-brand-800">
-                                                Slot Tersedia
+                                            <span class="block w-full truncate rounded-md border px-1.5 py-1 text-center text-[10px] font-bold transition"
+                                                  :class="cell.isPast 
+                                                      ? 'bg-slate-300/80 text-slate-700 border-slate-400/60' 
+                                                      : 'text-emerald-900 bg-emerald-200/95 border-emerald-300 shadow-xs'">
+                                                <span x-text="cell.isPast ? 'Lewat' : 'Tersedia'"></span>
                                             </span>
                                         </div>
                                     </button>
@@ -837,7 +836,7 @@
                     {{-- 2. Nama Pemohon/Komunitas/Lembaga --}}
                     <div>
                         <label for="form-nama-pemohon" class="block text-xs sm:text-sm font-bold text-foreground mb-1.5">
-                            Nama Pemohon/Komunitas/Lembaga
+                            Nama Pemohon/Komunitas/Lembaga <span class="text-danger">*</span>
                         </label>
                         <input id="form-nama-pemohon"
                                type="text"
@@ -855,7 +854,7 @@
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <label for="form-nomor-wa" class="block text-xs sm:text-sm font-bold text-foreground mb-1.5">
-                                Nomor WhatsApp
+                                Nomor WhatsApp <span class="text-danger">*</span>
                             </label>
                             <input id="form-nomor-wa"
                                    type="tel"
@@ -872,7 +871,7 @@
 
                         <div>
                             <label for="form-jenis-kegiatan" class="block text-xs sm:text-sm font-bold text-foreground mb-1.5">
-                                Jenis Kegiatan
+                                Jenis Kegiatan <span class="text-danger">*</span>
                             </label>
                             <div class="relative">
                                 <select id="form-jenis-kegiatan"
@@ -900,7 +899,7 @@
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                                 <label for="form-waktu-mulai" class="block text-xs sm:text-sm font-bold text-foreground mb-1.5">
-                                    Waktu Mulai
+                                    Waktu Mulai <span class="text-danger">*</span>
                                 </label>
                                 <div class="relative">
                                     <select id="form-waktu-mulai"
@@ -923,7 +922,7 @@
 
                             <div>
                                 <label for="form-waktu-selesai" class="block text-xs sm:text-sm font-bold text-foreground mb-1.5">
-                                    Waktu Selesai
+                                    Waktu Selesai <span class="text-danger">*</span>
                                 </label>
                                 <div class="relative">
                                     <select id="form-waktu-selesai"
@@ -950,7 +949,7 @@
                     {{-- 6. Rencana Kegiatan/Kebutuhan Fasilitas --}}
                     <div>
                         <label for="form-rencana-kegiatan" class="block text-xs sm:text-sm font-bold text-foreground mb-1.5">
-                            Rencana Kegiatan/Kebutuhan Fasilitas
+                            Rencana Kegiatan/Kebutuhan Fasilitas <span class="text-danger">*</span>
                         </label>
                         <textarea id="form-rencana-kegiatan"
                                   rows="3"
@@ -1250,6 +1249,9 @@
                         const dd = String(day).padStart(2, '0');
                         const dateIso = year + '-' + mm + '-' + dd;
                         const jsDate = new Date(year, month, day);
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        const isPast = jsDate < today;
                         const isSunday = jsDate.getDay() === 0;
                         const matchedEvents = this.getEventsForDate(dateIso);
                         const matchedEvent = matchedEvents[0] || null;
@@ -1259,13 +1261,14 @@
                             day: day,
                             outsideLabel: String(day),
                             isCurrentMonth: true,
+                            isPast: isPast,
                             isSunday: isSunday,
                             dateIso: dateIso,
                             dateFormatted: fullDayNames[jsDate.getDay()] + ', ' + day + ' ' + monthNames[month] + ' ' + year,
                             dateShortFormatted: day + ' ' + monthNames[month] + ' ' + year,
                             event: matchedEvent,
                             events: matchedEvents,
-                            hasAvailableSlot: this.getAvailableStartHoursForDate(dateIso).length > 0
+                            hasAvailableSlot: !isPast && this.getAvailableStartHoursForDate(dateIso).length > 0
                         });
                     }
 
