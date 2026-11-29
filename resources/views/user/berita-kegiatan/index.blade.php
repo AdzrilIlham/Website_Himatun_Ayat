@@ -482,7 +482,7 @@
                                             <span class="flex w-full items-center justify-center gap-1 truncate rounded-full px-2 py-1 text-[10px] font-bold leading-tight shadow-2xs transition"
                                                   :class="highlightedDateIso === cell.dateIso
                                                       ? 'bg-white text-brand-900'
-                                                      : 'bg-brand-700 text-white group-hover:bg-brand-800'">
+                                                      : (cell.event && cell.event.is_pending ? 'bg-amber-500 text-white group-hover:bg-amber-600' : 'bg-brand-700 text-white group-hover:bg-brand-800')">
                                                 <svg class="size-2.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                                     <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
                                                 </svg>
@@ -537,6 +537,10 @@
                             <span class="inline-flex items-center gap-2 font-medium text-brand-900">
                                 <span class="size-2.5 rounded-full bg-brand-700"></span>
                                 <span>Ada Kegiatan Terjadwal (Klik untuk rincian)</span>
+                            </span>
+                            <span class="inline-flex items-center gap-2 font-medium text-amber-800">
+                                <span class="size-2.5 rounded-full bg-amber-500"></span>
+                                <span>Sudah Dibooking (Menunggu ACC Admin)</span>
                             </span>
                             <span class="inline-flex items-center gap-2">
                                 <span class="size-2.5 rounded-full border border-slate-300 bg-white"></span>
@@ -630,13 +634,20 @@
                             <template x-for="ev in currentMonthEvents" :key="ev.id">
                                 <button type="button"
                                         @click="openEventDetail(ev)"
-                                        class="flex w-full items-center justify-between gap-2.5 rounded-xl border border-brand-100 bg-brand-50/50 px-3 py-2 text-left transition hover:border-brand-300 hover:bg-brand-100/60 cursor-pointer">
+                                        :class="ev.is_pending ? 'border-amber-200 bg-amber-50/70 hover:border-amber-300 hover:bg-amber-100/60' : 'border-brand-100 bg-brand-50/50 hover:border-brand-300 hover:bg-brand-100/60'"
+                                        class="flex w-full items-center justify-between gap-2.5 rounded-xl border px-3 py-2 text-left transition cursor-pointer">
                                     <div class="flex items-center gap-2.5 min-w-0">
-                                        <span class="flex size-8 shrink-0 flex-col items-center justify-center rounded-lg bg-brand-700 text-white font-extrabold text-xs tabular"
+                                        <span :class="ev.is_pending ? 'bg-amber-500' : 'bg-brand-700'"
+                                              class="flex size-8 shrink-0 flex-col items-center justify-center rounded-lg text-white font-extrabold text-xs tabular"
                                               x-text="ev.day"></span>
                                         <div class="min-w-0">
                                             <p class="truncate text-xs font-bold text-brand-900" x-text="ev.title"></p>
-                                            <p class="truncate text-[11px] text-muted-foreground-1" x-text="ev.time"></p>
+                                            <p class="truncate text-[11px] text-muted-foreground-1">
+                                                <span x-text="ev.time"></span>
+                                                <template x-if="ev.is_pending">
+                                                    <span class="ml-1 font-semibold text-amber-700">• Menunggu ACC</span>
+                                                </template>
+                                            </p>
                                         </div>
                                     </div>
                                     <svg class="size-4 shrink-0 text-brand-700" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -698,10 +709,18 @@
                 <div class="space-y-6">
                     <template x-for="(evItem, idx) in selectedDateEvents" :key="evItem.id || idx">
                         <div :class="idx > 0 ? 'border-t border-border-line-1 pt-5' : ''">
-                            <template x-if="selectedDateEvents.length > 1">
-                                <span class="mb-1.5 inline-flex items-center rounded-full bg-brand-700 px-2.5 py-0.5 text-[10px] font-bold text-white"
-                                      x-text="'Agenda #' + (idx + 1)"></span>
-                            </template>
+                            <div class="mb-2 flex flex-wrap items-center gap-1.5">
+                                <template x-if="selectedDateEvents.length > 1">
+                                    <span class="inline-flex items-center rounded-full bg-brand-700 px-2.5 py-0.5 text-[10px] font-bold text-white"
+                                          x-text="'Agenda #' + (idx + 1)"></span>
+                                </template>
+                                <template x-if="evItem.is_pending">
+                                    <span class="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                        <span class="size-1.5 rounded-full bg-amber-500"></span>
+                                        <span>Sudah Dibooking • Menunggu ACC Admin</span>
+                                    </span>
+                                </template>
+                            </div>
 
                             <h3 class="text-xl sm:text-2xl font-extrabold leading-snug text-foreground"
                                 x-text="evItem.title"></h3>
@@ -798,27 +817,34 @@
                     Slot tanggal ini masih terbuka! Silakan lengkapi formulir singkat di bawah untuk mengajukan agenda bersama santri asuh.
                 </p>
 
-                {{-- Info Jadwal Terisi pada Tanggal Ini (Jika sudah ada kegiatan di hari yang sama) --}}
+                {{-- Info Jadwal Terisi / Terbooking pada Tanggal Ini --}}
                 <template x-if="selectedDateEvents.length > 0">
-                    <div class="mt-4 rounded-2xl border border-brand-200 bg-brand-50/80 p-3.5 sm:p-4">
-                        <p class="text-xs font-extrabold text-brand-900">
-                            Agenda Terjadwal di Tanggal Ini (Wajib Jeda Minimal 1 Jam):
+                    <div class="mt-4 rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 sm:p-4">
+                        <p class="text-xs font-extrabold text-amber-950">
+                            Slot Jam yang Sudah Terisi / Dibooking di Tanggal Ini:
                         </p>
-                        <ul class="mt-1.5 space-y-1 text-xs text-brand-800">
+                        <ul class="mt-1.5 space-y-1.5 text-xs text-amber-900">
                             <template x-for="(ev, idx) in selectedDateEvents" :key="'form-ev-' + (ev.id || idx)">
                                 <li class="flex items-center gap-2">
-                                    <span class="size-1.5 rounded-full bg-brand-700 shrink-0"></span>
-                                    <span class="font-bold" x-text="ev.time"></span>
+                                    <span class="size-1.5 rounded-full shrink-0"
+                                          :class="ev.is_pending ? 'bg-amber-500' : 'bg-brand-700'"></span>
+                                    <span class="font-bold shrink-0" x-text="ev.time"></span>
                                     <span class="text-muted-foreground-1">—</span>
-                                    <span class="truncate font-medium" x-text="ev.title"></span>
+                                    <span class="truncate font-medium"
+                                          x-text="ev.is_pending ? 'Sudah ada yang booking (Menunggu ACC Admin)' : ev.title"></span>
                                 </li>
                             </template>
                         </ul>
-                        <p class="mt-2 text-[11px] leading-relaxed text-muted-foreground-2">
-                            Pilihan <strong>Waktu Mulai</strong> dan <strong>Waktu Selesai</strong> di bawah telah disesuaikan otomatis agar memiliki jeda minimal 1 jam dari kegiatan di atas.
+                        <p class="mt-2 text-[11px] leading-relaxed text-amber-900/80">
+                            Jam yang sudah dibooking (termasuk <strong>jeda minimal 1 jam</strong>) otomatis dikunci pada pilihan <strong>Waktu Mulai</strong> dan <strong>Waktu Selesai</strong> di bawah.
                         </p>
                     </div>
                 </template>
+
+                {{-- Alert Error dari Server (misal bentrok karena bersamaan submit) --}}
+                <div x-show="formErrors.server" x-cloak class="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700">
+                    <span x-text="formErrors.server"></span>
+                </div>
 
                 <form @submit.prevent="submitFormToConfirm()" class="mt-5 space-y-4" novalidate>
                     {{-- 1. Tanggal Terpilih (Readonly) --}}
@@ -1103,7 +1129,8 @@
                     waktuSelesai: '',
                     waktuPelaksanaan: '',
                     jenisKegiatan: '',
-                    rencanaKegiatan: ''
+                    rencanaKegiatan: '',
+                    server: ''
                 },
 
                 parseEventTimeRange(timeStr) {
@@ -1396,7 +1423,8 @@
                         waktuSelesai: '',
                         waktuPelaksanaan: '',
                         jenisKegiatan: '',
-                        rencanaKegiatan: ''
+                        rencanaKegiatan: '',
+                        server: ''
                     };
                 },
 
@@ -1555,6 +1583,7 @@
 
                 async confirmFormSubmission() {
                     this.syncWaktuPelaksanaan();
+                    this.formErrors.server = '';
                     try {
                         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
                         const response = await fetch('{{ route('pengajuan-kegiatan.store') }}', {
@@ -1575,11 +1604,24 @@
                                 rencana_kegiatan: this.formData.rencanaKegiatan
                             })
                         });
+
+                        const data = await response.json().catch(() => ({}));
+
                         if (!response.ok) {
-                            console.error('Gagal menyimpan pengajuan (HTTP ' + response.status + '):', await response.text());
+                            this.formErrors.server = data.message || 'Gagal mengirim pengajuan. Silakan periksa kembali jadwal yang dipilih.';
+                            this.modalState = 'form';
+                            return;
+                        }
+
+                        if (data.event) {
+                            this.events.push(data.event);
+                            this.selectedDateEvents = this.getEventsForDate(this.formData.tanggalIso);
                         }
                     } catch (e) {
                         console.error('Gagal menyimpan pengajuan ke database:', e);
+                        this.formErrors.server = 'Terjadi gangguan koneksi. Silakan coba lagi.';
+                        this.modalState = 'form';
+                        return;
                     }
 
                     this.modalState = 'whatsapp';

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Admin\PengajuanKegiatanController as AdminPengajuanController;
 use App\Models\BeritaKegiatan;
 use App\Models\PengajuanKegiatan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -53,8 +55,23 @@ class BeritaKegiatanController extends Controller
             ->map(fn (BeritaKegiatan $kegiatan) => $this->formatKalenderKegiatan($kegiatan))
             ->values();
 
-        if ($calendarEvents->isEmpty()) {
+        $pendingEvents = collect();
+        PengajuanKegiatan::ensureTableExists();
+        if (Schema::hasTable('pengajuan_kegiatans')) {
+            $pendingEvents = PengajuanKegiatan::query()
+                ->where('status', 'menunggu')
+                ->whereDate('tanggal', '>=', $startOfCurrentMonth)
+                ->orderBy('tanggal')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (PengajuanKegiatan $pengajuan) => $this->formatPendingPengajuanKalender($pengajuan))
+                ->values();
+        }
+
+        if ($calendarEvents->isEmpty() && $pendingEvents->isEmpty()) {
             $calendarEvents = collect($this->defaultKalenderKegiatan());
+        } else {
+            $calendarEvents = $calendarEvents->concat($pendingEvents)->values();
         }
 
         $events = $calendarEvents;
@@ -78,16 +95,117 @@ class BeritaKegiatanController extends Controller
 
         PengajuanKegiatan::ensureTableExists();
 
-        $pengajuan = PengajuanKegiatan::create([
-            ...$validated,
-            'status' => 'menunggu',
-        ]);
+        $newRange = AdminPengajuanController::parseTimeRange($validated['waktu']);
+        $tanggalIso = \Carbon\Carbon::parse($validated['tanggal'])->toDateString();
+
+        $result = DB::transaction(function () use ($validated, $newRange, $tanggalIso) {
+            // 1. Cek bentrok dengan agenda yang sudah resmi terjadwal di kalender (jeda minimal 1 jam)
+            $scheduledQuery = BeritaKegiatan::query()
+                ->where('status', 'tayang')
+                ->whereDate('tanggal', $tanggalIso);
+
+            if (Schema::hasColumn('berita_kegiatans', 'terjadwal_di_kalender')) {
+                $scheduledQuery->where('terjadwal_di_kalender', true);
+            }
+
+            foreach ($scheduledQuery->get(['id', 'judul', 'waktu_teks']) as $ev) {
+                $evRange = AdminPengajuanController::parseTimeRange($ev->waktu_teks);
+                if (! $newRange || ! $evRange || ! $this->hasMinimumOneHourGap($newRange, $evRange)) {
+                    return [
+                        'conflict' => true,
+                        'message' => 'Maaf, rentang waktu tersebut bentrok dengan agenda yang sudah terjadwal (wajib jeda minimal 1 jam). Silakan pilih jam lain yang tersedia.',
+                    ];
+                }
+            }
+
+            // 2. Cek bentrok dengan pengajuan lain yang sedang menunggu ACC admin (first-come, first-served)
+            $pendingSameDate = PengajuanKegiatan::query()
+                ->where('status', 'menunggu')
+                ->whereDate('tanggal', $tanggalIso)
+                ->lockForUpdate()
+                ->get(['id', 'waktu', 'jenis_kegiatan']);
+
+            foreach ($pendingSameDate as $pending) {
+                $pendingRange = AdminPengajuanController::parseTimeRange($pending->waktu);
+                if (! $newRange || ! $pendingRange || ! $this->hasMinimumOneHourGap($newRange, $pendingRange)) {
+                    return [
+                        'conflict' => true,
+                        'message' => 'Maaf, slot jam tersebut sudah dibooking oleh pihak lain dan sedang menunggu ACC admin. Silakan pilih jam lain yang tersedia.',
+                    ];
+                }
+            }
+
+            $pengajuan = PengajuanKegiatan::create([
+                ...$validated,
+                'tanggal' => $tanggalIso,
+                'status' => 'menunggu',
+            ]);
+
+            return [
+                'conflict' => false,
+                'pengajuan' => $pengajuan,
+            ];
+        });
+
+        if ($result['conflict']) {
+            return response()->json([
+                'success' => false,
+                'message' => $result['message'],
+                'errors' => [
+                    'waktu' => [$result['message']],
+                ],
+            ], 422);
+        }
+
+        /** @var PengajuanKegiatan $pengajuan */
+        $pengajuan = $result['pengajuan'];
 
         return response()->json([
             'success' => true,
             'id' => $pengajuan->id,
-            'message' => 'Pengajuan kegiatan berhasil disimpan.',
+            'message' => 'Pengajuan kegiatan berhasil disimpan dan slot waktu Anda telah dibooking sambil menunggu ACC admin.',
+            'event' => $this->formatPendingPengajuanKalender($pengajuan),
         ]);
+    }
+
+    /**
+     * Pastikan dua rentang waktu memiliki jeda minimal 1 jam (60 menit).
+     *
+     * @param  array{start: float, end: float}  $rangeA
+     * @param  array{start: float, end: float}  $rangeB
+     */
+    private function hasMinimumOneHourGap(array $rangeA, array $rangeB): bool
+    {
+        $finishesBefore = $rangeA['end'] <= ($rangeB['start'] - 1);
+        $startsAfter = $rangeA['start'] >= ($rangeB['end'] + 1);
+
+        return $finishesBefore || $startsAfter;
+    }
+
+    /**
+     * Format pengajuan yang berstatus menunggu ACC menjadi slot ter-booking di kalender publik.
+     *
+     * @return array<string, mixed>
+     */
+    private function formatPendingPengajuanKalender(PengajuanKegiatan $pengajuan): array
+    {
+        return [
+            'id' => 'pending-' . $pengajuan->id,
+            'date_iso' => $pengajuan->tanggal->toDateString(),
+            'day' => (int) $pengajuan->tanggal->format('j'),
+            'month' => (int) $pengajuan->tanggal->format('n') - 1,
+            'year' => (int) $pengajuan->tanggal->format('Y'),
+            'date_formatted' => $pengajuan->tanggal->locale('id')->translatedFormat('l, j F Y'),
+            'title' => 'Sudah Dibooking • ' . $pengajuan->jenis_kegiatan,
+            'badge_title' => 'Dibooking (Menunggu ACC)',
+            'organizer' => 'Sudah Dibooking (Menunggu ACC Admin)',
+            'time' => $pengajuan->waktu ?: '08.00 - 12.00 WIB',
+            'location' => 'Asrama Yayasan Himmatun Ayat Bandung',
+            'description' => 'Slot waktu ini sudah dibooking oleh pemohon lain dan sedang menunggu persetujuan (ACC) Admin.',
+            'category' => $pengajuan->jenis_kegiatan,
+            'is_pending' => true,
+            'status_label' => 'Menunggu ACC Admin',
+        ];
     }
 
     /**
