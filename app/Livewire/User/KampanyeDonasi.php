@@ -10,6 +10,9 @@ use App\Services\QrisDinamisService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -23,6 +26,12 @@ class KampanyeDonasi extends Component
      * Kunci session untuk menyimpan transaksi pembayaran yang sedang aktif.
      */
     public const ACTIVE_PAYMENT_SESSION_KEY = Donasi::ACTIVE_PAYMENT_SESSION_KEY;
+
+    public const ALLOWED_PAYMENT_METHODS = ['QRIS', 'Transfer Bank', 'Transfer Bank BSI'];
+
+    public const MAX_NOMINAL = 1_000_000_000;
+
+    public const MAX_DOA_LENGTH = 250;
 
     public ?int $selectedKampanyeId = null;
 
@@ -241,10 +250,7 @@ class KampanyeDonasi extends Component
 
     public function updatedDoaHarapan(): void
     {
-        $trimmed = trim($this->doaHarapan);
-        $words = $trimmed === '' ? [] : preg_split('/\s+/u', $trimmed, -1, PREG_SPLIT_NO_EMPTY);
-
-        if (is_array($words) && count($words) <= 100) {
+        if (mb_strlen(trim($this->doaHarapan)) <= self::MAX_DOA_LENGTH) {
             $this->resetValidation('doaHarapan');
         }
     }
@@ -266,28 +272,27 @@ class KampanyeDonasi extends Component
 
     public function confirmDonasi(): void
     {
+        $rateLimitKey = 'donasi-submit:'.session()->getId().'|'.request()->ip();
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 10)) {
+            $seconds = RateLimiter::availableIn($rateLimitKey);
+
+            throw ValidationException::withMessages([
+                'selectedNominal' => ["Terlalu banyak permintaan donasi. Silakan coba lagi dalam {$seconds} detik."],
+            ]);
+        }
+
         $this->email = strtolower(trim($this->email));
 
         $this->validate([
-            'selectedKampanyeId' => 'nullable|exists:kampanye,id',
-            'namaDonatur' => 'required|string|min:2|max:100',
-            'noTelepon' => 'required|digits_between:9,20',
-            'email' => 'required|email|max:100',
-            'selectedNominal' => 'required|numeric|min:10000',
-            'doaHarapan' => [
-                'nullable',
-                'string',
-                function (string $attribute, mixed $value, \Closure $fail): void {
-                    $trimmed = trim((string) $value);
-                    if ($trimmed !== '') {
-                        $words = preg_split('/\s+/u', $trimmed, -1, PREG_SPLIT_NO_EMPTY);
-                        if (is_array($words) && count($words) > 100) {
-                            $fail('Doa & harapan maksimal 100 karakter.');
-                        }
-                    }
-                },
-            ],
+            'selectedKampanyeId' => ['nullable', 'integer', Rule::exists('kampanye', 'id')->where('status', 'aktif')],
+            'namaDonatur' => ['required', 'string', 'min:2', 'max:100'],
+            'noTelepon' => ['required', 'digits_between:9,20'],
+            'email' => ['required', 'email', 'max:100'],
+            'selectedNominal' => ['required', 'integer', 'min:10000', 'max:'.self::MAX_NOMINAL],
+            'metodePembayaran' => ['required', 'string', Rule::in(self::ALLOWED_PAYMENT_METHODS)],
+            'doaHarapan' => ['nullable', 'string', 'max:'.self::MAX_DOA_LENGTH],
         ], [
+            'selectedKampanyeId.exists' => 'Program donasi yang dipilih tidak tersedia atau sudah berakhir.',
             'namaDonatur.required' => 'Mohon masukkan nama donatur atau centang Hamba Allah.',
             'noTelepon.required' => 'Nomor telepon/WhatsApp wajib diisi untuk konfirmasi.',
             'noTelepon.digits_between' => 'Nomor telepon/WhatsApp hanya boleh berisi angka (9–20 digit).',
@@ -296,7 +301,12 @@ class KampanyeDonasi extends Component
             'email.max' => 'Alamat email maksimal 100 karakter.',
             'selectedNominal.required' => 'Silakan pilih nominal donasi atau masukkan nominal lainnya.',
             'selectedNominal.min' => 'Minimal donasi adalah Rp 10.000.',
+            'selectedNominal.max' => 'Maksimal donasi adalah Rp 1.000.000.000.',
+            'metodePembayaran.in' => 'Metode pembayaran yang dipilih tidak valid.',
+            'doaHarapan.max' => 'Doa & harapan maksimal 250 karakter.',
         ]);
+
+        RateLimiter::hit($rateLimitKey, 60);
 
         $finalNama = $this->isAnonim ? 'Hamba Allah' : trim($this->namaDonatur);
 
@@ -332,6 +342,10 @@ class KampanyeDonasi extends Component
 
     public function selectMetodePembayaran(string $metode): void
     {
+        if (! in_array($metode, self::ALLOWED_PAYMENT_METHODS, true)) {
+            return;
+        }
+
         if (! $this->currentDonasi?->hasActivePayment(session()->driver())) {
             return;
         }
@@ -346,6 +360,11 @@ class KampanyeDonasi extends Component
         if (! $this->currentDonasi?->hasActivePayment(session()->driver())) {
             return;
         }
+
+        if (! in_array($this->metodePembayaran, self::ALLOWED_PAYMENT_METHODS, true)) {
+            $this->metodePembayaran = 'QRIS';
+        }
+
         $this->currentDonasi->update(['metode_pembayaran' => $this->metodePembayaran]);
         $this->paymentStep = 2;
         $this->persistActivePayment();

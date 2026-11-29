@@ -101,7 +101,7 @@ class CloudinaryImageUploadTest extends TestCase
 
         $this->assertDatabaseCount('anak_asuh', 0);
         $this->assertDatabaseCount('image_upload_intents', 1);
-        Http::assertSentCount(1);
+        Http::assertSentCount($key === 'format' ? 2 : 1);
     }
 
     public function test_cloudinary_outage_does_not_consume_the_reference_or_change_the_record(): void
@@ -160,7 +160,10 @@ class CloudinaryImageUploadTest extends TestCase
         $this->postJson(route('admin.anak-asuh.store'), [...$this->childPayload(), 'foto' => $reference])
             ->assertUnprocessable()->assertJsonValidationErrors('foto');
         $this->assertDatabaseCount('anak_asuh', 0);
-        Http::assertSentCount(1);
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) => $request->method() === 'POST'
+            && str_ends_with($request->url(), '/image/destroy')
+            && ($request->data()['public_id'] ?? null) === $reference['public_id']);
     }
 
     public function test_news_saves_metadata_for_a_verified_inline_image(): void

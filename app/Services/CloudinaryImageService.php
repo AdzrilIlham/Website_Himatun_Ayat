@@ -124,10 +124,17 @@ class CloudinaryImageService
         if (! is_array($asset)
             || ($asset['public_id'] ?? null) !== $publicId
             || ($asset['resource_type'] ?? null) !== 'image'
-            || ($asset['type'] ?? null) !== $type
-            || ! in_array($asset['format'] ?? null, self::FORMATS, true)
-            || ! is_int($asset['bytes'] ?? null) || $asset['bytes'] < 1 || $asset['bytes'] > $maxBytes
-            || ! is_int($asset['version'] ?? null) || $asset['version'] < 1
+            || ($asset['type'] ?? null) !== $type) {
+            throw $this->invalidAsset($purpose);
+        }
+
+        if (! in_array($asset['format'] ?? null, self::FORMATS, true)
+            || ! is_int($asset['bytes'] ?? null) || $asset['bytes'] < 1 || $asset['bytes'] > $maxBytes) {
+            $this->deleteAsset(['public_id' => $publicId, 'type' => $type]);
+            throw $this->invalidAsset($purpose);
+        }
+
+        if (! is_int($asset['version'] ?? null) || $asset['version'] < 1
             || ! is_string($asset['asset_id'] ?? null) || $asset['asset_id'] === '') {
             throw $this->invalidAsset($purpose);
         }

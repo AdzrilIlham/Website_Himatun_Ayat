@@ -522,4 +522,37 @@ class PengajuanKegiatanTest extends TestCase
             $ditolak->nama_pemohon,
         ]);
     }
+
+    public function test_public_submission_rejects_rencana_kegiatan_exceeding_2000_characters(): void
+    {
+        $response = $this->postJson(route('pengajuan-kegiatan.store'), [
+            'nama_pemohon' => 'Komunitas Uji Batas',
+            'nomor_whatsapp' => '081234567890',
+            'tanggal' => now()->addDays(5)->toDateString(),
+            'waktu' => '09.00 - 12.00 WIB',
+            'jenis_kegiatan' => 'Santunan & Bakti Sosial',
+            'rencana_kegiatan' => str_repeat('x', 2001),
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['rencana_kegiatan']);
+    }
+
+    public function test_public_submission_is_rate_limited_after_five_requests(): void
+    {
+        $payload = [
+            'nama_pemohon' => 'Komunitas Throttle',
+            'nomor_whatsapp' => '081234567890',
+            'tanggal' => now()->addDays(5)->toDateString(),
+            'waktu' => '09.00 - 12.00 WIB',
+            'jenis_kegiatan' => 'Santunan & Bakti Sosial',
+            'rencana_kegiatan' => 'Berbagi makan siang dan doa bersama santri asuh.',
+        ];
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson(route('pengajuan-kegiatan.store'), $payload)->assertStatus(200);
+        }
+
+        $this->postJson(route('pengajuan-kegiatan.store'), $payload)->assertStatus(429);
+    }
 }

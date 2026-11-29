@@ -447,4 +447,100 @@ class KampanyeDonasiTest extends TestCase
 
         $this->assertSame($reference['public_id'], $donasi->fresh()->bukti_transfer_path);
     }
+
+    public function test_doa_harapan_is_limited_to_250_characters(): void
+    {
+        Livewire::test(KampanyeDonasi::class)
+            ->set('namaDonatur', 'Donatur Doa Panjang')
+            ->set('noTelepon', '081234567890')
+            ->set('email', 'doa.panjang@example.com')
+            ->set('selectedNominal', 50000)
+            ->set('doaHarapan', str_repeat('a', 251))
+            ->call('confirmDonasi')
+            ->assertHasErrors(['doaHarapan' => 'max'])
+            ->assertSet('showPaymentModal', false);
+
+        Livewire::test(KampanyeDonasi::class)
+            ->set('namaDonatur', 'Donatur Doa Pas')
+            ->set('noTelepon', '081234567890')
+            ->set('email', 'doa.pas@example.com')
+            ->set('selectedNominal', 50000)
+            ->set('doaHarapan', str_repeat('a', 250))
+            ->call('confirmDonasi')
+            ->assertHasNoErrors()
+            ->assertSet('showPaymentModal', true);
+    }
+
+    public function test_donation_nominal_exceeding_maximum_is_rejected(): void
+    {
+        Livewire::test(KampanyeDonasi::class)
+            ->set('namaDonatur', 'Donatur Ekstrem')
+            ->set('noTelepon', '081234567890')
+            ->set('email', 'ekstrem@example.com')
+            ->set('selectedNominal', KampanyeDonasi::MAX_NOMINAL + 1)
+            ->call('confirmDonasi')
+            ->assertHasErrors(['selectedNominal' => 'max'])
+            ->assertSet('showPaymentModal', false);
+    }
+
+    public function test_donation_to_non_active_kampanye_is_rejected(): void
+    {
+        $draft = Kampanye::create([
+            'judul' => 'Kampanye Draft',
+            'slug' => 'kampanye-draft-sec08',
+            'kategori' => 'Kemanusiaan',
+            'deskripsi' => 'Deskripsi',
+            'target_dana' => 1000000,
+            'dana_terkumpul' => 0,
+            'status' => 'draft',
+        ]);
+
+        Livewire::test(KampanyeDonasi::class)
+            ->set('selectedKampanyeId', $draft->id)
+            ->set('namaDonatur', 'Donatur Draft')
+            ->set('noTelepon', '081234567890')
+            ->set('email', 'draft@example.com')
+            ->set('selectedNominal', 50000)
+            ->call('confirmDonasi')
+            ->assertHasErrors(['selectedKampanyeId' => 'exists'])
+            ->assertSet('showPaymentModal', false);
+    }
+
+    public function test_invalid_payment_method_is_rejected_and_ignored(): void
+    {
+        Livewire::test(KampanyeDonasi::class)
+            ->set('namaDonatur', 'Donatur Metode Ilegal')
+            ->set('noTelepon', '081234567890')
+            ->set('email', 'ilegal@example.com')
+            ->set('selectedNominal', 50000)
+            ->set('metodePembayaran', 'Crypto')
+            ->call('confirmDonasi')
+            ->assertHasErrors(['metodePembayaran' => 'in'])
+            ->assertSet('showPaymentModal', false);
+
+        Livewire::test(KampanyeDonasi::class)
+            ->set('namaDonatur', 'Donatur Valid')
+            ->set('noTelepon', '081234567890')
+            ->set('email', 'valid@example.com')
+            ->set('selectedNominal', 50000)
+            ->call('confirmDonasi')
+            ->call('selectMetodePembayaran', 'Crypto')
+            ->assertSet('metodePembayaran', 'QRIS');
+    }
+
+    public function test_donation_submission_is_rate_limited(): void
+    {
+        $component = Livewire::test(KampanyeDonasi::class)
+            ->set('namaDonatur', 'Donatur Flood')
+            ->set('noTelepon', '081234567890')
+            ->set('email', 'flood@example.com')
+            ->set('selectedNominal', 50000);
+
+        for ($i = 0; $i < 10; $i++) {
+            $component->call('confirmDonasi')->assertHasNoErrors();
+        }
+
+        $component->call('confirmDonasi')
+            ->assertHasErrors(['selectedNominal']);
+    }
 }

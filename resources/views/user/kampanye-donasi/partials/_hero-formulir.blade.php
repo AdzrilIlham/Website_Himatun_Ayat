@@ -195,37 +195,31 @@
 
                             <!-- Doa & Harapan Donatur -->
                             <div x-data="{
-                                maxWords: 100,
-                                wordCount: 0,
-                                countWords(text) {
-                                    const trimmed = (text || '').trim();
-                                    return trimmed ? trimmed.split(/\s+/).length : 0;
-                                },
+                                maxChars: 250,
+                                charCount: 0,
                                 enforceLimit(el) {
-                                    const words = (el.value || '').trim().split(/\s+/).filter(Boolean);
-                                    if (words.length > this.maxWords) {
-                                        const match = el.value.match(/^\s*(?:\S+\s+){0,99}\S+/);
-                                        el.value = match ? match[0] : words.slice(0, this.maxWords).join(' ');
+                                    if (el.value.length > this.maxChars) {
+                                        el.value = el.value.slice(0, this.maxChars);
                                         el.dispatchEvent(new Event('input', { bubbles: true }));
                                     }
-                                    this.wordCount = this.countWords(el.value);
+                                    this.charCount = el.value.length;
                                 }
                             }"
-                            x-init="wordCount = countWords($refs.doaInput?.value)">
+                            x-init="charCount = ($refs.doaInput?.value || '').length">
                                 <div class="flex items-center justify-between mb-1.5">
                                     <label class="form-label text-xs sm:text-sm font-semibold mb-0">
                                         Doa & Harapan Donatur
                                     </label>
                                     <span class="text-xs font-medium tabular"
-                                        :class="wordCount >= maxWords ? 'text-danger font-semibold' : 'text-muted-foreground-1'"
-                                        x-text="`${wordCount}/${maxWords}`">
-                                        0/100
+                                        :class="charCount >= maxChars ? 'text-danger font-semibold' : 'text-muted-foreground-1'"
+                                        x-text="`${charCount}/${maxChars}`">
+                                        0/250
                                     </span>
                                 </div>
                                 <textarea x-ref="doaInput"
+                                    maxlength="250"
                                     wire:model.live.debounce.300ms="doaHarapan" rows="3"
                                     @input="enforceLimit($event.target)"
-                                    @keydown="if (wordCount >= maxWords && ($event.key === ' ' || $event.key === 'Enter')) { $event.preventDefault(); }"
                                     placeholder="Masukan Teks..."
                                     class="form-input bg-white py-3 text-xs sm:text-sm resize-none custom-scrollbar"></textarea>
                                 @error('doaHarapan')

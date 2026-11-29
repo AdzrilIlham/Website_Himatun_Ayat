@@ -73,7 +73,7 @@ class BeritaKegiatanController extends Controller
             'tanggal' => ['required', 'date'],
             'waktu' => ['required', 'string', 'max:100'],
             'jenis_kegiatan' => ['required', 'string', 'max:150'],
-            'rencana_kegiatan' => ['required', 'string', 'min:10'],
+            'rencana_kegiatan' => ['required', 'string', 'min:10', 'max:2000'],
         ]);
 
         PengajuanKegiatan::ensureTableExists();
