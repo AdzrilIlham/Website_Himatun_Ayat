@@ -51,9 +51,10 @@ class EmailOtpController extends Controller
             return redirect()->route('login');
         }
 
-        $rateLimitKey = 'email-otp:'.$user->id.'|'.$request->ip();
-        if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
-            $seconds = RateLimiter::availableIn($rateLimitKey);
+        $ipRateLimitKey = 'email-otp:'.$user->id.'|'.$request->ip();
+        $accountRateLimitKey = 'email-otp-account:'.$user->id;
+        if (RateLimiter::tooManyAttempts($ipRateLimitKey, 5) || RateLimiter::tooManyAttempts($accountRateLimitKey, 5)) {
+            $seconds = max(RateLimiter::availableIn($ipRateLimitKey), RateLimiter::availableIn($accountRateLimitKey));
             throw ValidationException::withMessages([
                 'code' => ["Terlalu banyak percobaan. Silakan coba lagi dalam {$seconds} detik."],
             ]);
@@ -68,9 +69,11 @@ class EmailOtpController extends Controller
 
         try {
             $this->emailOtpService->verifyAndConsume($user, 'login_new_device', $request->input('code'));
-            RateLimiter::clear($rateLimitKey);
+            RateLimiter::clear($ipRateLimitKey);
+            RateLimiter::clear($accountRateLimitKey);
         } catch (ValidationException $e) {
-            RateLimiter::hit($rateLimitKey, 300);
+            RateLimiter::hit($ipRateLimitKey, 300);
+            RateLimiter::hit($accountRateLimitKey, 300);
             throw $e;
         }
 

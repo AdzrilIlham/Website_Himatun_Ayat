@@ -67,18 +67,24 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::verifyEmailView(fn () => view('admin.auth.verify-email'));
         Fortify::confirmPasswordView(fn () => view('admin.auth.confirm-password'));
 
-        // Configure login rate limiter: 5 attempts per minute per email + IP
+        // Configure login rate limiter: 5 attempts per minute per email + IP, plus account-level cap
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $email = Str::transliterate(Str::lower((string) $request->input(Fortify::username())));
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return [
+                Limit::perMinute(5)->by($email.'|'.$request->ip()),
+                Limit::perMinute(10)->by('login-account:'.$email),
+            ];
         });
 
-        // Configure two-factor rate limiter: 5 attempts per minute
+        // Configure two-factor rate limiter: 5 attempts per minute per IP and per challenged account
         RateLimiter::for('two-factor', function (Request $request) {
-            $key = ($request->session()->get('login.id') ?: 'unknown').'|'.$request->ip();
+            $loginId = (string) ($request->session()->get('login.id') ?: 'unknown');
 
-            return Limit::perMinute(5)->by($key);
+            return [
+                Limit::perMinute(5)->by($loginId.'|'.$request->ip()),
+                Limit::perMinute(5)->by('2fa-account:'.$loginId),
+            ];
         });
     }
 }

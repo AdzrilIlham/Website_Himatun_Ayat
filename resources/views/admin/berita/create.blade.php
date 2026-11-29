@@ -121,15 +121,44 @@
         this.$refs.editor.focus();
         const selection = window.getSelection();
         const selectedText = selection ? selection.toString() : '';
-        const url = prompt('Masukkan tautan URL (contoh: https://himatunayat.org):', 'https://');
-        if (url && url.trim() && url.trim() !== 'https://') {
-            if (!selectedText) {
-                document.execCommand('insertHTML', false, `<a href='${url.trim()}' target='_blank' rel='noopener noreferrer' class='text-brand-700 underline font-medium'>${url.trim()}</a>`);
-            } else {
-                document.execCommand('createLink', false, url.trim());
-            }
-            this.updateContent();
+        const rawUrl = prompt('Masukkan tautan URL (contoh: https://himatunayat.org):', 'https://');
+        if (!rawUrl || !rawUrl.trim() || rawUrl.trim() === 'https://') {
+            return;
         }
+        let parsedUrl;
+        try {
+            parsedUrl = new URL(rawUrl.trim());
+        } catch (e) {
+            alert('Tautan URL tidak valid.');
+            return;
+        }
+        if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+            alert('Hanya tautan http:// atau https:// yang diizinkan.');
+            return;
+        }
+        if (!selectedText) {
+            const anchor = document.createElement('a');
+            anchor.href = parsedUrl.href;
+            anchor.target = '_blank';
+            anchor.rel = 'noopener noreferrer';
+            anchor.className = 'text-brand-700 underline font-medium';
+            anchor.textContent = parsedUrl.href;
+
+            const range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+            if (range && this.$refs.editor.contains(range.commonAncestorContainer)) {
+                range.deleteContents();
+                range.insertNode(anchor);
+                range.setStartAfter(anchor);
+                range.collapse(true);
+                selection.removeAllRanges();
+                selection.addRange(range);
+            } else {
+                this.$refs.editor.appendChild(anchor);
+            }
+        } else {
+            document.execCommand('createLink', false, parsedUrl.href);
+        }
+        this.updateContent();
     },
     insertImagePrompt() {
         const input = document.getElementById('editor_image_file');

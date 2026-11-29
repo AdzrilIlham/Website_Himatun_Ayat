@@ -24,9 +24,9 @@ class ConvertRememberToChallenge
             /** @var User $user */
             $user = $guard->user();
 
-            // Validate that the remember token was issued within the 7-day policy window
+            // Validate that the remember token was issued within the 7-day policy window (fail-closed if missing)
             $issuedAt = $user->remember_token_issued_at;
-            if ($issuedAt && $issuedAt->diffInDays(now()) > self::MAX_REMEMBER_DAYS) {
+            if (! $issuedAt || $issuedAt->diffInDays(now()) > self::MAX_REMEMBER_DAYS) {
                 SecurityAuditLog::record('remember_token.expired', $user);
                 $guard->logout();
                 $request->session()->invalidate();

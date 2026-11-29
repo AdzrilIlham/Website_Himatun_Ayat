@@ -66,9 +66,8 @@ class EmailOtpService
     }
 
     /**
-     * Verify and consume an OTP atomically.
-     * Failed attempts are persisted immediately to prevent rollback bypass.
-     * Valid OTP consumption is locked atomically to prevent race condition replay.
+     * Verify and consume an OTP atomically under a single row lock.
+     * Failed attempts and lockouts are committed before throwing ValidationException.
      *
      * @throws ValidationException
      */
@@ -76,77 +75,92 @@ class EmailOtpService
     {
         $inputHash = $this->hashOtp($rawCode);
 
-        /** @var EmailOtp|null $otp */
-        $otp = EmailOtp::where('user_id', $user->id)
-            ->where('purpose', $purpose)
-            ->whereNull('consumed_at')
-            ->latest()
-            ->first();
+        /** @var array{ok: bool, event: string, meta: array<string, mixed>, message?: string} $result */
+        $result = DB::transaction(function () use ($user, $purpose, $inputHash): array {
+            /** @var EmailOtp|null $otp */
+            $otp = EmailOtp::where('user_id', $user->id)
+                ->where('purpose', $purpose)
+                ->whereNull('consumed_at')
+                ->latest()
+                ->lockForUpdate()
+                ->first();
 
-        if (! $otp) {
-            SecurityAuditLog::record('email_otp.failed_missing', $user, ['purpose' => $purpose]);
-            throw ValidationException::withMessages([
-                'code' => ['Kode OTP tidak ditemukan atau telah kedaluwarsa. Silakan minta kode baru.'],
-            ]);
-        }
+            if (! $otp) {
+                return [
+                    'ok' => false,
+                    'event' => 'email_otp.failed_missing',
+                    'meta' => ['purpose' => $purpose],
+                    'message' => 'Kode OTP tidak ditemukan atau telah kedaluwarsa. Silakan minta kode baru.',
+                ];
+            }
 
-        if ($otp->expires_at->isPast()) {
-            $otp->update(['consumed_at' => now()]);
-            SecurityAuditLog::record('email_otp.expired', $user, ['purpose' => $purpose, 'otp_id' => $otp->id]);
-            throw ValidationException::withMessages([
-                'code' => ['Kode OTP telah kedaluwarsa. Silakan minta kode baru.'],
-            ]);
-        }
-
-        if ($otp->attempts >= self::MAX_ATTEMPTS) {
-            $otp->update(['consumed_at' => now()]);
-            SecurityAuditLog::record('email_otp.max_attempts_exceeded', $user, ['purpose' => $purpose, 'otp_id' => $otp->id]);
-            throw ValidationException::withMessages([
-                'code' => ['Batas percobaan OTP terlampaui. Silakan minta kode baru.'],
-            ]);
-        }
-
-        // Increment attempts count immediately so invalid attempts persist outside transaction rollback
-        $otp->increment('attempts');
-        $otp->refresh();
-
-        if (! hash_equals($otp->code_hash, $inputHash)) {
-            $remaining = self::MAX_ATTEMPTS - $otp->attempts;
-            SecurityAuditLog::record('email_otp.failed_code', $user, [
-                'purpose' => $purpose,
-                'otp_id' => $otp->id,
-                'attempts' => $otp->attempts,
-            ]);
-
-            if ($remaining <= 0) {
+            if ($otp->expires_at->isPast()) {
                 $otp->update(['consumed_at' => now()]);
-                throw ValidationException::withMessages([
-                    'code' => ['Kode OTP salah. Batas percobaan habis, silakan minta kode baru.'],
-                ]);
+
+                return [
+                    'ok' => false,
+                    'event' => 'email_otp.expired',
+                    'meta' => ['purpose' => $purpose, 'otp_id' => $otp->id],
+                    'message' => 'Kode OTP telah kedaluwarsa. Silakan minta kode baru.',
+                ];
             }
 
+            if ($otp->attempts >= self::MAX_ATTEMPTS) {
+                $otp->update(['consumed_at' => now()]);
+
+                return [
+                    'ok' => false,
+                    'event' => 'email_otp.max_attempts_exceeded',
+                    'meta' => ['purpose' => $purpose, 'otp_id' => $otp->id],
+                    'message' => 'Batas percobaan OTP terlampaui. Silakan minta kode baru.',
+                ];
+            }
+
+            $otp->increment('attempts');
+            $otp->refresh();
+
+            if (! hash_equals($otp->code_hash, $inputHash)) {
+                $remaining = self::MAX_ATTEMPTS - $otp->attempts;
+                $message = $remaining <= 0
+                    ? 'Kode OTP salah. Batas percobaan habis, silakan minta kode baru.'
+                    : "Kode OTP salah. Sisa {$remaining} kesempatan percobaan.";
+
+                if ($remaining <= 0) {
+                    $otp->update(['consumed_at' => now()]);
+                }
+
+                return [
+                    'ok' => false,
+                    'event' => 'email_otp.failed_code',
+                    'meta' => [
+                        'purpose' => $purpose,
+                        'otp_id' => $otp->id,
+                        'attempts' => $otp->attempts,
+                    ],
+                    'message' => $message,
+                ];
+            }
+
+            $otp->update(['consumed_at' => now()]);
+
+            return [
+                'ok' => true,
+                'event' => 'email_otp.verified_success',
+                'meta' => [
+                    'purpose' => $purpose,
+                    'otp_id' => $otp->id,
+                ],
+            ];
+        });
+
+        SecurityAuditLog::record($result['event'], $user, $result['meta']);
+
+        if (! $result['ok']) {
             throw ValidationException::withMessages([
-                'code' => ["Kode OTP salah. Sisa {$remaining} kesempatan percobaan."],
+                'code' => [$result['message'] ?? 'Kode OTP tidak valid.'],
             ]);
         }
 
-        // Atomically lock and consume the valid OTP to prevent concurrent consumption
-        return DB::transaction(function () use ($otp, $user, $purpose) {
-            $lockedOtp = EmailOtp::where('id', $otp->id)->lockForUpdate()->first();
-            if (! $lockedOtp || ! is_null($lockedOtp->consumed_at)) {
-                throw ValidationException::withMessages([
-                    'code' => ['Kode OTP sudah pernah digunakan.'],
-                ]);
-            }
-
-            $lockedOtp->update(['consumed_at' => now()]);
-
-            SecurityAuditLog::record('email_otp.verified_success', $user, [
-                'purpose' => $purpose,
-                'otp_id' => $lockedOtp->id,
-            ]);
-
-            return true;
-        });
+        return true;
     }
 }
