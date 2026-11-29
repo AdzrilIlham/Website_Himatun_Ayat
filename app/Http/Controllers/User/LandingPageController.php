@@ -67,13 +67,34 @@ class LandingPageController extends Controller
         // Ambil seluruh data donasi terverifikasi sesuai filter (tanpa limit agar seluruh data riil di admin tercakup)
         $donasi = $query->latest('id')->get();
 
+        $donasiPerKampanye = $donasi
+            ->groupBy(fn (Donasi $item): string => $item->kampanye ? 'kampanye_'.$item->kampanye_id : 'operasional')
+            ->map(function (Collection $items): array {
+                /** @var Donasi $first */
+                $first = $items->first();
+
+                return [
+                    'judul' => $first->kampanye?->judul ?? 'Donasi Operasional Yayasan',
+                    'is_operasional' => $first->kampanye === null,
+                    'items' => $items->values(),
+                    'total_nominal' => (float) $items->sum('nominal'),
+                    'total_transaksi' => $items->count(),
+                ];
+            })
+            ->sortBy(
+                fn (array $group): string => ($group['is_operasional'] ? '1_' : '0_').mb_strtolower($group['judul']),
+                SORT_NATURAL
+            )
+            ->values();
+
         // Summary konsisten 100% dengan data donasi yang ada di dalam list laporan
         $summary = [
             'total_donasi_terverifikasi' => (float) $donasi->sum('nominal'),
             'total_transaksi_verified' => $donasi->count(),
+            'total_kampanye' => $donasiPerKampanye->count(),
         ];
 
-        $pdf = Pdf::loadView('admin.laporan.pdf', compact('donasi', 'summary', 'startDate', 'endDate'));
+        $pdf = Pdf::loadView('user.landing-page.laporan-pdf', compact('donasiPerKampanye', 'summary', 'startDate', 'endDate'));
         $pdf->setPaper('a4', 'portrait');
 
         $filename = 'laporan-donasi-himmatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.pdf';

@@ -6,6 +6,7 @@ use App\Models\AnakAsuh;
 use App\Models\BeritaKegiatan;
 use App\Models\Donasi;
 use App\Models\Kampanye;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -251,6 +252,104 @@ class LandingPageTest extends TestCase
             ->assertSee('data-impact-stat="program-aktif">0</h3>', false)
             ->assertDontSee('Rp. 400 Juta+')
             ->assertDontSee('250+');
+    }
+
+    public function test_download_laporan_pdf_returns_pdf_and_groups_by_campaign_with_totals(): void
+    {
+        $kampanyeZ = $this->createKampanye([
+            'judul' => 'Zakat Pendidikan',
+            'slug' => 'zakat-pendidikan',
+        ]);
+
+        $kampanyeA = $this->createKampanye([
+            'judul' => 'Beasiswa Yatim',
+            'slug' => 'beasiswa-yatim',
+        ]);
+
+        Donasi::create([
+            'kampanye_id' => $kampanyeZ->id,
+            'nama_donatur' => 'Donatur Zakat',
+            'nominal' => 150000,
+            'metode_pembayaran' => 'QRIS',
+            'status' => 'verified',
+        ]);
+
+        Donasi::create([
+            'kampanye_id' => $kampanyeA->id,
+            'nama_donatur' => 'Donatur Beasiswa 1',
+            'nominal' => 100000,
+            'metode_pembayaran' => 'Transfer Bank',
+            'status' => 'verified',
+        ]);
+
+        Donasi::create([
+            'kampanye_id' => $kampanyeA->id,
+            'nama_donatur' => 'Donatur Beasiswa 2',
+            'nominal' => 200000,
+            'metode_pembayaran' => 'QRIS',
+            'status' => 'verified',
+        ]);
+
+        Donasi::create([
+            'kampanye_id' => $kampanyeA->id,
+            'nama_donatur' => 'Donatur Pending',
+            'nominal' => 999000,
+            'metode_pembayaran' => 'QRIS',
+            'status' => 'pending',
+        ]);
+
+        // Pastikan endpoint benar-benar menghasilkan response PDF valid
+        $pdfResponse = $this->get(route('laporan-keuangan.pdf'));
+        $pdfResponse->assertOk();
+        $this->assertStringContainsString('application/pdf', (string) $pdfResponse->headers->get('content-type'));
+
+        // Verifikasi struktur HTML yang dirender ke PDF (per kampanye, per tabel, total per kampanye, dan total keseluruhan)
+        $capturedView = null;
+        $capturedData = [];
+
+        $mockPdf = \Mockery::mock(\Barryvdh\DomPDF\PDF::class);
+        $mockPdf->shouldReceive('setPaper')->once()->with('a4', 'portrait')->andReturnSelf();
+        $mockPdf->shouldReceive('download')->once()->andReturn(response('pdf-ok', 200));
+
+        Pdf::shouldReceive('loadView')
+            ->once()
+            ->andReturnUsing(function (string $view, array $data) use (&$capturedView, &$capturedData, $mockPdf) {
+                $capturedView = $view;
+                $capturedData = $data;
+
+                return $mockPdf;
+            });
+
+        $this->get(route('laporan-keuangan.pdf'))->assertOk();
+
+        $this->assertSame('user.landing-page.laporan-pdf', $capturedView);
+        $html = view($capturedView, $capturedData)->render();
+
+        $posBeasiswa = strpos($html, '1. Beasiswa Yatim');
+        $posZakat = strpos($html, '2. Zakat Pendidikan');
+        $this->assertNotFalse($posBeasiswa);
+        $this->assertNotFalse($posZakat);
+        $this->assertLessThan($posZakat, $posBeasiswa);
+
+        $this->assertSame(2, substr_count($html, '<table class="data-table">'));
+        $this->assertSame(1, substr_count($html, '<table class="rekap-table">'));
+        $this->assertStringContainsString('REKAPITULASI TOTAL PER KAMPANYE', $html);
+        $this->assertStringContainsString('TOTAL BEASISWA YATIM:', $html);
+        $this->assertStringContainsString('Rp300.000', $html);
+        $this->assertStringContainsString('TOTAL ZAKAT PENDIDIKAN:', $html);
+        $this->assertStringContainsString('Rp150.000', $html);
+        $this->assertStringContainsString('TOTAL KESELURUHAN:', $html);
+        $this->assertStringContainsString('3 Transaksi', $html);
+        $this->assertStringContainsString('Rp450.000', $html);
+        $this->assertStringNotContainsString('Donatur Pending', $html);
+    }
+
+    public function test_download_laporan_pdf_handles_empty_donations(): void
+    {
+        $response = $this->get(route('laporan-keuangan.pdf'));
+
+        $response->assertOk();
+        $this->assertStringContainsString('application/pdf', (string) $response->headers->get('content-type'));
     }
 
     /**
