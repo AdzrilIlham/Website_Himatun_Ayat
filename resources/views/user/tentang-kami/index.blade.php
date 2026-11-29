@@ -5,62 +5,102 @@
 
         <!-- ====================================================================== -->
         <!-- 1. HERO SECTION: PROFIL LEMBAGA & LOGO RESMI                          -->
-        <!-- Timeline load GSAP: Heading -> Description -> Media/Logo              -->
         <!-- ====================================================================== -->
-        <section class="relative pt-4 sm:pt-8 lg:pt-12 pb-10 sm:pb-16 lg:pb-20" data-animate-hero>
+        <section class="relative pt-4 sm:pt-10 lg:pt-14 pb-6 sm:pb-14 lg:pb-20 bg-white" data-animate-hero>
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-14 items-center">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-12 lg:gap-14 items-center">
 
-                    <!-- Tampilan Mobile: Gambar mengayomi.png ditaruh di paling atas sebelum teks (Sesuai Permintaan User) -->
+                    <!-- Tampilan Mobile: Hanya gambar mengayomi.png agar tidak menumpuk teks -->
                     <div class="block lg:hidden w-full" data-hero-media>
-                        <div
-                            class="relative rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-slate-100 aspect-[4/3] group">
-                            <!-- Main Image -->
-                            <img src="{{ asset('images/Asset/mengayomi.png') }}" alt="Mengayomi Anak Yatim dan Dhuafa"
-                                class="w-full h-full object-cover">
-
-                            <!-- Soft Ambient Dark Green Gradient & Blur Overlay at Bottom (Sesuai Prototype Tentang Kami.png) -->
-                            <div
-                                class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1C4E3D]/95 via-[#1C4E3D]/65 via-60% to-transparent backdrop-blur-[2px] p-4 sm:p-5 pt-12 flex flex-col justify-end items-start pointer-events-none">
-                                <span
-                                    class="inline-block bg-[#F9BC38] text-slate-900 font-extrabold px-2.5 py-0.5 rounded-md text-[10px] sm:text-xs tracking-wide shadow-xs mb-1">
-                                    SEJAK 2006
-                                </span>
-                                <span
-                                    class="text-white font-bold text-sm sm:text-base tracking-tight drop-shadow-sm leading-snug">
+                        <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+                            <div class="aspect-[4/3] bg-slate-100">
+                                <img src="{{ asset('images/Asset/mengayomi.png') }}" alt="Mengayomi Anak Yatim dan Dhuafa"
+                                    class="w-full h-full object-cover">
+                            </div>
+                            <div class="bg-brand-900 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                                <span class="text-white font-bold text-xs tracking-tight leading-snug">
                                     Mengayomi 50+ Anak Yatim &amp; Dhuafa
+                                </span>
+                                <span class="shrink-0 bg-[#F9BC38] text-slate-900 font-extrabold px-2 py-0.5 rounded text-2xs tracking-wide tabular">
+                                    SEJAK 2006
                                 </span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Kolom Teks: Hero Title & Description -->
-                    <div class="lg:col-span-7 space-y-4 sm:space-y-6 text-left">
-                        <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-extrabold text-slate-900 leading-[1.15] tracking-tight"
+                    <!-- Kolom Teks: Hanya Tampil di Desktop (di Mobile dihapus agar tidak menumpuk) -->
+                    <div class="hidden lg:block lg:col-span-7 space-y-6 text-left">
+                        <x-tentang-kami.section-badge>
+                            PROFIL LEMBAGA &amp; LEGALITAS
+                        </x-tentang-kami.section-badge>
+
+                        <h1 class="text-4xl xl:text-[3.25rem] font-extrabold text-slate-900 leading-[1.12] tracking-tight"
                             data-hero-heading>
                             Profil Lembaga &amp; Legalitas Hukum Resmi Yayasan Himmatun Ayat Bandung
                         </h1>
 
-                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed font-normal max-w-2xl"
+                        <p class="text-base text-slate-600 leading-relaxed font-normal max-w-xl"
                             data-hero-description>
                             Membangun masa depan generasi yatim, piatu, dan dhuafa Kota Bandung berlandaskan tata kelola
                             amanah, legitimasi negara yang transparan, serta pembinaan akhlak karimah yang berkesinambungan.
                         </p>
+
+                        <!-- Action Links -->
+                        <div class="flex flex-wrap items-center gap-3 pt-1" data-hero-cta>
+                            <a href="#struktur-organisasi" class="btn btn-primary rounded-full px-6 py-2.5 text-sm">
+                                Struktur Organisasi
+                            </a>
+                            <a href="#legalitas" class="btn btn-secondary rounded-full px-6 py-2.5 text-sm">
+                                Dokumen Legalitas
+                            </a>
+                        </div>
+
+                        <!-- Ringkasan Fakta Lembaga -->
+                        <div class="pt-6 border-t border-slate-200 grid grid-cols-3 gap-6 max-w-xl">
+                            <div>
+                                <p class="text-2xl font-extrabold text-brand-900 tabular">2005</p>
+                                <p class="text-xs font-medium text-slate-500 mt-1">Tahun Berdiri</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-extrabold text-brand-900 tabular">2 Asrama</p>
+                                <p class="text-xs font-medium text-slate-500 mt-1">Cikutra &amp; Cibiru</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-extrabold text-brand-900 tabular">AHU 2022</p>
+                                <p class="text-xs font-medium text-slate-500 mt-1">Badan Hukum Sah</p>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Kolom Lambang / Logo Yayasan (Hanya Tampil di Desktop, di Mobile disembunyikan agar visual mengayomi.png lebih menonjol) -->
-                    <div class="hidden lg:flex lg:col-span-5 justify-center items-center relative" data-hero-media
+                    <!-- Kolom Lambang / Logo Yayasan (Desktop) -->
+                    <div class="hidden lg:flex lg:col-span-5 justify-center items-center" data-hero-media
                         data-3d-hero-container>
-                        <!-- Warm Yellow & Mint Aura Behind the Logo -->
-                        <div class="absolute inset-0 bg-gradient-to-tr from-[#B7E4C7]/40 via-[#FDE68A]/50 to-transparent rounded-full blur-3xl pointer-events-none -z-10 scale-110"
-                            data-3d-hero-aura></div>
+                        <div class="w-full rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+                            <!-- Stage Logo (Frame tetap tegak, hanya logo yang interaktif 3D tilt) -->
+                            <div class="relative bg-slate-50/80 px-8 py-10 flex items-center justify-center"
+                                style="background-image: radial-gradient(rgba(45, 106, 79, 0.12) 1px, transparent 1px); background-size: 20px 20px;">
+                                <div class="relative cursor-pointer" data-3d-hero-target data-tilt-3d data-tilt-max="12" data-tilt-scale="1.04">
+                                    <img src="{{ asset('images/logo-himmatun-ayat.avif') }}" alt="Logo Resmi Yayasan Himmatun Ayat"
+                                        class="w-72 xl:w-80 max-w-full h-auto object-contain drop-shadow-md"
+                                        data-tilt-layer="20">
+                                </div>
+                            </div>
 
-                        <div class="relative group cursor-pointer" data-3d-hero-target data-3d-float data-tilt-3d
-                            data-tilt-glare data-tilt-max="14" data-tilt-scale="1.04">
-                            <img src="{{ asset('images/logo-himmatun-ayat.avif') }}" alt="Logo Resmi Yayasan Himmatun Ayat"
-                                class="w-72 lg:w-96 max-w-full h-auto object-contain drop-shadow-2xl transition-transform duration-300"
-                                data-tilt-layer="30">
+                            <!-- Footer Identitas Resmi -->
+                            <div class="bg-brand-900 px-6 py-4 flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-sm font-bold text-white tracking-tight leading-snug">
+                                        Yayasan Himmatun Ayat Bandung
+                                    </p>
+                                    <p class="text-xs text-brand-200 mt-0.5 tabular">
+                                        Akta Notaris No. 01 &bull; Kemenkumham RI
+                                    </p>
+                                </div>
+                                <span class="shrink-0 bg-[#F9BC38] text-slate-900 font-extrabold px-2.5 py-1 rounded-md text-2xs tracking-wide uppercase">
+                                    Resmi
+                                </span>
+                            </div>
                         </div>
                     </div>
 
@@ -71,69 +111,63 @@
 
         <!-- ====================================================================== -->
         <!-- 2. SEJARAH SINGKAT & KOMITMEN                                          -->
-        <!-- GSAP ScrollReveal: Fade-scale foto & Fade-up staggered teks/metrik    -->
         <!-- ====================================================================== -->
-        <section class="relative py-10 sm:py-14 lg:py-18 bg-white">
+        <section class="relative py-12 sm:py-16 lg:py-20 bg-slate-50 border-t border-slate-200/80">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 items-center">
 
-                    <!-- Kolom Kiri: Foto Komitmen & Badge Sejak 2006 (Di Desktop tampil di sini, di Mobile sudah tampil di atas hero agar tidak duplikat) -->
-                    <div class="hidden lg:block lg:col-span-6 relative" data-animate="fade-scale" data-animate-distance="24"
+                    <!-- Kolom Kiri: Foto Komitmen & Badge Sejak 2006 (Desktop) -->
+                    <div class="hidden lg:block lg:col-span-6" data-animate="fade-scale" data-animate-distance="24"
                         data-animate-duration="0.75" data-animate-start="top 84%">
-                        <div
-                            class="relative rounded-3xl overflow-hidden shadow-xl border-4 sm:border-[6px] border-white bg-slate-100 aspect-[4/3] group">
-                            <!-- Main Image -->
-                            <img src="{{ asset('images/Asset/mengayomi.png') }}" alt="Mengayomi Anak Yatim dan Dhuafa"
-                                class="w-full h-full object-cover">
-
-                            <!-- Soft Ambient Dark Green Gradient & Blur Overlay at Bottom (Sesuai Prototype Tentang Kami.png) -->
-                            <div
-                                class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1C4E3D]/95 via-[#1C4E3D]/65 via-60% to-transparent backdrop-blur-[2px] p-5 sm:p-6 pt-14 flex flex-col justify-end items-start pointer-events-none">
-                                <span
-                                    class="inline-block bg-[#F9BC38] text-slate-900 font-extrabold px-2.5 py-0.5 rounded-md text-[11px] sm:text-xs tracking-wide shadow-xs mb-1.5">
+                        <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+                            <div class="aspect-[4/3] bg-slate-100">
+                                <img src="{{ asset('images/Asset/mengayomi.png') }}" alt="Mengayomi Anak Yatim dan Dhuafa"
+                                    class="w-full h-full object-cover">
+                            </div>
+                            <div class="bg-brand-900 px-6 py-4 flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-white font-bold text-base sm:text-lg tracking-tight leading-snug">
+                                        Mengayomi 50+ Anak Yatim &amp; Dhuafa
+                                    </p>
+                                    <p class="text-xs text-brand-200 mt-0.5">
+                                        Pengasuhan berbasis kekeluargaan di Kota &amp; Kabupaten Bandung
+                                    </p>
+                                </div>
+                                <span class="shrink-0 bg-[#F9BC38] text-slate-900 font-extrabold px-3 py-1 rounded-md text-xs tracking-wide tabular">
                                     SEJAK 2006
-                                </span>
-                                <span
-                                    class="text-white font-bold text-base sm:text-lg md:text-xl tracking-tight drop-shadow-sm leading-snug">
-                                    Mengayomi 50+ Anak Yatim &amp; Dhuafa
                                 </span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Kolom Kanan: Uraian Sejarah & 2 Metric Cards -->
-                    <div class="lg:col-span-6 space-y-4 sm:space-y-6" data-animate-group="fade-up"
+                    <div class="lg:col-span-6 space-y-5 sm:space-y-6" data-animate-group="fade-up"
                         data-animate-distance="22" data-animate-duration="0.7" data-animate-stagger="0.12"
                         data-animate-start="top 84%">
-                        <!-- Badge Section -->
                         <x-tentang-kami.section-badge icon="history">
                             SEJARAH SINGKAT &amp; KOMITMEN
                         </x-tentang-kami.section-badge>
 
-                        <!-- Title -->
                         <h2
                             class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
                             Dedikasi Luhur Memuliakan Anak Yatim Sejak 2005
                         </h2>
 
-                        <!-- Paragraph 1 -->
-                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                        <p class="text-sm text-slate-600 leading-relaxed font-normal">
                             Yayasan Himmatun Ayat Bandung didirikan atas dasar keprihatinan mendalam terhadap nasib
                             anak-anak yatim dan dhuafa di wilayah Bandung Raya yang terancam putus sekolah serta kehilangan
                             figur pembimbing karakter. Berdiri secara resmi pada tahun 2005, yayasan berkomitmen menyediakan
                             ekosistem pengasuhan berbasis kekeluargaan (<em>family-based care</em>).
                         </p>
 
-                        <!-- Paragraph 2 -->
-                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                        <p class="text-sm text-slate-600 leading-relaxed font-normal">
                             Kami meyakini bahwa menyantuni anak yatim tidak cukup hanya dengan bantuan logistik sesaat.
                             Pendekatan kami bertumpu pada pengasuhan holistik: penanaman akidah yang kokoh, akses pendidikan
                             formal hingga jenjang perguruan tinggi, tahfidz Al-Qur'an terstruktur, serta pembekalan
                             vokasional agar mereka mandiri saat menginjak usia dewasa.
                         </p>
 
-                        <!-- 2 Stat Metric Cards Grid -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2" data-animate-group="fade-scale"
                             data-animate-distance="18" data-animate-duration="0.65" data-animate-stagger="0.12"
                             data-animate-start="top 88%">
@@ -150,9 +184,8 @@
 
         <!-- ====================================================================== -->
         <!-- 3. VISI & MISI PERJUANGAN LEMBAGA                                      -->
-        <!-- GSAP ScrollReveal: Fade-up header, Fade-scale Visi, Cascade Misi cards -->
         <!-- ====================================================================== -->
-        <section class="relative py-14 sm:py-20 lg:py-24 bg-slate-50/60 border-t border-slate-200/60">
+        <section class="relative py-14 sm:py-20 lg:py-24 bg-white border-t border-slate-200/80">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 <!-- Section Header -->
@@ -167,7 +200,7 @@
                         Visi &amp; Misi Perjuangan Lembaga
                     </h2>
 
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl mx-auto">
+                    <p class="text-sm text-slate-600 leading-relaxed max-w-xl mx-auto">
                         Pilar fundamental dalam mewujudkan peradaban generasi yatim berilmu, mandiri, dan bermoral mulia.
                     </p>
                 </div>
@@ -179,17 +212,12 @@
                     <div class="lg:col-span-5 flex" data-animate="fade-scale" data-animate-distance="24"
                         data-animate-duration="0.8" data-animate-start="top 82%">
                         <div
-                            class="relative w-full rounded-3xl bg-[#1C4E3D] text-white p-6 sm:p-8 lg:p-9 flex flex-col justify-between shadow-xl overflow-hidden border border-[#235845] transition-shadow duration-300 hover:shadow-2xl hover:shadow-emerald-950/30">
+                            class="relative w-full rounded-2xl bg-brand-900 text-white p-6 sm:p-8 lg:p-9 flex flex-col justify-between overflow-hidden border border-brand-800">
 
-                            <!-- Ambient Glow Accent -->
-                            <div
-                                class="absolute -top-16 -right-16 w-56 h-56 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none">
-                            </div>
-
-                            <!-- Top Content: Badge, Quote & Paragraph (Lebar dibatasi agar teks tidak menutupi ilustrasi Pak Yusuf) -->
-                            <div class="relative z-10 max-w-[66%] sm:max-w-[68%]">
+                            <!-- Top Content: Badge, Quote & Paragraph -->
+                            <div class="relative z-10 max-w-[68%]">
                                 <span
-                                    class="inline-block px-3.5 py-1 rounded-full text-2xs font-extrabold uppercase tracking-wider bg-[#295A48] border border-emerald-500/30 text-emerald-200 shadow-2xs">
+                                    class="inline-block px-3 py-1 rounded-md text-2xs font-bold uppercase tracking-wider bg-brand-800 border border-brand-700 text-brand-100">
                                     VISI UTAMA
                                 </span>
 
@@ -200,7 +228,7 @@
                                 </blockquote>
 
                                 <p
-                                    class="text-xs sm:text-[13px] text-emerald-100/80 leading-relaxed mt-3 sm:mt-4 font-normal">
+                                    class="text-xs sm:text-sm text-brand-100/85 leading-relaxed mt-3 sm:mt-4 font-normal">
                                     Sebuah komitmen jangka panjang melahirkan generasi dhuafa yang bertransformasi dari
                                     penerima manfaat (<em>mustahik</em>) menjadi insan mandiri pemberi manfaat
                                     (<em>muzakki</em>).
@@ -208,19 +236,19 @@
                             </div>
 
                             <!-- Bottom Left: Pak Yusuf Name & Role -->
-                            <div class="relative z-10 max-w-[66%] sm:max-w-[68%] pt-8 sm:pt-10">
+                            <div class="relative z-10 max-w-[68%] pt-8 sm:pt-10">
                                 <h4 class="text-base sm:text-lg font-bold text-white tracking-tight">
                                     Pak Yusuf
                                 </h4>
-                                <p class="text-xs text-emerald-200/85 font-medium mt-0.5">
+                                <p class="text-xs text-brand-200 font-medium mt-0.5">
                                     Ketua Yayasan Himmatun Ayat Bandung
                                 </p>
                             </div>
 
-                            <!-- Pak Yusuf Illustration (Berdiri tegak di kanan bawah kartu) -->
+                            <!-- Pak Yusuf Illustration -->
                             <div class="absolute bottom-0 right-0 w-[42%] sm:w-[40%] max-w-[210px] pointer-events-none z-0">
                                 <img src="{{ asset('images/Asset/yusuf-flip.avif') }}" alt="Pak Yusuf Hamdani"
-                                    class="w-full h-auto object-contain object-bottom drop-shadow-2xl translate-y-1">
+                                    class="w-full h-auto object-contain object-bottom translate-y-1">
                             </div>
 
                         </div>
@@ -261,19 +289,12 @@
 
         <!-- ====================================================================== -->
         <!-- 4. TATA KELOLA & STRUKTUR ORGANISASI                                   -->
-        <!-- Mengikuti Bagan Resmi: Pembina -> Pengawas -> Ketua -> Bendahara/Sekretaris -> 4 Departemen -->
         <!-- ====================================================================== -->
-        <section class="relative py-16 sm:py-20 lg:py-28 bg-[#1C4E3D] text-white overflow-hidden">
+        <section id="struktur-organisasi" class="relative py-16 sm:py-20 lg:py-28 bg-brand-900 text-white overflow-hidden scroll-mt-20">
 
-            <!-- Watermark Pattern Crescent Moons (Sesuai Prototype Asli) -->
-            <div class="absolute inset-0 opacity-[0.06] pointer-events-none"
+            <!-- Watermark Pattern Crescent Moons (Subtle, tanpa efek cahaya/glow) -->
+            <div class="absolute inset-0 opacity-[0.04] pointer-events-none"
                 style="background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath fill='%23ffffff' d='M40 18a22 22 0 1 0 0 44 20 20 0 1 1 0-44z'/%3E%3C/svg%3E&quot;); background-size: 80px 80px;">
-            </div>
-
-            <!-- Ambient Radial Glows -->
-            <div class="absolute top-0 right-1/4 w-96 h-96 bg-emerald-600/15 rounded-full blur-3xl pointer-events-none">
-            </div>
-            <div class="absolute bottom-0 left-1/4 w-96 h-96 bg-emerald-700/15 rounded-full blur-3xl pointer-events-none">
             </div>
 
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10" data-org-tree>
@@ -293,36 +314,30 @@
                     </h2>
 
                     <div class="inline-flex flex-wrap items-center justify-center gap-2 pt-1">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-400/30 text-[10px] sm:text-xs text-emerald-200 font-mono tracking-wide shadow-2xs">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-950/60 border border-brand-700 text-2xs sm:text-xs text-brand-100 font-semibold tracking-wide tabular">
                             <span class="w-1.5 h-1.5 rounded-full bg-[#F9BC38]"></span>
                             AHU-0012596.AH.01.04 TAHUN 2022
                         </span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-400/30 text-[10px] sm:text-xs text-emerald-200 font-mono tracking-wide shadow-2xs">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-950/60 border border-brand-700 text-2xs sm:text-xs text-brand-100 font-semibold tracking-wide tabular">
                             AKTA NOTARIS NO. 5022061332101212 TGL 13 JUNI 2022
                         </span>
                     </div>
 
-                    <p class="text-[11px] sm:text-xs text-emerald-200/90 font-mono tracking-wider uppercase">
+                    <p class="text-2xs sm:text-xs text-brand-200 font-medium tracking-wide uppercase tabular">
                         Jl. Cibiru Indah 7 RT/RW 04/14 &bull; Tlp. 085862033063 Desa Cibiru Wetan Cileunyi Kab. Bandung
                     </p>
 
-                    <p class="text-xs sm:text-sm text-emerald-100/85 leading-relaxed max-w-xl mx-auto font-normal pt-1">
+                    <p class="text-xs sm:text-sm text-brand-100/85 leading-relaxed max-w-xl mx-auto font-normal pt-1">
                         Dikelola secara amanah berlandaskan musyawarah, pengawasan syariah independen, serta pembagian tugas profesional.
                     </p>
                 </div>
 
-                <!-- Shared SVG Definitions for Water Pipeline Liquid and Glow Effects -->
+                <!-- Shared SVG Definitions for Water Pipeline Liquid -->
                 <svg class="absolute w-0 h-0 pointer-events-none -z-10" aria-hidden="true" focusable="false">
                     <defs>
-                        <!-- Fluid Water Linear Gradient: Aqua Cyan -> Luminous Emerald -> Golden Crest -->
                         <linearGradient id="pipeWaterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#38BDF8" />
                             <stop offset="45%" stop-color="#34D399" />
-                            <stop offset="100%" stop-color="#F9BC38" />
-                        </linearGradient>
-                        <linearGradient id="pipeWaterGradV" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stop-color="#38BDF8" />
-                            <stop offset="50%" stop-color="#34D399" />
                             <stop offset="100%" stop-color="#F9BC38" />
                         </linearGradient>
                     </defs>
@@ -334,14 +349,12 @@
                 <div class="flex flex-col items-center relative" data-animate="fade-up" data-animate-distance="24"
                     data-animate-duration="0.75" data-animate-start="top 84%">
 
-                    <!-- Tier Badge -->
                     <div
-                        class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#245C49] border border-emerald-400/30 text-emerald-200 text-2xs font-extrabold tracking-wider uppercase mb-3 shadow-2xs">
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-brand-800 border border-brand-700 text-brand-100 text-2xs font-bold tracking-wider uppercase mb-3">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#F9BC38]"></span>
                         DEWAN PEMBINA
                     </div>
 
-                    <!-- Pembina Card: Imran Rosadi S.Ag -->
                     <x-tentang-kami.pengurus-card number="01" name="Imran Rosadi, S.Ag." role="Pembina"
                         :image="asset('images/Asset/Imran.avif')" icon="leader" :featured="true" />
                 </div>
@@ -352,24 +365,20 @@
                 <div class="relative max-w-3xl mx-auto w-full" data-animate-group="fade-up" data-animate-distance="24"
                     data-animate-duration="0.75" data-animate-stagger="0.12" data-animate-start="top 84%">
 
-                    <!-- Water Pipeline Connector: Pembina -> 2 Pengawas -->
+                    <!-- Clean Tree Connector: Pembina -> 2 Pengawas -->
                     <div class="hidden sm:block relative w-full h-16 sm:h-20" data-pipe-connector="1">
                         <svg viewBox="0 0 1000 80" preserveAspectRatio="none" class="w-full h-full overflow-visible pipe-connector">
-                            <!-- Background Conduit Pipes -->
                             <path d="M 500 0 L 500 32 Q 500 40 490 40 L 260 40 Q 250 40 250 48 L 250 80" class="pipe-track" />
                             <path d="M 500 0 L 500 32 Q 500 40 510 40 L 740 40 Q 750 40 750 48 L 750 80" class="pipe-track" />
-                            <!-- Node Circles Track -->
-                            <circle cx="500" cy="40" r="5" class="pipe-node-track" />
-                            <circle cx="250" cy="76" r="5" class="pipe-node-track" />
-                            <circle cx="750" cy="76" r="5" class="pipe-node-track" />
+                            <circle cx="500" cy="40" r="4" class="pipe-node-track" />
+                            <circle cx="250" cy="76" r="4" class="pipe-node-track" />
+                            <circle cx="750" cy="76" r="4" class="pipe-node-track" />
 
-                            <!-- Liquid Water Pipes (terisi seiring scroll) -->
                             <path d="M 500 0 L 500 32 Q 500 40 490 40 L 260 40 Q 250 40 250 48 L 250 80" class="pipe-water" />
                             <path d="M 500 0 L 500 32 Q 500 40 510 40 L 740 40 Q 750 40 750 48 L 750 80" class="pipe-water" />
-                            <!-- Liquid Node Dots -->
-                            <circle cx="500" cy="40" r="4.5" class="pipe-node-water" />
-                            <circle cx="250" cy="76" r="4.5" class="pipe-node-water" />
-                            <circle cx="750" cy="76" r="4.5" class="pipe-node-water" />
+                            <circle cx="500" cy="40" r="3.5" class="pipe-node-water" />
+                            <circle cx="250" cy="76" r="3.5" class="pipe-node-water" />
+                            <circle cx="750" cy="76" r="3.5" class="pipe-node-water" />
                         </svg>
                     </div>
 
@@ -377,19 +386,19 @@
                     <div class="sm:hidden w-8 h-10 mx-auto my-1" data-pipe-connector="1-m">
                         <svg viewBox="0 0 40 60" preserveAspectRatio="none" class="w-full h-full overflow-visible pipe-connector">
                             <path d="M 20 0 L 20 60" class="pipe-track" />
-                            <circle cx="20" cy="56" r="4" class="pipe-node-track" />
+                            <circle cx="20" cy="56" r="3.5" class="pipe-node-track" />
                             <path d="M 20 0 L 20 60" class="pipe-water" />
-                            <circle cx="20" cy="56" r="3.5" class="pipe-node-water" />
+                            <circle cx="20" cy="56" r="3" class="pipe-node-water" />
                         </svg>
                     </div>
 
-                    <!-- 2 Columns Grid: Ust. Atep (25%) & H. Lily (75%) -->
+                    <!-- 2 Columns Grid -->
                     <div class="grid grid-cols-1 sm:grid-cols-2">
 
                         <!-- Pengawas 1: Ust. Atep Kaokabadin, S.Pd.I. -->
                         <div class="flex flex-col items-center px-4">
                             <div
-                                class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#245C49] border border-emerald-400/30 text-emerald-200 text-2xs font-extrabold tracking-wider uppercase mb-2 shadow-2xs">
+                                class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-800 border border-brand-700 text-brand-100 text-2xs font-bold tracking-wider uppercase mb-2">
                                 <span class="w-1.5 h-1.5 rounded-full bg-[#F9BC38]"></span>
                                 PENGAWAS
                             </div>
@@ -397,10 +406,10 @@
                                 :image="asset('images/Asset/atep.avif')" icon="leader" :featured="true" />
                         </div>
 
-                        <!-- Pengawas 2: H. Lily Koswara (Dummy Photo) -->
+                        <!-- Pengawas 2: H. Lily Koswara -->
                         <div class="flex flex-col items-center px-4 mt-6 sm:mt-0">
                             <div
-                                class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#245C49] border border-emerald-400/30 text-emerald-200 text-2xs font-extrabold tracking-wider uppercase mb-2 shadow-2xs">
+                                class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-800 border border-brand-700 text-brand-100 text-2xs font-bold tracking-wider uppercase mb-2">
                                 <span class="w-1.5 h-1.5 rounded-full bg-[#F9BC38]"></span>
                                 PENGAWAS
                             </div>
@@ -410,24 +419,22 @@
 
                     </div>
 
-                    <!-- Water Pipeline Connector: 2 Pengawas -> Ketua -->
+                    <!-- Clean Tree Connector: 2 Pengawas -> Ketua -->
                     <div class="hidden sm:block relative w-full h-16 sm:h-20 mt-2" data-pipe-connector="2">
                         <svg viewBox="0 0 1000 80" preserveAspectRatio="none" class="w-full h-full overflow-visible pipe-connector">
-                            <!-- Background Conduit Pipes -->
                             <path d="M 250 0 L 250 32 Q 250 40 260 40 L 490 40 Q 500 40 500 48 L 500 80" class="pipe-track" />
                             <path d="M 750 0 L 750 32 Q 750 40 740 40 L 510 40 Q 500 40 500 48 L 500 80" class="pipe-track" />
-                            <circle cx="250" cy="4" r="5" class="pipe-node-track" />
-                            <circle cx="750" cy="4" r="5" class="pipe-node-track" />
-                            <circle cx="500" cy="40" r="5" class="pipe-node-track" />
-                            <circle cx="500" cy="76" r="5" class="pipe-node-track" />
+                            <circle cx="250" cy="4" r="4" class="pipe-node-track" />
+                            <circle cx="750" cy="4" r="4" class="pipe-node-track" />
+                            <circle cx="500" cy="40" r="4" class="pipe-node-track" />
+                            <circle cx="500" cy="76" r="4" class="pipe-node-track" />
 
-                            <!-- Liquid Water Pipes (terisi seiring scroll) -->
                             <path d="M 250 0 L 250 32 Q 250 40 260 40 L 490 40 Q 500 40 500 48 L 500 80" class="pipe-water" />
                             <path d="M 750 0 L 750 32 Q 750 40 740 40 L 510 40 Q 500 40 500 48 L 500 80" class="pipe-water" />
-                            <circle cx="250" cy="4" r="4.5" class="pipe-node-water" />
-                            <circle cx="750" cy="4" r="4.5" class="pipe-node-water" />
-                            <circle cx="500" cy="40" r="4.5" class="pipe-node-water" />
-                            <circle cx="500" cy="76" r="4.5" class="pipe-node-water" />
+                            <circle cx="250" cy="4" r="3.5" class="pipe-node-water" />
+                            <circle cx="750" cy="4" r="3.5" class="pipe-node-water" />
+                            <circle cx="500" cy="40" r="3.5" class="pipe-node-water" />
+                            <circle cx="500" cy="76" r="3.5" class="pipe-node-water" />
                         </svg>
                     </div>
 
@@ -435,9 +442,9 @@
                     <div class="sm:hidden w-8 h-10 mx-auto my-1" data-pipe-connector="2-m">
                         <svg viewBox="0 0 40 60" preserveAspectRatio="none" class="w-full h-full overflow-visible pipe-connector">
                             <path d="M 20 0 L 20 60" class="pipe-track" />
-                            <circle cx="20" cy="56" r="4" class="pipe-node-track" />
+                            <circle cx="20" cy="56" r="3.5" class="pipe-node-track" />
                             <path d="M 20 0 L 20 60" class="pipe-water" />
-                            <circle cx="20" cy="56" r="3.5" class="pipe-node-water" />
+                            <circle cx="20" cy="56" r="3" class="pipe-node-water" />
                         </svg>
                     </div>
                 </div>
@@ -448,9 +455,8 @@
                 <div class="flex flex-col items-center relative" data-animate="fade-up" data-animate-distance="24"
                     data-animate-duration="0.75" data-animate-start="top 84%">
 
-                    <!-- Tier Badge -->
                     <div
-                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F9BC38] text-slate-900 text-2xs font-extrabold tracking-wider uppercase mb-3 shadow-md">
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F9BC38] text-slate-900 text-2xs font-extrabold tracking-wider uppercase mb-3">
                         <svg class="w-3.5 h-3.5 text-slate-900" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd"
                                 d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z"
@@ -459,7 +465,6 @@
                         KETUA YAYASAN
                     </div>
 
-                    <!-- Ketua Card: Ust. Yusuf Hamdani, S.Pd.I. -->
                     <x-tentang-kami.pengurus-card number="04" name="Ust. Yusuf Hamdani, S.Pd.I." role="Ketua Yayasan"
                         :image="asset('images/Asset/Yusuf.avif')" icon="leader" :featured="true" />
                 </div>
@@ -470,26 +475,24 @@
                 <div class="relative max-w-5xl mx-auto w-full" data-animate-group="fade-up" data-animate-distance="24"
                     data-animate-duration="0.75" data-animate-stagger="0.12" data-animate-start="top 84%">
 
-                    <!-- Water Pipeline Connector: Ketua -> 3 Pengurus Harian -->
+                    <!-- Clean Tree Connector: Ketua -> 3 Pengurus Harian -->
                     <div class="hidden md:block relative w-full h-16 sm:h-20" data-pipe-connector="3">
                         <svg viewBox="0 0 1000 80" preserveAspectRatio="none" class="w-full h-full overflow-visible pipe-connector">
-                            <!-- Background Conduit Pipes -->
                             <path d="M 500 0 L 500 32 Q 500 40 490 40 L 176.7 40 Q 166.7 40 166.7 48 L 166.7 80" class="pipe-track" />
                             <path d="M 500 0 L 500 80" class="pipe-track" />
                             <path d="M 500 0 L 500 32 Q 500 40 510 40 L 823.3 40 Q 833.3 40 833.3 48 L 833.3 80" class="pipe-track" />
-                            <circle cx="500" cy="40" r="5" class="pipe-node-track" />
-                            <circle cx="166.7" cy="76" r="5" class="pipe-node-track" />
-                            <circle cx="500" cy="76" r="5" class="pipe-node-track" />
-                            <circle cx="833.3" cy="76" r="5" class="pipe-node-track" />
+                            <circle cx="500" cy="40" r="4" class="pipe-node-track" />
+                            <circle cx="166.7" cy="76" r="4" class="pipe-node-track" />
+                            <circle cx="500" cy="76" r="4" class="pipe-node-track" />
+                            <circle cx="833.3" cy="76" r="4" class="pipe-node-track" />
 
-                            <!-- Liquid Water Pipes (terisi seiring scroll) -->
                             <path d="M 500 0 L 500 32 Q 500 40 490 40 L 176.7 40 Q 166.7 40 166.7 48 L 166.7 80" class="pipe-water" />
                             <path d="M 500 0 L 500 80" class="pipe-water" />
                             <path d="M 500 0 L 500 32 Q 500 40 510 40 L 823.3 40 Q 833.3 40 833.3 48 L 833.3 80" class="pipe-water" />
-                            <circle cx="500" cy="40" r="4.5" class="pipe-node-water" />
-                            <circle cx="166.7" cy="76" r="4.5" class="pipe-node-water" />
-                            <circle cx="500" cy="76" r="4.5" class="pipe-node-water" />
-                            <circle cx="833.3" cy="76" r="4.5" class="pipe-node-water" />
+                            <circle cx="500" cy="40" r="3.5" class="pipe-node-water" />
+                            <circle cx="166.7" cy="76" r="3.5" class="pipe-node-water" />
+                            <circle cx="500" cy="76" r="3.5" class="pipe-node-water" />
+                            <circle cx="833.3" cy="76" r="3.5" class="pipe-node-water" />
                         </svg>
                     </div>
 
@@ -497,9 +500,9 @@
                     <div class="md:hidden w-8 h-10 mx-auto my-1" data-pipe-connector="3-m">
                         <svg viewBox="0 0 40 60" preserveAspectRatio="none" class="w-full h-full overflow-visible pipe-connector">
                             <path d="M 20 0 L 20 60" class="pipe-track" />
-                            <circle cx="20" cy="56" r="4" class="pipe-node-track" />
+                            <circle cx="20" cy="56" r="3.5" class="pipe-node-track" />
                             <path d="M 20 0 L 20 60" class="pipe-water" />
-                            <circle cx="20" cy="56" r="3.5" class="pipe-node-water" />
+                            <circle cx="20" cy="56" r="3" class="pipe-node-water" />
                         </svg>
                     </div>
 
@@ -509,7 +512,7 @@
                         <!-- 1. Sekretaris: Asep Dedi, A.Ma. -->
                         <div class="flex flex-col items-center px-3">
                             <div
-                                class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#245C49] border border-emerald-400/30 text-emerald-200 text-2xs font-extrabold tracking-wider uppercase mb-2 shadow-2xs">
+                                class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-800 border border-brand-700 text-brand-100 text-2xs font-bold tracking-wider uppercase mb-2">
                                 SEKRETARIS
                             </div>
                             <x-tentang-kami.pengurus-card number="05" name="Asep Dedi, A.Ma." role="Sekretaris"
@@ -519,7 +522,7 @@
                         <!-- 2. Pendidikan: Ust. Cical Irmansyah, Lc. -->
                         <div class="flex flex-col items-center px-3 mt-6 md:mt-0">
                             <div
-                                class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#245C49] border border-emerald-400/30 text-emerald-200 text-2xs font-extrabold tracking-wider uppercase mb-2 shadow-2xs">
+                                class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-800 border border-brand-700 text-brand-100 text-2xs font-bold tracking-wider uppercase mb-2">
                                 PENDIDIKAN
                             </div>
                             <x-tentang-kami.pengurus-card number="06" name="Ust. Cical Irmansyah, Lc."
@@ -529,7 +532,7 @@
                         <!-- 3. Bendahara: Euis Nuraeni, S.Pd.I. -->
                         <div class="flex flex-col items-center px-3 mt-6 md:mt-0">
                             <div
-                                class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#245C49] border border-emerald-400/30 text-emerald-200 text-2xs font-extrabold tracking-wider uppercase mb-2 shadow-2xs">
+                                class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-800 border border-brand-700 text-brand-100 text-2xs font-bold tracking-wider uppercase mb-2">
                                 BENDAHARA
                             </div>
                             <x-tentang-kami.pengurus-card number="07" name="Euis Nuraeni, S.Pd.I." role="Bendahara"
@@ -538,22 +541,20 @@
 
                     </div>
 
-                    <!-- Water Pipeline Connector: Pendidikan -> 2 Divisi Operasional -->
+                    <!-- Clean Tree Connector: Pendidikan -> 2 Divisi Operasional -->
                     <div class="hidden md:block relative w-full h-16 sm:h-20" data-pipe-connector="4">
                         <svg viewBox="0 0 1000 80" preserveAspectRatio="none" class="w-full h-full overflow-visible pipe-connector">
-                            <!-- Background Conduit Pipes -->
                             <path d="M 500 0 L 500 32 Q 500 40 490 40 L 260 40 Q 250 40 250 48 L 250 80" class="pipe-track" />
                             <path d="M 500 0 L 500 32 Q 500 40 510 40 L 740 40 Q 750 40 750 48 L 750 80" class="pipe-track" />
-                            <circle cx="500" cy="40" r="5" class="pipe-node-track" />
-                            <circle cx="250" cy="76" r="5" class="pipe-node-track" />
-                            <circle cx="750" cy="76" r="5" class="pipe-node-track" />
+                            <circle cx="500" cy="40" r="4" class="pipe-node-track" />
+                            <circle cx="250" cy="76" r="4" class="pipe-node-track" />
+                            <circle cx="750" cy="76" r="4" class="pipe-node-track" />
 
-                            <!-- Liquid Water Pipes (terisi seiring scroll) -->
                             <path d="M 500 0 L 500 32 Q 500 40 490 40 L 260 40 Q 250 40 250 48 L 250 80" class="pipe-water" />
                             <path d="M 500 0 L 500 32 Q 500 40 510 40 L 740 40 Q 750 40 750 48 L 750 80" class="pipe-water" />
-                            <circle cx="500" cy="40" r="4.5" class="pipe-node-water" />
-                            <circle cx="250" cy="76" r="4.5" class="pipe-node-water" />
-                            <circle cx="750" cy="76" r="4.5" class="pipe-node-water" />
+                            <circle cx="500" cy="40" r="3.5" class="pipe-node-water" />
+                            <circle cx="250" cy="76" r="3.5" class="pipe-node-water" />
+                            <circle cx="750" cy="76" r="3.5" class="pipe-node-water" />
                         </svg>
                     </div>
 
@@ -561,9 +562,9 @@
                     <div class="md:hidden w-8 h-10 mx-auto my-1" data-pipe-connector="4-m">
                         <svg viewBox="0 0 40 60" preserveAspectRatio="none" class="w-full h-full overflow-visible pipe-connector">
                             <path d="M 20 0 L 20 60" class="pipe-track" />
-                            <circle cx="20" cy="56" r="4" class="pipe-node-track" />
+                            <circle cx="20" cy="56" r="3.5" class="pipe-node-track" />
                             <path d="M 20 0 L 20 60" class="pipe-water" />
-                            <circle cx="20" cy="56" r="3.5" class="pipe-node-water" />
+                            <circle cx="20" cy="56" r="3" class="pipe-node-water" />
                         </svg>
                     </div>
                 </div>
@@ -574,80 +575,62 @@
                 <div class="relative max-w-5xl mx-auto w-full" data-animate-group="fade-up" data-animate-distance="26"
                     data-animate-duration="0.75" data-animate-stagger="0.1" data-animate-start="top 84%">
 
-                    <!-- 2 Divisions Grid: Humas (50%) & Wirausaha (50%) Sejajar -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
 
-                        <!-- ========================================================== -->
-                        <!-- DIVISI HUMAS (3 Anggota: Apid, Hj. Lilis, Pak Harli)       -->
-                        <!-- ========================================================== -->
-                        <div class="flex flex-col rounded-2xl bg-black/15 border border-emerald-400/20 p-5 sm:p-6 backdrop-blur-[2px]">
+                        <!-- DIVISI HUMAS (3 Anggota: Apid, Hj. Lilis, Pak Harli) -->
+                        <div class="flex flex-col rounded-2xl bg-brand-950/50 border border-brand-700/70 p-5 sm:p-6">
 
-                            <!-- Header Divisi Humas (Aksen merah khas banner resmi) -->
-                            <div class="flex items-center justify-between mb-5 pb-3 border-b border-emerald-400/15">
-                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#DC2626]/20 border border-red-500/40 text-red-200 text-xs font-bold tracking-wider uppercase">
-                                    <span class="w-2 h-2 rounded-full bg-red-400 animate-pulse"></span>
+                            <div class="flex items-center justify-between mb-5 pb-3 border-b border-brand-800">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-red-950/70 border border-red-500/40 text-red-200 text-xs font-bold tracking-wider uppercase">
+                                    <span class="w-2 h-2 rounded-full bg-red-400"></span>
                                     DIVISI HUMAS
                                 </div>
-                                <span class="text-2xs text-emerald-300/70 font-mono uppercase tracking-wide">
+                                <span class="text-2xs text-brand-200 font-semibold uppercase tracking-wide tabular">
                                     3 Anggota Pelaksana
                                 </span>
                             </div>
 
-                            <!-- 3 Cards Grid -->
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-
-                                <!-- Apid (Dummy Photo) -->
                                 <div class="flex flex-col items-center">
                                     <x-tentang-kami.pengurus-card number="08" name="Apid" role="Humas"
                                         :image="asset('images/Asset/Daslim.png')" icon="manager" />
                                 </div>
 
-                                <!-- Hj. Lilis (Dummy Photo Juhaeriyah) -->
                                 <div class="flex flex-col items-center">
                                     <x-tentang-kami.pengurus-card number="09" name="Hj. Lilis" role="Humas"
                                         :image="asset('images/Asset/Juhaeriyah.png')" icon="manager" />
                                 </div>
 
-                                <!-- Pak Harli (Dummy Photo) -->
                                 <div class="flex flex-col items-center">
                                     <x-tentang-kami.pengurus-card number="10" name="Pak Harli" role="Humas"
                                         :image="asset('images/Asset/Daslim.png')" icon="manager" />
                                 </div>
-
                             </div>
                         </div>
 
-                        <!-- ========================================================== -->
-                        <!-- DIVISI WIRAUSAHA (2 Anggota: Herdianto, Rian Setiawan)     -->
-                        <!-- ========================================================== -->
-                        <div class="flex flex-col rounded-2xl bg-black/15 border border-emerald-400/20 p-5 sm:p-6 backdrop-blur-[2px]">
+                        <!-- DIVISI WIRAUSAHA (2 Anggota: Herdianto, Rian Setiawan) -->
+                        <div class="flex flex-col rounded-2xl bg-brand-950/50 border border-brand-700/70 p-5 sm:p-6">
 
-                            <!-- Header Divisi Wirausaha (Aksen oranye khas banner resmi) -->
-                            <div class="flex items-center justify-between mb-5 pb-3 border-b border-emerald-400/15">
-                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#EA580C]/20 border border-orange-500/40 text-orange-200 text-xs font-bold tracking-wider uppercase">
-                                    <span class="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>
+                            <div class="flex items-center justify-between mb-5 pb-3 border-b border-brand-800">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-200 text-xs font-bold tracking-wider uppercase">
+                                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                                     DIVISI WIRAUSAHA
                                 </div>
-                                <span class="text-2xs text-emerald-300/70 font-mono uppercase tracking-wide">
+                                <span class="text-2xs text-brand-200 font-semibold uppercase tracking-wide tabular">
                                     2 Anggota Pelaksana
                                 </span>
                             </div>
 
-                            <!-- 2 Cards Grid -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-sm sm:max-w-none mx-auto w-full my-auto">
-
-                                <!-- Herdianto (Dummy Photo) -->
                                 <div class="flex flex-col items-center">
                                     <x-tentang-kami.pengurus-card number="11" name="Herdianto" role="Wirausaha"
                                         :image="asset('images/Asset/Daslim.png')" icon="manager" />
                                 </div>
 
-                                <!-- Rian Setiawan (Dummy Photo) -->
                                 <div class="flex flex-col items-center">
                                     <x-tentang-kami.pengurus-card number="12" name="Rian Setiawan" role="Wirausaha"
                                         :image="asset('images/Asset/Daslim.png')" icon="manager" />
                                 </div>
-
                             </div>
                         </div>
 
@@ -661,17 +644,9 @@
 
         <!-- ====================================================================== -->
         <!-- 5. DOKUMEN HUKUM & LISENSI RESMI NEGARA                                -->
-        <!-- GSAP ScrollReveal: Smooth Fade-up Header, Fade-scale Trust, Fade Cards -->
         <!-- ====================================================================== -->
-        <section class="relative py-14 sm:py-20 lg:py-24 bg-white overflow-hidden">
-
-            <!-- Ambient Background Glow Orbs -->
-            <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none">
-            </div>
-            <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-[#FDE68A]/30 rounded-full blur-3xl pointer-events-none">
-            </div>
-
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <section id="legalitas" class="relative py-14 sm:py-20 lg:py-24 bg-white scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 <!-- Section Header -->
                 <div class="max-w-3xl mb-8 sm:mb-10 space-y-3" data-animate-group="fade-up" data-animate-distance="22"
@@ -686,22 +661,22 @@
                         Dokumen Hukum &amp; Lisensi Resmi Negara
                     </h2>
 
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                    <p class="text-sm text-slate-600 leading-relaxed font-normal">
                         Yayasan Himmatun Ayat Bandung beroperasi penuh di bawah payung hukum Republik Indonesia dan diaudit
                         secara berkala oleh kementerian terkait guna menjamin transparansi serta kepatuhan syariah yang
                         mutlak.
                     </p>
                 </div>
 
-                <!-- 4 Interactive Legal Trust Metric Pills -->
+                <!-- 4 Legal Trust Metric Cards -->
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-10 sm:mb-14" data-animate-group="fade-scale"
                     data-animate-distance="16" data-animate-duration="0.6" data-animate-stagger="0.08"
                     data-animate-start="top 85%">
 
                     <div
-                        class="rounded-2xl p-3.5 sm:p-4 bg-emerald-50/70 border border-emerald-200/80 shadow-2xs hover:shadow-md hover:border-emerald-300 transition-all duration-300 flex items-center gap-3">
+                        class="rounded-2xl p-3.5 sm:p-4 bg-slate-50 border border-slate-200 hover:border-brand-300 transition-colors duration-200 flex items-center gap-3">
                         <div
-                            class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                            class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -715,9 +690,9 @@
                     </div>
 
                     <div
-                        class="rounded-2xl p-3.5 sm:p-4 bg-emerald-50/70 border border-emerald-200/80 shadow-2xs hover:shadow-md hover:border-emerald-300 transition-all duration-300 flex items-center gap-3">
+                        class="rounded-2xl p-3.5 sm:p-4 bg-slate-50 border border-slate-200 hover:border-brand-300 transition-colors duration-200 flex items-center gap-3">
                         <div
-                            class="w-9 h-9 rounded-xl bg-[#1C4E3D] text-white flex items-center justify-center shrink-0 shadow-xs">
+                            class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -726,14 +701,14 @@
                         </div>
                         <div>
                             <p class="text-xs font-bold text-slate-900 leading-tight">Akta Notaris</p>
-                            <p class="text-2xs text-slate-600 mt-0.5 leading-snug">No. 01 Tgl 07 Juni 2022</p>
+                            <p class="text-2xs text-slate-600 mt-0.5 leading-snug tabular">No. 01 Tgl 07 Juni 2022</p>
                         </div>
                     </div>
 
                     <div
-                        class="rounded-2xl p-3.5 sm:p-4 bg-emerald-50/70 border border-emerald-200/80 shadow-2xs hover:shadow-md hover:border-emerald-300 transition-all duration-300 flex items-center gap-3">
+                        class="rounded-2xl p-3.5 sm:p-4 bg-slate-50 border border-slate-200 hover:border-brand-300 transition-colors duration-200 flex items-center gap-3">
                         <div
-                            class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                            class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -742,14 +717,14 @@
                         </div>
                         <div>
                             <p class="text-xs font-bold text-slate-900 leading-tight">SK Pengesahan</p>
-                            <p class="text-2xs text-slate-600 mt-0.5 leading-snug">AHU-0012596.AH.01.04</p>
+                            <p class="text-2xs text-slate-600 mt-0.5 leading-snug tabular">AHU-0012596.AH.01.04</p>
                         </div>
                     </div>
 
                     <div
-                        class="rounded-2xl p-3.5 sm:p-4 bg-emerald-50/70 border border-emerald-200/80 shadow-2xs hover:shadow-md hover:border-emerald-300 transition-all duration-300 flex items-center gap-3">
+                        class="rounded-2xl p-3.5 sm:p-4 bg-slate-50 border border-slate-200 hover:border-brand-300 transition-colors duration-200 flex items-center gap-3">
                         <div
-                            class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                            class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -758,7 +733,7 @@
                         </div>
                         <div>
                             <p class="text-xs font-bold text-slate-900 leading-tight">Daftar Yayasan</p>
-                            <p class="text-2xs text-slate-600 mt-0.5 leading-snug">AHU-0018990.AH.01.12</p>
+                            <p class="text-2xs text-slate-600 mt-0.5 leading-snug tabular">AHU-0018990.AH.01.12</p>
                         </div>
                     </div>
 

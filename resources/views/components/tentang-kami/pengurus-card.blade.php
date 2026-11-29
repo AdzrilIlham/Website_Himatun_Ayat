@@ -43,7 +43,7 @@
 
         <!-- Nomor Pengurus di Bahu Kiri -->
         <div class="absolute left-[7%] top-[12%] flex items-center justify-center">
-            <span class="text-xl sm:text-2xl font-extrabold text-[#1C4E3D] leading-none tracking-tight">
+            <span class="text-xl sm:text-2xl font-extrabold text-brand-900 leading-none tracking-tight tabular">
                 {{ $number }}
             </span>
         </div>
@@ -60,7 +60,7 @@
             <h4 class="text-xs sm:text-sm md:text-[15px] font-bold text-slate-900 tracking-tight leading-tight truncate" title="{{ $name }}">
                 {{ $name }}
             </h4>
-            <p class="text-[10px] sm:text-xs font-semibold text-emerald-800 uppercase tracking-wider mt-0.5 leading-none truncate" title="{{ $role }}">
+            <p class="text-[10px] sm:text-xs font-semibold text-brand-800 uppercase tracking-wider mt-0.5 leading-none truncate" title="{{ $role }}">
                 {{ $role }}
             </p>
         </div>
