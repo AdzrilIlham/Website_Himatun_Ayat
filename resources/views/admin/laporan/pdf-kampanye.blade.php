@@ -136,7 +136,7 @@
 
     <div class="title-block">
         <h2>LAPORAN DATA KAMPANYE DONASI</h2>
-        <p>Periode: {{ $bulan }} {{ $tahun }} &bull; Kategori: {{ $kategori }} &bull; Waktu Cetak: {{ now()->translatedFormat('d F Y H:i') }} WIB</p>
+        <p>Periode: {{ $bulan }} {{ $tahun }} &bull; Kategori: {{ $kategori }} &bull; Waktu Cetak: {{ now()->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i') }} WIB</p>
     </div>
 
     <table class="summary-table">
@@ -211,7 +211,7 @@
 
     <div class="footer">
         <div class="signature-box">
-            <p>Bandung, {{ now()->translatedFormat('d F Y') }}</p>
+            <p>Bandung, {{ now()->timezone('Asia/Jakarta')->translatedFormat('d F Y') }}</p>
             <p style="margin-top: -6px;">Pengurus Yayasan</p>
             <div class="signature-line">
                 Admin Yayasan

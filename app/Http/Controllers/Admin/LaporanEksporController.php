@@ -135,7 +135,7 @@ class LaporanEksporController extends Controller
 
         $bulanNum = $this->parseBulan($bulan);
         $tahunNum = $this->parseTahun($tahun);
-        $timestamp = now()->format('Ymd-His');
+        $timestamp = now('Asia/Jakarta')->format('Ymd-His');
 
         if ($jenisLaporan === 'Kelola Donasi') {
             $filename = 'laporan-donasi-'.$timestamp.'.xlsx';
@@ -168,7 +168,7 @@ class LaporanEksporController extends Controller
 
         $bulanNum = $this->parseBulan($bulan);
         $tahunNum = $this->parseTahun($tahun);
-        $timestamp = now()->format('Ymd-His');
+        $timestamp = now('Asia/Jakarta')->format('Ymd-His');
 
         if ($jenisLaporan === 'Kelola Donasi') {
             $query = Donasi::with('kampanye');

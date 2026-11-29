@@ -99,7 +99,7 @@
 
     <div class="title-block">
         <h2>Laporan Data Anak Asuh</h2>
-        <p>Waktu Unduh: {{ now()->translatedFormat('d F Y H:i') }} WIB | Total Data: {{ $anakAsuh->count() }} Santri</p>
+        <p>Waktu Unduh: {{ now()->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i') }} WIB | Total Data: {{ $anakAsuh->count() }} Santri</p>
         @if($search || ($status && $status !== 'all' && $status !== 'Semua Status'))
             <p>Filter: {{ $search ? "Pencarian: '{$search}'" : '' }} {{ $status && $status !== 'all' && $status !== 'Semua Status' ? "| Status: {$status}" : '' }}</p>
         @endif

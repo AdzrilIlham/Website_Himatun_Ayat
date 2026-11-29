@@ -122,10 +122,10 @@
         <h2>LAPORAN REKAPITULASI DONASI TERVERIFIKASI</h2>
         <p>
             Periode: 
-            {{ $startDate ? \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') : 'Awal' }} 
+            {{ $startDate ? \Carbon\Carbon::parse($startDate)->timezone('Asia/Jakarta')->translatedFormat('d M Y') : 'Awal' }} 
             s/d 
-            {{ $endDate ? \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') : 'Sekarang' }}
-            &bull; Dicetak pada: {{ now()->translatedFormat('d F Y H:i') }} WIB
+            {{ $endDate ? \Carbon\Carbon::parse($endDate)->timezone('Asia/Jakarta')->translatedFormat('d M Y') : 'Sekarang' }}
+            &bull; Dicetak pada: {{ now()->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i') }} WIB
         </p>
     </div>
 
@@ -161,7 +161,7 @@
             @forelse($donasi as $index => $item)
                 <tr>
                     <td align="center">{{ $index + 1 }}</td>
-                    <td>{{ $item->created_at->format('d/m/Y H:i') }}</td>
+                    <td>{{ $item->created_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }}</td>
                     <td><strong>{{ $item->nama_donatur }}</strong></td>
                     <td>{{ $item->kampanye?->judul ?? 'Donasi Operasional Yayasan' }}</td>
                     <td class="nominal">Rp{{ number_format($item->nominal, 0, ',', '.') }}</td>
@@ -188,7 +188,7 @@
 
     <div class="footer">
         <div class="signature-box">
-            <p>Bandung, {{ now()->translatedFormat('d F Y') }}</p>
+            <p>Bandung, {{ now()->timezone('Asia/Jakarta')->translatedFormat('d F Y') }}</p>
             <p style="margin-top: -8px;">Pengurus Yayasan</p>
             <div class="signature-line">
                 Admin Yayasan

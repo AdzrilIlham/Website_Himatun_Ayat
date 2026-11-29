@@ -162,11 +162,14 @@ class DashboardController extends Controller
         $startDate = $request->query('tanggal_awal');
         $endDate = $request->query('tanggal_akhir');
         $donasi = $this->laporanService->getLaporanDonasi($startDate, $endDate);
-        $summary = $this->laporanService->getDashboardSummary();
+        $summary = [
+            'total_donasi_terverifikasi' => (float) $donasi->sum('nominal'),
+            'total_transaksi_verified' => $donasi->count(),
+        ];
 
         $pdf = Pdf::loadView('admin.laporan.pdf', compact('donasi', 'summary', 'startDate', 'endDate'));
         $pdf->setPaper('a4', 'portrait');
 
-        return $pdf->download('laporan-donasi-himmatun-ayat-'.now()->format('Ymd-His').'.pdf');
+        return $pdf->download('laporan-donasi-himmatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.pdf');
     }
 }

@@ -64,13 +64,19 @@ class LandingPageController extends Controller
             $query->whereDate('created_at', '<=', $endDate);
         }
 
-        $donasi = $query->latest()->limit(25)->get();
-        $summary = $laporanService->getDashboardSummary();
+        // Ambil seluruh data donasi terverifikasi sesuai filter (tanpa limit agar seluruh data riil di admin tercakup)
+        $donasi = $query->latest('id')->get();
+
+        // Summary konsisten 100% dengan data donasi yang ada di dalam list laporan
+        $summary = [
+            'total_donasi_terverifikasi' => (float) $donasi->sum('nominal'),
+            'total_transaksi_verified' => $donasi->count(),
+        ];
 
         $pdf = Pdf::loadView('admin.laporan.pdf', compact('donasi', 'summary', 'startDate', 'endDate'));
         $pdf->setPaper('a4', 'portrait');
 
-        $filename = 'laporan-donasi-himmatun-ayat-'.now()->format('Ymd-His').'.pdf';
+        $filename = 'laporan-donasi-himmatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.pdf';
 
         return $pdf->download($filename);
     }
