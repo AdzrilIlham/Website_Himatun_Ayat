@@ -236,7 +236,7 @@
                             </div>
 
                             <!-- Bottom Left: Pak Yusuf Name & Role -->
-                            <div class="relative z-10 max-w-[68%] pt-8 sm:pt-10">
+                            <div class="relative z-10 max-w-[56%] sm:max-w-[58%] pt-12 sm:pt-16">
                                 <h4 class="text-base sm:text-lg font-bold text-white tracking-tight">
                                     Pak Yusuf
                                 </h4>
@@ -246,7 +246,7 @@
                             </div>
 
                             <!-- Pak Yusuf Illustration -->
-                            <div class="absolute bottom-0 right-0 w-[42%] sm:w-[40%] max-w-[210px] pointer-events-none z-0">
+                            <div class="absolute bottom-0 -right-3 sm:-right-4 w-[62%] sm:w-[58%] lg:w-[64%] max-w-[330px] pointer-events-none z-0">
                                 <img src="{{ asset('images/Asset/yusuf-flip.avif') }}" alt="Pak Yusuf Hamdani"
                                     class="w-full h-auto object-contain object-bottom translate-y-1">
                             </div>

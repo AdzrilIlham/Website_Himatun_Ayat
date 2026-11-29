@@ -687,7 +687,83 @@
                      data-animate-start="top 80%"
                      data-animate-distance="20"
                      data-animate-duration="0.65">
-                    <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 text-slate-900 shadow-xl">
+                    @php
+                        $centerTargetNum = (int) preg_replace('/[^0-9]/', '', (string) ($alokasiDana['center_label'] ?? '69'));
+                    @endphp
+                    <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 text-slate-900 shadow-xl"
+                         x-data="{
+                             slices: @js($alokasiDana['items'] ?? []),
+                             centerTarget: {{ $centerTargetNum }},
+                             progress: 0,
+                             hasAnimated: false,
+                             activeIndex: null,
+                             init() {
+                                 if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                                     this.progress = 1;
+                                     this.hasAnimated = true;
+                                     return;
+                                 }
+                                 const observer = new IntersectionObserver((entries) => {
+                                     entries.forEach((entry) => {
+                                         if (entry.isIntersecting && !this.hasAnimated) {
+                                             this.hasAnimated = true;
+                                             this.startAnimation();
+                                             observer.disconnect();
+                                         }
+                                     });
+                                 }, { threshold: 0.25 });
+                                 observer.observe(this.$el);
+                             },
+                             startAnimation() {
+                                 const duration = 1400;
+                                 const startTime = performance.now();
+                                 const tick = (now) => {
+                                     const elapsed = now - startTime;
+                                     const t = Math.min(1, elapsed / duration);
+                                     this.progress = 1 - Math.pow(1 - t, 3);
+                                     if (t < 1) {
+                                         requestAnimationFrame(tick);
+                                     } else {
+                                         this.progress = 1;
+                                     }
+                                 };
+                                 requestAnimationFrame(tick);
+                             },
+                             sliceDasharray(idx) {
+                                 const s = this.slices[idx];
+                                 if (!s) return '0 100';
+                                 const pct = parseFloat(s.percentage) || 0;
+                                 const start = 25 - (parseFloat(s.dashoffset) || 25);
+                                 const drawn = Math.max(0, Math.min(pct, (this.progress * 100) - start));
+                                 return drawn.toFixed(2) + ' ' + Math.max(0, 100 - drawn).toFixed(2);
+                             },
+                             formattedItemPct(idx) {
+                                 const s = this.slices[idx];
+                                 if (!s) return '0%';
+                                 if (this.progress >= 1) return s.percentage_label;
+                                 const val = (parseFloat(s.percentage) || 0) * this.progress;
+                                 const fixed = val.toFixed(1).replace('.', ',');
+                                 return (fixed.endsWith(',0') ? fixed.slice(0, -2) : fixed) + '%';
+                             },
+                             get centerValueText() {
+                                 if (this.activeIndex !== null && this.slices[this.activeIndex]) {
+                                     return this.slices[this.activeIndex].percentage_label;
+                                 }
+                                 return Math.round(this.centerTarget * this.progress) + '%';
+                             },
+                             get centerSubLabel() {
+                                 if (this.activeIndex !== null && this.slices[this.activeIndex]) {
+                                     return this.slices[this.activeIndex].label;
+                                 }
+                                 return '';
+                             },
+                             get centerColor() {
+                                 if (this.activeIndex !== null && this.slices[this.activeIndex]) {
+                                     return this.slices[this.activeIndex].color;
+                                 }
+                                 return '#235843';
+                             }
+                         }">
                         <!-- Header Card -->
                         <div class="flex items-center justify-between gap-3 mb-5 sm:mb-6">
                             <h3 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">
@@ -703,47 +779,71 @@
                             <!-- Donut Chart SVG (Keliling r=15.9155 => 100 satuan) -->
                             <div class="sm:col-span-5 flex items-center justify-center">
                                 <div class="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
-                                    <svg viewBox="0 0 42 42" class="w-full h-full">
+                                    <svg viewBox="0 0 42 42" class="w-full h-full overflow-visible">
                                         <!-- Background Ring -->
                                         <circle cx="21" cy="21" r="15.91549430918954"
                                                 fill="transparent"
                                                 stroke="#E7EFEA"
                                                 stroke-width="5.5"></circle>
 
-                                        <!-- 4 Segmen Warna Sesuai Detail di Kanan -->
-                                        @foreach ($alokasiDana['items'] ?? [] as $slice)
+                                        <!-- 4 Segmen Warna Sesuai Detail di Kanan (Animated Draw + Hover Highlight) -->
+                                        @foreach ($alokasiDana['items'] ?? [] as $idx => $slice)
                                             @if ($slice['percentage'] > 0)
                                                 <circle cx="21" cy="21" r="15.91549430918954"
                                                         fill="transparent"
                                                         stroke="{{ $slice['color'] }}"
                                                         stroke-width="5.5"
-                                                        stroke-dasharray="{{ $slice['dasharray'] }}"
-                                                        stroke-dashoffset="{{ $slice['dashoffset'] }}"></circle>
+                                                        :stroke-width="activeIndex === {{ $idx }} ? '6.8' : '5.5'"
+                                                        stroke-dasharray="0 100"
+                                                        :stroke-dasharray="sliceDasharray({{ $idx }})"
+                                                        stroke-dashoffset="{{ $slice['dashoffset'] }}"
+                                                        @mouseenter="activeIndex = {{ $idx }}"
+                                                        @mouseleave="activeIndex = null"
+                                                        @click="activeIndex = (activeIndex === {{ $idx }} ? null : {{ $idx }})"
+                                                        :class="activeIndex !== null && activeIndex !== {{ $idx }} ? 'opacity-30' : 'opacity-100'"
+                                                        class="cursor-pointer transition-[stroke-width,opacity,filter] duration-300 ease-out"
+                                                        :style="activeIndex === {{ $idx }} ? 'filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.18));' : ''"></circle>
                                             @endif
                                         @endforeach
                                     </svg>
 
-                                    <!-- Persentase Tengah -->
-                                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                                        <span class="text-2xl sm:text-3xl font-extrabold text-[#235843] tabular leading-none">
+                                    <!-- Persentase Tengah (Ikut Berubah Saat Hover & Count-Up Saat Scroll) -->
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
+                                        <span class="text-2xl sm:text-3xl font-extrabold tabular leading-none transition-colors duration-200"
+                                              :style="'color: ' + centerColor"
+                                              x-text="centerValueText">
                                             {{ $alokasiDana['center_label'] ?? '69%' }}
                                         </span>
+                                        <span x-show="centerSubLabel !== ''"
+                                              x-transition.opacity.duration.200ms
+                                              class="mt-1 text-[10px] font-bold text-slate-500 leading-tight line-clamp-2 max-w-[6.5rem]"
+                                              x-text="centerSubLabel"></span>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- 4 Detail Kategori (3 Teratas + 1 Lainnya) -->
-                            <div class="sm:col-span-7 grid grid-cols-2 sm:grid-cols-2 gap-x-5 gap-y-4">
-                                @foreach ($alokasiDana['items'] ?? [] as $item)
-                                    <div class="space-y-1">
+                            <div class="sm:col-span-7 grid grid-cols-2 sm:grid-cols-2 gap-x-3 gap-y-2.5">
+                                @foreach ($alokasiDana['items'] ?? [] as $idx => $item)
+                                    <div @mouseenter="activeIndex = {{ $idx }}"
+                                         @mouseleave="activeIndex = null"
+                                         @click="activeIndex = (activeIndex === {{ $idx }} ? null : {{ $idx }})"
+                                         :class="activeIndex === {{ $idx }}
+                                             ? 'bg-slate-50 ring-1 ring-slate-200/90 -translate-y-0.5 shadow-2xs'
+                                             : (activeIndex !== null ? 'opacity-45' : 'hover:bg-slate-50/70')"
+                                         class="space-y-1 rounded-xl p-2 -m-2 cursor-pointer transition-all duration-200">
                                         <div class="flex items-center gap-2">
-                                            <span class="w-3 h-3 rounded-[4px] shrink-0"
+                                            <span class="w-3 h-3 rounded-[4px] shrink-0 transition-transform duration-200"
+                                                  :class="activeIndex === {{ $idx }} ? 'scale-125' : ''"
                                                   style="background-color: {{ $item['color'] }};"></span>
-                                            <span class="text-xs font-semibold text-slate-600 truncate" title="{{ $item['label'] }}">
+                                            <span class="text-xs font-semibold text-slate-600 truncate transition-colors duration-200"
+                                                  :class="activeIndex === {{ $idx }} ? 'text-slate-900 font-bold' : ''"
+                                                  title="{{ $item['label'] }}">
                                                 {{ $item['label'] }}
                                             </span>
                                         </div>
-                                        <p class="text-2xl sm:text-[1.75rem] font-extrabold text-slate-900 tabular leading-tight">
+                                        <p class="text-2xl sm:text-[1.75rem] font-extrabold text-slate-900 tabular leading-tight"
+                                           x-text="formattedItemPct({{ $idx }})">
                                             {{ $item['percentage_label'] }}
                                         </p>
                                     </div>
