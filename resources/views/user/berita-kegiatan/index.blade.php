@@ -84,7 +84,7 @@
     </section>
 
     <!-- KABAR & AKTIVITAS TERBARU -->
-    <section class="relative mt-10 bg-white sm:mt-12">
+    <section class="relative mt-10 bg-white sm:mt-12 pb-12 sm:pb-16">
         {{-- Fade dari area hero mint ke putih --}}
         <div class="pointer-events-none absolute inset-x-0 -top-16 h-16 bg-gradient-to-b from-transparent to-white"></div>
 
@@ -304,7 +304,7 @@
 
             {{-- Pagination --}}
             <nav x-show="filteredArticles.length > 0"
-                 class="mt-8 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold"
+                 class="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold"
                  data-animate="fade-up"
                  data-animate-distance="16"
                  data-animate-duration="0.55"
@@ -341,7 +341,7 @@
 
     <!-- KALENDER KEGIATAN & PENGAJUAN JADWAL INTERAKTIF (KEGIATAN MENDATANG V.2) -->
     <section id="kalender-kegiatan"
-             class="mt-10 border-y border-brand-100 bg-brand-50/70 py-10 sm:mt-12 sm:py-14"
+             class="border-y border-brand-100 bg-brand-50/70 pt-12 pb-10 sm:pt-16 sm:pb-14"
              x-data="kalenderKegiatanSection({{ Js::from($calendarEvents ?? $events) }}, '{{ config('app.whatsapp_admin', '6285862033063') }}')"
              @keydown.escape.window="closeModal()">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
