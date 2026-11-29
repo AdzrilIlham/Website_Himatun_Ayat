@@ -148,7 +148,6 @@
                                     </label>
                                     <input type="text" wire:model.live.debounce.300ms="namaDonatur"
                                         @readonly($isAnonim)
-                                        placeholder="Masukan Teks"
                                         class="form-input py-3 text-xs sm:text-sm {{ $isAnonim ? '!bg-slate-100 !text-slate-600 !border-slate-200 cursor-not-allowed select-none' : 'bg-white text-foreground' }}" />
                                     @error('namaDonatur')
                                         <p class="form-error">{{ $message }}</p>
@@ -164,7 +163,6 @@
                                         @keydown="if (!['Backspace','Delete','Tab','Escape','Enter','ArrowLeft','ArrowRight','Home','End'].includes($event.key) && !($event.ctrlKey || $event.metaKey) && !/^[0-9]$/.test($event.key)) { $event.preventDefault(); }"
                                         @input="$event.target.value = $event.target.value.replace(/[^0-9]/g, '')"
                                         @paste.prevent="const text = ($event.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, ''); const el = $event.target; const start = el.selectionStart; const end = el.selectionEnd; el.value = el.value.slice(0, start) + text + el.value.slice(end); el.dispatchEvent(new Event('input', { bubbles: true }));"
-                                        placeholder="Masukan Teks"
                                         class="form-input bg-white py-3 text-xs sm:text-sm text-foreground tabular" />
                                     @error('noTelepon')
                                         <p class="form-error">{{ $message }}</p>
@@ -172,14 +170,15 @@
                                 </div>
                             </div>
 
-                            <!-- Alamat Email (Opsional) -->
+                            <!-- Alamat Email -->
                             <div>
                                 <label class="form-label text-xs sm:text-sm font-semibold">
-                                    Alamat Email (Opsional)
+                                    Alamat Email <span class="text-danger">*</span>
                                 </label>
                                 <input type="email" wire:model.live.debounce.300ms="email"
-                                    placeholder="Masukan Teks"
+                                    placeholder="contoh@email.com"
                                     class="form-input bg-white py-3 text-xs sm:text-sm" />
+                                <p class="form-hint">Notifikasi konfirmasi donasi akan dikirim ke alamat email ini.</p>
                                 @error('email')
                                     <p class="form-error">{{ $message }}</p>
                                 @enderror
@@ -227,7 +226,7 @@
                                     wire:model.live.debounce.300ms="doaHarapan" rows="3"
                                     @input="enforceLimit($event.target)"
                                     @keydown="if (wordCount >= maxWords && ($event.key === ' ' || $event.key === 'Enter')) { $event.preventDefault(); }"
-                                    placeholder="Masukan Teks (maksimal 100 kata)"
+                                    placeholder="Masukan Teks..."
                                     class="form-input bg-white py-3 text-xs sm:text-sm resize-none custom-scrollbar"></textarea>
                                 @error('doaHarapan')
                                     <p class="form-error">{{ $message }}</p>

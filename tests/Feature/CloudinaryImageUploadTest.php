@@ -9,6 +9,7 @@ use App\Models\Kampanye;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
@@ -240,9 +241,10 @@ class CloudinaryImageUploadTest extends TestCase
     #[TestWith(['Transfer Bank'])]
     public function test_guest_saves_a_private_receipt_after_restoring_their_active_donation(string $method): void
     {
+        Mail::fake();
         $this->configureCloudinary();
         Livewire::test(KampanyeDonasi::class)
-            ->set('namaDonatur', 'Donatur Tes')->set('noTelepon', '081234567890')->set('selectedNominal', 25000)
+            ->set('namaDonatur', 'Donatur Tes')->set('noTelepon', '081234567890')->set('email', 'donatur.tes@example.com')->set('selectedNominal', 25000)
             ->call('confirmDonasi')->call('selectMetodePembayaran', $method)->call('payNow');
         $donasi = Donasi::sole();
         $uploadRoute = route('donasi.bukti-transfer.upload', $donasi);
@@ -279,7 +281,7 @@ class CloudinaryImageUploadTest extends TestCase
     public function test_receipt_upload_requires_the_active_session_and_rejects_expiry(): void
     {
         $checkout = Livewire::test(KampanyeDonasi::class)
-            ->set('namaDonatur', 'Donatur Tes')->set('noTelepon', '081234567890')->set('selectedNominal', 25000)
+            ->set('namaDonatur', 'Donatur Tes')->set('noTelepon', '081234567890')->set('email', 'donatur.tes@example.com')->set('selectedNominal', 25000)
             ->call('confirmDonasi');
         $donasi = Donasi::sole();
         $url = route('donasi.bukti-transfer.upload', $donasi);

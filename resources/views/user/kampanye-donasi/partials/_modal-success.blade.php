@@ -21,6 +21,12 @@
                     Terima kasih atas kebaikan dan ketulusan Anda. Donasi Anda telah kami catat dan akan disalurkan dengan penuh amanah untuk kebutuhan para santri yatim dan dhuafa.
                 </p>
 
+                @if ($emailNotificationSent && $currentDonasi?->email)
+                    <p class="text-xs text-brand-800 bg-brand-50 border border-brand-200 rounded-xl px-3.5 py-2.5 leading-relaxed">
+                        Konfirmasi donasi telah dikirim ke <strong class="font-semibold break-all">{{ $currentDonasi->email }}</strong>.
+                    </p>
+                @endif
+
                 <div class="pt-2">
                     <button type="button"
                         @click="show = false; setTimeout(() => $wire.closeSuccessModal(), 250)"

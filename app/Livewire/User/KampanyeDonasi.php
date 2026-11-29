@@ -2,11 +2,14 @@
 
 namespace App\Livewire\User;
 
+use App\Mail\DonasiDiterimaMail;
 use App\Models\Donasi;
 use App\Models\Kampanye;
 use App\Services\CloudinaryImageService;
 use App\Services\QrisDinamisService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -31,7 +34,7 @@ class KampanyeDonasi extends Component
 
     public string $noTelepon = '';
 
-    public ?string $email = '';
+    public string $email = '';
 
     public bool $isAnonim = false;
 
@@ -48,6 +51,8 @@ class KampanyeDonasi extends Component
     public bool $showPaymentModal = false;
 
     public bool $showSuccessModal = false;
+
+    public bool $emailNotificationSent = false;
 
     public bool $showFailedModal = false;
 
@@ -229,6 +234,11 @@ class KampanyeDonasi extends Component
         $this->resetValidation('noTelepon');
     }
 
+    public function updatedEmail(): void
+    {
+        $this->resetValidation('email');
+    }
+
     public function updatedDoaHarapan(): void
     {
         $trimmed = trim($this->doaHarapan);
@@ -256,11 +266,13 @@ class KampanyeDonasi extends Component
 
     public function confirmDonasi(): void
     {
+        $this->email = strtolower(trim($this->email));
+
         $this->validate([
             'selectedKampanyeId' => 'nullable|exists:kampanye,id',
             'namaDonatur' => 'required|string|min:2|max:100',
             'noTelepon' => 'required|digits_between:9,20',
-            'email' => 'nullable|email|max:100',
+            'email' => 'required|email|max:100',
             'selectedNominal' => 'required|numeric|min:10000',
             'doaHarapan' => [
                 'nullable',
@@ -279,6 +291,9 @@ class KampanyeDonasi extends Component
             'namaDonatur.required' => 'Mohon masukkan nama donatur atau centang Hamba Allah.',
             'noTelepon.required' => 'Nomor telepon/WhatsApp wajib diisi untuk konfirmasi.',
             'noTelepon.digits_between' => 'Nomor telepon/WhatsApp hanya boleh berisi angka (9–20 digit).',
+            'email.required' => 'Alamat email wajib diisi untuk konfirmasi donasi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.max' => 'Alamat email maksimal 100 karakter.',
             'selectedNominal.required' => 'Silakan pilih nominal donasi atau masukkan nominal lainnya.',
             'selectedNominal.min' => 'Minimal donasi adalah Rp 10.000.',
         ]);
@@ -292,7 +307,7 @@ class KampanyeDonasi extends Component
             'kampanye_id' => $this->selectedKampanyeId,
             'nama_donatur' => $finalNama,
             'no_whatsapp' => $this->noTelepon,
-            'email' => $this->email ?: null,
+            'email' => $this->email,
             'nominal' => $this->selectedNominal,
             'metode_pembayaran' => $this->metodePembayaran,
             'bukti_transfer_path' => null,
@@ -304,6 +319,7 @@ class KampanyeDonasi extends Component
         $this->paymentId = $donasi->kode_donasi ?: $generatedKode;
         $this->paymentStep = 1;
         $this->paymentExpiresAt = now()->addMinutes(5)->timestamp;
+        $this->emailNotificationSent = false;
         $this->showFailedModal = false;
         $this->showPaymentModal = true;
         $this->persistActivePayment();
@@ -397,8 +413,34 @@ class KampanyeDonasi extends Component
             $this->currentDonasi = $donasi;
         });
 
+        $this->sendDonationReceivedEmail($this->currentDonasi);
+
         $this->closePaymentModal();
         $this->showSuccessModal = true;
+    }
+
+    /**
+     * Send confirmation email synchronously after receipt upload commits.
+     */
+    protected function sendDonationReceivedEmail(?Donasi $donasi): void
+    {
+        $this->emailNotificationSent = false;
+
+        if (! $donasi || empty($donasi->email)) {
+            return;
+        }
+
+        try {
+            $donasi->loadMissing('kampanye');
+            Mail::to($donasi->email)->send(new DonasiDiterimaMail($donasi));
+            $this->emailNotificationSent = true;
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim email konfirmasi donasi.', [
+                'donasi_id' => $donasi->id,
+                'kode_donasi' => $donasi->kode_donasi,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     public function closeSuccessModal(): void
@@ -419,6 +461,7 @@ class KampanyeDonasi extends Component
         $this->currentDonasi = null;
         $this->paymentStep = 1;
         $this->metodePembayaran = 'QRIS';
+        $this->emailNotificationSent = false;
     }
 
     public function getVirtualAccountDetailsProperty(): array

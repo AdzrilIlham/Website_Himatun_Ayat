@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Livewire\User\KampanyeDonasi;
+use App\Mail\DonasiDiterimaMail;
 use App\Models\Donasi;
 use App\Models\Kampanye;
 use App\Models\User;
 use App\Services\QrisDinamisService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -57,6 +59,7 @@ class KampanyeDonasiTest extends TestCase
             ->set('isAnonim', true)
             ->set('selectedNominal', 100000)
             ->set('noTelepon', '081987654321')
+            ->set('email', 'hamba@example.com')
             ->call('confirmDonasi')
             ->assertSet('showPaymentModal', true);
 
@@ -71,6 +74,7 @@ class KampanyeDonasiTest extends TestCase
         $test = Livewire::test(KampanyeDonasi::class)
             ->set('namaDonatur', 'Siti Aminah')
             ->set('noTelepon', '081234567890')
+            ->set('email', 'siti@example.com')
             ->set('selectedNominal', 50000)
             ->call('confirmDonasi')
             ->assertSet('showPaymentModal', true)
@@ -124,6 +128,7 @@ class KampanyeDonasiTest extends TestCase
         $first = Livewire::test(KampanyeDonasi::class)
             ->set('namaDonatur', 'Rina Refresh')
             ->set('noTelepon', '081234567890')
+            ->set('email', 'rina@example.com')
             ->set('selectedNominal', 60000)
             ->call('confirmDonasi')
             ->call('selectMetodePembayaran', 'Transfer Bank')
@@ -156,6 +161,7 @@ class KampanyeDonasiTest extends TestCase
         $component = Livewire::test(KampanyeDonasi::class)
             ->set('namaDonatur', 'Eko Expired')
             ->set('noTelepon', '081234567890')
+            ->set('email', 'eko@example.com')
             ->set('selectedNominal', 20000)
             ->call('confirmDonasi');
 
@@ -199,6 +205,7 @@ class KampanyeDonasiTest extends TestCase
         Livewire::test(KampanyeDonasi::class)
             ->set('namaDonatur', 'Budi Santoso')
             ->set('noTelepon', '081234567890')
+            ->set('email', 'budi@example.com')
             ->set('selectedNominal', 75000)
             ->call('confirmDonasi')
             ->call('selectMetodePembayaran', 'QRIS')
@@ -211,6 +218,7 @@ class KampanyeDonasiTest extends TestCase
 
     public function test_dana_terkumpul_does_not_double_count_on_upload_verify_and_reject(): void
     {
+        Mail::fake();
         $this->configureCloudinary();
 
         $kampanye = Kampanye::create([
@@ -228,6 +236,7 @@ class KampanyeDonasiTest extends TestCase
             ->set('selectedKampanyeId', $kampanye->id)
             ->set('namaDonatur', 'Donatur Satu')
             ->set('noTelepon', '081234567890')
+            ->set('email', 'donatur.satu@example.com')
             ->set('selectedNominal', 100000)
             ->call('confirmDonasi')
             ->call('selectMetodePembayaran', 'Transfer Bank')
@@ -271,5 +280,171 @@ class KampanyeDonasiTest extends TestCase
         $this->post(route('admin.donasi.tolak', $donasi))->assertRedirect();
         $this->assertSame('rejected', $donasi->fresh()->status);
         $this->assertEquals(0.0, (float) $kampanye->fresh()->dana_terkumpul);
+    }
+
+    public function test_email_is_required_and_must_be_valid_on_donation_form(): void
+    {
+        Livewire::test(KampanyeDonasi::class)
+            ->set('namaDonatur', 'Donatur Tanpa Email')
+            ->set('noTelepon', '081234567890')
+            ->set('selectedNominal', 50000)
+            ->set('email', '')
+            ->call('confirmDonasi')
+            ->assertHasErrors(['email' => 'required'])
+            ->assertSet('showPaymentModal', false);
+
+        $this->assertDatabaseCount('donasi', 0);
+
+        Livewire::test(KampanyeDonasi::class)
+            ->set('namaDonatur', 'Donatur Email Salah')
+            ->set('noTelepon', '081234567890')
+            ->set('selectedNominal', 50000)
+            ->set('email', 'bukan-email')
+            ->call('confirmDonasi')
+            ->assertHasErrors(['email' => 'email'])
+            ->assertSet('showPaymentModal', false);
+
+        $this->assertDatabaseCount('donasi', 0);
+    }
+
+    public function test_donation_confirmation_email_is_sent_after_uploading_receipt(): void
+    {
+        Mail::fake();
+        $this->configureCloudinary();
+
+        $kampanye = Kampanye::create([
+            'judul' => 'Program Beasiswa Yatim',
+            'slug' => 'program-beasiswa-yatim',
+            'kategori' => 'Pendidikan',
+            'deskripsi' => 'Deskripsi program beasiswa yatim',
+            'target_dana' => 10000000,
+            'dana_terkumpul' => 0,
+            'status' => 'aktif',
+        ]);
+
+        $component = Livewire::test(KampanyeDonasi::class)
+            ->set('selectedKampanyeId', $kampanye->id)
+            ->set('namaDonatur', 'Donatur Konfirmasi')
+            ->set('noTelepon', '081234567890')
+            ->set('email', '  Donatur.Konfirmasi@Example.COM  ')
+            ->set('selectedNominal', 125000)
+            ->set('doaHarapan', 'Semoga bermanfaat bagi para santri.')
+            ->call('confirmDonasi')
+            ->call('selectMetodePembayaran', 'Transfer Bank')
+            ->call('payNow');
+
+        Mail::assertNothingSent();
+
+        $donasi = Donasi::where('nama_donatur', 'Donatur Konfirmasi')->firstOrFail();
+        $this->assertSame('donatur.konfirmasi@example.com', $donasi->email);
+
+        $authorization = $this->postJson(route('donasi.bukti-transfer.upload', $donasi), [
+            'bytes' => 1234,
+            'mime' => 'image/jpeg',
+        ])->assertOk()->json();
+
+        $reference = [
+            'id' => $authorization['id'],
+            'public_id' => $authorization['parameters']['public_id'],
+        ];
+        $this->fakeCloudinaryAsset($reference, 'authenticated', [
+            'secure_url' => 'https://res.cloudinary.com/test-cloud/image/authenticated/s--bm_APlM0--/v123/'.$reference['public_id'].'.jpg',
+        ]);
+
+        $component->call('uploadBuktiTransfer', $reference)
+            ->assertHasNoErrors()
+            ->assertSet('showSuccessModal', true)
+            ->assertSet('emailNotificationSent', true)
+            ->assertSee('donatur.konfirmasi@example.com');
+
+        Mail::assertSent(DonasiDiterimaMail::class, function (DonasiDiterimaMail $mail) use ($donasi): bool {
+            return $mail->hasTo('donatur.konfirmasi@example.com')
+                && $mail->donasi->is($donasi);
+        });
+        Mail::assertSentCount(1);
+    }
+
+    public function test_donation_confirmation_email_renders_expected_donation_details(): void
+    {
+        $kampanye = Kampanye::create([
+            'judul' => 'Program Nutrisi Santri',
+            'slug' => 'program-nutrisi-santri',
+            'kategori' => 'Nutrisi',
+            'deskripsi' => 'Deskripsi program nutrisi santri',
+            'target_dana' => 5000000,
+            'dana_terkumpul' => 0,
+            'status' => 'aktif',
+        ]);
+
+        $donasi = Donasi::create([
+            'kode_donasi' => 'DNS-20261129-777',
+            'kampanye_id' => $kampanye->id,
+            'nama_donatur' => 'Siti Rahmawati',
+            'no_whatsapp' => '081234567890',
+            'email' => 'siti.rahma@example.com',
+            'nominal' => 150000,
+            'metode_pembayaran' => 'QRIS',
+            'bukti_transfer_path' => 'HimatunAyat/transactions/sample',
+            'pesan_doa' => 'Semoga sehat selalu untuk anak-anak asuh.',
+            'status' => 'pending',
+        ]);
+
+        $mailable = new DonasiDiterimaMail($donasi);
+        $mailable->assertHasSubject('Konfirmasi Donasi #DNS-20261129-777 — Yayasan Himatun Ayat Bandung');
+
+        $mailable->assertSeeInHtml('DNS-20261129-777');
+        $mailable->assertSeeInHtml('Siti Rahmawati');
+        $mailable->assertSeeInHtml('Program Nutrisi Santri');
+        $mailable->assertSeeInHtml('Rp 150.000');
+        $mailable->assertSeeInHtml('QRIS');
+        $mailable->assertSeeInHtml('Semoga sehat selalu untuk anak-anak asuh.');
+
+        $mailable->assertSeeInText('DNS-20261129-777');
+        $mailable->assertSeeInText('Siti Rahmawati');
+        $mailable->assertSeeInText('Program Nutrisi Santri');
+        $mailable->assertSeeInText('Rp 150.000');
+        $mailable->assertSeeInText('QRIS');
+        $mailable->assertSeeInText('Semoga sehat selalu untuk anak-anak asuh.');
+    }
+
+    public function test_receipt_upload_still_succeeds_when_mail_delivery_fails(): void
+    {
+        $this->configureCloudinary();
+
+        $component = Livewire::test(KampanyeDonasi::class)
+            ->set('namaDonatur', 'Donatur Mail Error')
+            ->set('noTelepon', '081234567890')
+            ->set('email', 'gagal.kirim@example.com')
+            ->set('selectedNominal', 50000)
+            ->call('confirmDonasi')
+            ->call('selectMetodePembayaran', 'QRIS')
+            ->call('payNow');
+
+        $donasi = Donasi::where('nama_donatur', 'Donatur Mail Error')->firstOrFail();
+
+        $authorization = $this->postJson(route('donasi.bukti-transfer.upload', $donasi), [
+            'bytes' => 1234,
+            'mime' => 'image/jpeg',
+        ])->assertOk()->json();
+
+        $reference = [
+            'id' => $authorization['id'],
+            'public_id' => $authorization['parameters']['public_id'],
+        ];
+        $this->fakeCloudinaryAsset($reference, 'authenticated', [
+            'secure_url' => 'https://res.cloudinary.com/test-cloud/image/authenticated/s--bm_APlM0--/v123/'.$reference['public_id'].'.jpg',
+        ]);
+
+        Mail::shouldReceive('to')
+            ->once()
+            ->with('gagal.kirim@example.com')
+            ->andThrow(new \RuntimeException('SMTP unavailable'));
+
+        $component->call('uploadBuktiTransfer', $reference)
+            ->assertHasNoErrors()
+            ->assertSet('showSuccessModal', true)
+            ->assertSet('emailNotificationSent', false);
+
+        $this->assertSame($reference['public_id'], $donasi->fresh()->bukti_transfer_path);
     }
 }
