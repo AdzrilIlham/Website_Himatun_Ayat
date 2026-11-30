@@ -23,7 +23,9 @@
         @if($image)
             <img src="{{ $image }}" 
                  alt="{{ $imageAlt ?: $name }}" 
-                 class="h-44 sm:h-52 md:h-56 w-auto object-contain drop-shadow-md group-hover:scale-105 group-hover:-translate-y-1.5 group-hover:drop-shadow-xl transition-all duration-300 ease-out">
+                 loading="lazy"
+                 decoding="async"
+                 class="h-44 sm:h-52 md:h-56 w-auto object-contain md:drop-shadow-md md:group-hover:scale-105 md:group-hover:-translate-y-1.5 md:group-hover:drop-shadow-xl transition-all duration-300 ease-out">
         @else
             <!-- Placeholder Silhouette -->
             <div class="w-24 h-24 rounded-full bg-emerald-200 flex items-center justify-center text-emerald-800">
@@ -35,10 +37,12 @@
     </div>
 
     <!-- Shape Card Container: z-10 agar bahu shape menutupi sisi avatar -->
-    <div class="relative w-full aspect-[310/176] z-10 drop-shadow-lg">
+    <div class="relative w-full aspect-[310/176] z-10 md:drop-shadow-lg">
         <!-- PNG Shape Elemen Resmi Sesuai Desain UI -->
         <img src="{{ asset('images/Asset/Shape-pengurus.png') }}" 
              alt="" 
+             loading="lazy"
+             decoding="async"
              class="absolute inset-0 w-full h-full object-fill select-none pointer-events-none">
 
         <!-- Nomor Pengurus di Bahu Kiri -->
@@ -52,6 +56,8 @@
         <div class="absolute right-[7%] top-[12%] flex items-center justify-center">
             <img src="{{ $iconSrc }}" 
                  alt="Icon {{ $role }}" 
+                 loading="lazy"
+                 decoding="async"
                  class="w-6 h-6 sm:w-7 sm:h-7 object-contain">
         </div>
 

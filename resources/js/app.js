@@ -1,8 +1,5 @@
 import HSStaticMethods, { HSSelect, HSOverlay, HSRemoveElement } from 'preline';
 import Alpine from 'alpinejs';
-import ApexCharts from 'apexcharts';
-import './hero-swiper';
-import './page-animations';
 import './cloudinary-upload';
 import './confirm-modal';
 import './admin-toast';
@@ -11,7 +8,6 @@ window.HSStaticMethods = HSStaticMethods;
 window.HSSelect = HSSelect;
 window.HSOverlay = HSOverlay;
 window.HSRemoveElement = HSRemoveElement;
-window.ApexCharts = ApexCharts;
 
 // Fokus ke toggle Preline Select (elemen <select> aslinya tersembunyi),
 // dipakai validasi form Alpine agar fokus tetap mengarah ke kontrol yang terlihat.
@@ -75,12 +71,30 @@ const startAlpineIfNoLivewire = () => {
     }
 };
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        initPreline();
-        startAlpineIfNoLivewire();
-    });
-} else {
+const loadConditionalModules = () => {
+    if (document.querySelector('[x-ref="chartContainer"], [x-ref="donutContainer"]')) {
+        import('apexcharts').then(({ default: ApexCharts }) => {
+            window.ApexCharts = ApexCharts;
+        });
+    }
+
+    if (document.querySelector('.hero-image-swiper')) {
+        import('./hero-swiper');
+    }
+
+    if (document.querySelector('[data-page-animations], [data-landing-animations]')) {
+        import('./page-animations');
+    }
+};
+
+const bootstrapApp = () => {
     initPreline();
     startAlpineIfNoLivewire();
+    loadConditionalModules();
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrapApp);
+} else {
+    bootstrapApp();
 }

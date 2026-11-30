@@ -23,8 +23,10 @@
                     <div class="relative w-full max-w-lg sm:max-w-xl lg:max-w-none">
                         
                         <!-- Warm Yellow Sunshine Ambient Aura behind the photo stack (Sesuai Desain Landing Page.png) -->
-                        <div class="absolute -bottom-8 -right-8 w-60 sm:w-80 h-60 sm:h-80 bg-gradient-to-tl from-[#FDE047]/85 via-[#FEF08A]/60 to-transparent rounded-full blur-3xl pointer-events-none -z-10"></div>
-                        <div class="absolute -top-10 -right-6 w-52 sm:w-72 h-52 sm:h-72 bg-gradient-to-bl from-[#FACC15]/45 via-[#FEF08A]/40 to-transparent rounded-full blur-2xl pointer-events-none -z-10"></div>
+                        <div class="absolute -bottom-16 -right-16 w-80 sm:w-[26rem] h-80 sm:h-[26rem] rounded-full pointer-events-none -z-10"
+                             style="background: radial-gradient(circle, rgba(253, 224, 71, 0.65) 0%, rgba(254, 240, 138, 0.35) 40%, transparent 70%);"></div>
+                        <div class="absolute -top-16 -right-12 w-72 sm:w-96 h-72 sm:h-96 rounded-full pointer-events-none -z-10"
+                             style="background: radial-gradient(circle, rgba(250, 204, 21, 0.38) 0%, rgba(254, 240, 138, 0.22) 42%, transparent 70%);"></div>
 
                         <!-- Main Frame Depan + Animated Stacked Image Carousel -->
                         <div class="relative aspect-[5/3]">
@@ -38,7 +40,8 @@
                                                     <img src="{{ asset($slide['image']) }}"
                                                          alt="{{ $slide['alt'] }}"
                                                          class="w-full h-full object-cover"
-                                                         @if ($loop->first) fetchpriority="high" @endif>
+                                                         decoding="async"
+                                                         @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif>
 
                                                     <!-- Gradient Fade Overlay + Caption, ikut berputar bersama foto -->
                                                     <div class="absolute inset-x-0 bottom-0 pointer-events-none bg-gradient-to-t from-[#143D2B]/95 via-[#1E4D3B]/75 to-transparent p-3.5 sm:p-5 pt-10 sm:pt-12 text-white opacity-0 transition-opacity duration-200 [.swiper-slide-active_&]:opacity-100">
@@ -108,9 +111,9 @@
                             <div class="flex items-center gap-2.5 pr-2.5 sm:gap-3 sm:pr-3"
                                  @if ($pass === 1) aria-hidden="true" @endif>
                                 @foreach ($recentDonors as $donor)
-                                    <div class="shrink-0 bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-xl py-1.5 px-3 flex items-center gap-2 shadow-2xs hover:shadow-xs transition">
+                                    <div class="shrink-0 bg-white border border-slate-200/80 rounded-xl py-1.5 px-3 flex items-center gap-2 shadow-2xs hover:shadow-xs transition">
                                         <div class="w-7 h-7 rounded-full bg-[#E4F1EB] flex items-center justify-center shrink-0 overflow-hidden">
-                                            <img src="{{ asset('images/User/profil.png') }}" alt="Avatar" class="w-3.5 h-3.5 object-contain">
+                                            <img src="{{ asset('images/User/profil.png') }}" alt="Avatar" loading="lazy" decoding="async" class="w-3.5 h-3.5 object-contain">
                                         </div>
                                         <div>
                                             <p class="font-bold text-[11px] sm:text-xs text-slate-800 leading-tight whitespace-nowrap">{{ $donor['name'] }}</p>
@@ -168,7 +171,7 @@
                     <div>
                         <div class="flex items-center justify-between">
                             <div class="w-8 h-8 rounded-lg bg-white/70 flex items-center justify-center p-1.5 shadow-2xs">
-                                <img src="{{ asset('images/User/Icons.png') }}" alt="Icon Donasi" class="w-5 h-5 object-contain">
+                                <img src="{{ asset('images/User/Icons.png') }}" alt="Icon Donasi" loading="lazy" decoding="async" class="w-5 h-5 object-contain">
                             </div>
                             <span class="bg-[#FDE68A] text-[#92400E] text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                                 Akumulasi s.d. {{ $impactStats['tahun_akumulasi'] }}
@@ -191,7 +194,7 @@
                     <div>
                         <div class="flex items-center justify-between">
                             <div class="w-8 h-8 rounded-lg bg-white/70 flex items-center justify-center p-1.5 shadow-2xs">
-                                <img src="{{ asset('images/User/kelompokorang.png') }}" alt="Icon Anak Asuh" class="w-5 h-5 object-contain">
+                                <img src="{{ asset('images/User/kelompokorang.png') }}" alt="Icon Anak Asuh" loading="lazy" decoding="async" class="w-5 h-5 object-contain">
                             </div>
                             <span class="bg-[#A2C7B6] text-[#1B4332] text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                                 Terbina Rutin
@@ -214,7 +217,7 @@
                     <div>
                         <div class="flex items-center justify-between">
                             <div class="w-8 h-8 rounded-lg bg-white/70 flex items-center justify-center p-1.5 shadow-2xs">
-                                <img src="{{ asset('images/User/buku.png') }}" alt="Icon Program" class="w-5 h-5 object-contain">
+                                <img src="{{ asset('images/User/buku.png') }}" alt="Icon Program" loading="lazy" decoding="async" class="w-5 h-5 object-contain">
                             </div>
                             <span class="bg-[#FDE68A] text-[#92400E] text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                                 Program Berjalan
@@ -278,8 +281,10 @@
                     <div class="relative rounded-xl sm:rounded-2xl overflow-hidden aspect-[16/9] bg-slate-100">
                         <img src="{{ $programUtama['image'] }}" 
                              alt="{{ $programUtama['judul'] }}" 
+                             loading="lazy"
+                             decoding="async"
                              class="w-full h-full object-cover">
-                        <span class="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 bg-[#1E3A2F]/85 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-bold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-xs">
+                        <span class="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 bg-[#1E3A2F]/90 text-white text-[10px] sm:text-[11px] font-bold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-xs">
                             {{ $programUtama['kategori'] }}
                         </span>
                     </div>
@@ -675,7 +680,7 @@
                     <div class="pt-1.5">
                         <a href="{{ route('laporan-keuangan.pdf') }}"
                            class="py-3 px-5 inline-flex items-center gap-x-2.5 text-xs sm:text-sm font-bold rounded-xl bg-white text-slate-900 hover:bg-emerald-50 transition shadow-sm cursor-pointer">
-                            <img src="{{ asset('images/User/lembaran.png') }}" alt="PDF" class="w-4 h-4 object-contain">
+                            <img src="{{ asset('images/User/lembaran.png') }}" alt="PDF" loading="lazy" decoding="async" class="w-4 h-4 object-contain">
                             <span>Unduh Laporan Keuangan (PDF)</span>
                         </a>
                     </div>
@@ -936,8 +941,10 @@
                             <div class="relative rounded-lg sm:rounded-xl overflow-hidden aspect-[4/3] bg-slate-100">
                                 <img src="{{ $berita['image'] }}" 
                                      alt="{{ $berita['judul'] }}" 
+                                     loading="lazy"
+                                     decoding="async"
                                      class="w-full h-full object-cover">
-                                <span class="absolute top-2 left-2 bg-[#1E3A2F]/85 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                <span class="absolute top-2 left-2 bg-[#1E3A2F]/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                                     {{ $berita['kategori'] }}
                                 </span>
                                 <a href="{{ $berita['url'] }}" class="absolute inset-0" aria-label="{{ $berita['judul'] }}"></a>
@@ -974,7 +981,7 @@
                         <!-- Button -->
                         <div class="mt-3">
                             <a href="{{ $berita['url'] }}" class="w-full py-1.5 px-2.5 rounded-lg bg-[#E4F1EB] hover:bg-[#D4EAE0] text-slate-800 text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
-                                <img src="{{ asset('images/User/lembaran.png') }}" alt="File" class="w-3 h-3 object-contain">
+                                <img src="{{ asset('images/User/lembaran.png') }}" alt="File" loading="lazy" decoding="async" class="w-3 h-3 object-contain">
                                 <span>Lihat Selengkapnya</span>
                             </a>
                         </div>

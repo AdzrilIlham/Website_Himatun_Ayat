@@ -20,7 +20,9 @@
 
     <!-- Scripts & Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @livewireStyles
+    @if (isset($slot))
+        @livewireStyles
+    @endif
     <style>
         [x-cloak] {
             display: none !important;
@@ -51,7 +53,7 @@
         class="fixed top-0 inset-x-0 z-50 w-full pt-2.5 sm:pt-3.5 px-4 sm:px-6 lg:px-8 pointer-events-none transition-all duration-300">
         <div
             class="max-w-7xl mx-auto rounded-full px-5 sm:px-7 py-2.5 sm:py-3 flex items-center justify-between pointer-events-auto transition-all duration-300
-                    bg-white/60 backdrop-blur-xl backdrop-saturate-150
+                    bg-white/92 md:bg-white/60 md:backdrop-blur-xl md:backdrop-saturate-150
                     border border-white/70 ring-1 ring-inset ring-white/40
                     shadow-lg shadow-brand-900/5 hover:bg-white/70">
             <!-- Brand / Logo -->
@@ -125,8 +127,7 @@
 
                 <!-- Preline Collapse Toggle Button (Mobile/Tablet) -->
                 <button type="button"
-                    class="hs-collapse-toggle md:hidden p-2 inline-flex justify-center items-center gap-x-2 rounded-full bg-white/60 backdrop-blur-xl backdrop-saturate-150
-                            border border-white/60 shadow-xl shadow-brand-900/10 border border-white/70 text-brand-900 hover:bg-brand-100 focus:outline-hidden pointer-events-auto"
+                    class="hs-collapse-toggle md:hidden p-2 inline-flex justify-center items-center gap-x-2 rounded-full bg-white/85 border border-white/70 shadow-sm text-brand-900 hover:bg-brand-100 focus:outline-hidden pointer-events-auto"
                     id="hs-navbar-collapse" aria-expanded="false" aria-controls="hs-navbar-collapse-heading"
                     aria-label="Toggle navigation" data-hs-collapse="#hs-navbar-collapse-heading">
                     <svg class="hs-collapse-open:hidden size-5" xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -146,7 +147,7 @@
         <div id="hs-navbar-collapse-heading"
             class="hs-collapse hidden md:hidden overflow-hidden transition-all duration-300 max-w-7xl mx-auto mt-2 pointer-events-auto">
             <div
-                class="bg-white/85 backdrop-blur-xl backdrop-saturate-150 rounded-3xl border border-white/70 p-4 shadow-xl shadow-brand-900/10 flex flex-col gap-3 text-sm font-medium text-brand-900/80">
+                class="bg-white/95 md:bg-white/85 md:backdrop-blur-xl md:backdrop-saturate-150 rounded-3xl border border-white/70 p-4 shadow-xl shadow-brand-900/10 flex flex-col gap-3 text-sm font-medium text-brand-900/80">
                 <a href="{{ route('home') }}"
                     class="{{ request()->routeIs('home') ? 'px-3 py-2 rounded-xl bg-brand-100 font-bold text-brand-800' : 'px-3 py-2 rounded-xl hover:bg-brand-100 transition' }}">
                     Beranda
@@ -183,10 +184,12 @@
 
         <!-- Ambient Radial Glows (Mint di kiri atas, Warm Amber Sunshine di kanan atas) -->
         <div
-            class="absolute -top-24 left-0 w-full sm:w-2/3 h-[600px] bg-gradient-to-br from-[#BFEFE0]/85 via-[#DCF6ED]/45 to-transparent pointer-events-none blur-3xl -z-10">
+            class="absolute -top-24 -left-24 w-full sm:w-2/3 h-[600px] pointer-events-none -z-10"
+            style="background: radial-gradient(ellipse at 25% 25%, rgba(191, 239, 224, 0.8) 0%, rgba(220, 246, 237, 0.4) 42%, transparent 72%);">
         </div>
         <div
-            class="absolute -top-20 right-0 w-full sm:w-3/5 h-[650px] bg-gradient-to-bl from-[#FDE899]/70 via-[#FEF3C7]/40 to-transparent pointer-events-none blur-3xl -z-10">
+            class="absolute -top-20 -right-24 w-full sm:w-3/5 h-[650px] pointer-events-none -z-10"
+            style="background: radial-gradient(ellipse at 75% 25%, rgba(253, 232, 153, 0.65) 0%, rgba(254, 243, 199, 0.35) 42%, transparent 72%);">
         </div>
 
         <!-- Main Content (Hero & Top Sections flow inside the gradient) -->
@@ -267,7 +270,7 @@
 
                             <!-- Location Pin Marker -->
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <div class="relative flex flex-col items-center animate-bounce">
+                                <div class="relative flex flex-col items-center md:animate-bounce">
                                     <div
                                         class="w-8 h-8 rounded-full bg-sky-500 border-2 border-white shadow-md flex items-center justify-center text-white">
                                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -276,13 +279,13 @@
                                                 clip-rule="evenodd" />
                                         </svg>
                                     </div>
-                                    <div class="w-2 h-1 bg-slate-400 rounded-full blur-[1px] mt-0.5"></div>
+                                    <div class="w-2 h-1 bg-slate-400/50 rounded-full mt-0.5"></div>
                                 </div>
                             </div>
 
                             <!-- Click overlay banner -->
                             <div
-                                class="absolute bottom-2 inset-x-2 bg-white/90 backdrop-blur-xs py-1 px-2.5 rounded-lg text-center text-[10px] font-semibold text-slate-700 group-hover:bg-[#2D6A4F] group-hover:text-white transition">
+                                class="absolute bottom-2 inset-x-2 bg-white/95 py-1 px-2.5 rounded-lg text-center text-[10px] font-semibold text-slate-700 group-hover:bg-[#2D6A4F] group-hover:text-white transition">
                                 Buka di Google Maps ↗
                             </div>
                         </div>
@@ -302,7 +305,9 @@
     <!-- Global Preline Confirmation Modal -->
     <x-confirm-modal />
 
-    @livewireScripts
+    @if (isset($slot))
+        @livewireScripts
+    @endif
 </body>
 
 </html>

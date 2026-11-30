@@ -24,6 +24,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const ROOT_SELECTOR = '[data-page-animations], [data-landing-animations]';
 const GROUP_SELECTOR = '[data-animate-group]';
@@ -937,6 +938,8 @@ function initOrgTreeAnimation(root) {
     const cleanups = [];
 
     connectors.forEach((connector) => {
+        if (window.getComputedStyle(connector).display === 'none') return;
+
         const waterPaths = Array.from(connector.querySelectorAll('.pipe-water'));
         if (!waterPaths.length) return;
 

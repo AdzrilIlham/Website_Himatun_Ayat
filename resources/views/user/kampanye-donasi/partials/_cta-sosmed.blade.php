@@ -3,7 +3,8 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="relative bg-brand-800 rounded-[24px] p-6 sm:p-8 lg:p-10 text-white shadow-md overflow-hidden">
                 <!-- Background subtle radial glow -->
-                <div class="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-brand-500/20 blur-2xl pointer-events-none"></div>
+                <div class="absolute -right-28 -bottom-28 w-96 h-96 rounded-full pointer-events-none"
+                     style="background: radial-gradient(circle, rgba(82, 183, 136, 0.28) 0%, rgba(82, 183, 136, 0.1) 45%, transparent 70%);"></div>
 
                 <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
                      data-animate-group="fade-up"

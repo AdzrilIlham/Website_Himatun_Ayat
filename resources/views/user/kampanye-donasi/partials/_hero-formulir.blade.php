@@ -1,9 +1,5 @@
     <!-- Section 1: Hero, Formulir Donatur & Doa Harapan -->
     <section class="relative pt-8 sm:pt-10 pb-6 sm:pb-8">
-        <!-- Ambient Radial Glows (Mint di kiri atas, Warm Amber Sunshine di kanan atas) sesuai beranda -->
-        <div class="absolute -top-24 left-0 w-full sm:w-2/3 h-[600px] bg-gradient-to-br from-[#BFEFE0]/85 via-[#DCF6ED]/45 to-transparent pointer-events-none blur-3xl -z-10"></div>
-        <div class="absolute -top-20 right-0 w-full sm:w-3/5 h-[650px] bg-gradient-to-bl from-[#FDE899]/70 via-[#FEF3C7]/40 to-transparent pointer-events-none blur-3xl -z-10"></div>
-
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
 
@@ -12,7 +8,7 @@
                      data-animate="fade-up"
                      data-animate-distance="26"
                      data-animate-duration="0.8">
-                    <div class="bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-[32px] p-6 sm:p-8 lg:p-9 shadow-lg relative">
+                    <div class="bg-white border border-slate-200/80 rounded-[32px] p-6 sm:p-8 lg:p-9 shadow-lg relative">
                         <h2 class="text-2xl sm:text-[26px] font-bold text-foreground text-center mb-6 tracking-tight">
                             Formulir Donatur
                         </h2>
@@ -265,7 +261,7 @@
                     @endphp
 
                     <!-- Card Doa & Harapan Sesuai Mockup (Smooth Auto-Scrolling Vertical Carousel, Tanpa Pagination Dots) -->
-                    <div class="bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-[32px] p-6 sm:p-7 shadow-lg relative overflow-hidden"
+                    <div class="bg-white border border-slate-200/80 rounded-[32px] p-6 sm:p-7 shadow-lg relative overflow-hidden"
                         x-data="{
                             currentIndex: 0,
                             totalItems: {{ $doaCount }},
