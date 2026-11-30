@@ -153,11 +153,12 @@
                     Beranda
                 </a>
                 <a href="{{ route('tentang-kami') }}"
-                                    class="{{ request()->routeIs('tentang-kami', 'profile') ? 'px-3 py-2 rounded-xl bg-brand-100 font-bold text-brand-800' : 'px-3 py-2 rounded-xl hover:bg-brand-100 transition' }}">
+                    class="{{ request()->routeIs('tentang-kami', 'profile') ? 'px-3 py-2 rounded-xl bg-brand-100 font-bold text-brand-800' : 'px-3 py-2 rounded-xl hover:bg-brand-100 transition' }}">
                     Tentang Kami
                 </a>
-                <a href="{{ route('home') }}#paket-donasi" class="px-3 py-2 rounded-xl hover:bg-brand-100 transition">
-                    Paket Donasi
+                <a href="{{ route('kampanye.index') }}"
+                    class="{{ request()->routeIs('kampanye.index', 'donasi.index') ? 'px-3 py-2 rounded-xl bg-brand-100 font-bold text-brand-800' : 'px-3 py-2 rounded-xl hover:bg-brand-100 transition' }}">
+                    Program Donasi
                 </a>
                 <a href="{{ route('home') }}#transparansi" class="px-3 py-2 rounded-xl hover:bg-brand-100 transition">
                     Laporan Transparansi
