@@ -35,6 +35,8 @@ class KampanyeDonasi extends Component
 
     public ?int $selectedKampanyeId = null;
 
+    public bool $hasSelectedProgram = false;
+
     public ?int $selectedNominal = null;
 
     public ?int $customNominal = null;
@@ -84,7 +86,9 @@ class KampanyeDonasi extends Component
 
     public function mount(?int $kampanye_id = null): void
     {
-        $this->selectedKampanyeId = $this->resolveInitialKampanyeId($kampanye_id);
+        $initialKampanyeId = $this->resolveInitialKampanyeId($kampanye_id);
+        $this->selectedKampanyeId = $initialKampanyeId;
+        $this->hasSelectedProgram = $initialKampanyeId !== null;
 
         $this->restoreActivePayment();
     }
@@ -110,7 +114,7 @@ class KampanyeDonasi extends Component
             }
         }
 
-        return Kampanye::where('status', 'aktif')->value('id');
+        return null;
     }
 
     /**
@@ -162,7 +166,8 @@ class KampanyeDonasi extends Component
         $this->metodePembayaran = (string) ($active['metode_pembayaran'] ?? 'QRIS');
         $this->selectedNominal = (int) round((float) $donasi->nominal);
         $this->customNominal = $this->selectedNominal;
-        $this->selectedKampanyeId = $donasi->kampanye_id ?? $this->selectedKampanyeId;
+        $this->selectedKampanyeId = $donasi->kampanye_id;
+        $this->hasSelectedProgram = true;
 
         if ((int) $active['expires_at'] <= now()->timestamp) {
             Donasi::whereKey($donasi->id)->where('status', 'pending')
@@ -182,9 +187,27 @@ class KampanyeDonasi extends Component
         $this->showPaymentModal = true;
     }
 
+    public function selectProgram(?int $kampanyeId = null): void
+    {
+        $this->selectedKampanyeId = $kampanyeId;
+        $this->hasSelectedProgram = true;
+        $this->resetValidation('selectedKampanyeId');
+    }
+
+    public function updatedSelectedKampanyeId(?int $value): void
+    {
+        if ($value !== null) {
+            $this->hasSelectedProgram = true;
+        }
+
+        $this->resetValidation('selectedKampanyeId');
+    }
+
     public function selectKampanye(int $id, ?int $nominal = null): void
     {
         $this->selectedKampanyeId = $id;
+        $this->hasSelectedProgram = true;
+        $this->resetValidation('selectedKampanyeId');
         if ($nominal) {
             $this->selectedNominal = $nominal;
             $this->customNominal = $nominal;
@@ -225,7 +248,7 @@ class KampanyeDonasi extends Component
     public function updatedIsAnonim($val): void
     {
         if ($val) {
-            $this->namaDonatur = 'Hamba Allah';
+            $this->namaDonatur = 'Orang Baik';
             $this->resetValidation('namaDonatur');
         } else {
             $this->namaDonatur = '';
@@ -293,7 +316,7 @@ class KampanyeDonasi extends Component
             'doaHarapan' => ['nullable', 'string', 'max:'.self::MAX_DOA_LENGTH],
         ], [
             'selectedKampanyeId.exists' => 'Program donasi yang dipilih tidak tersedia atau sudah berakhir.',
-            'namaDonatur.required' => 'Mohon masukkan nama donatur atau centang Hamba Allah.',
+            'namaDonatur.required' => 'Mohon masukkan nama donatur atau centang Orang Baik.',
             'noTelepon.required' => 'Nomor telepon/WhatsApp wajib diisi untuk konfirmasi.',
             'noTelepon.digits_between' => 'Nomor telepon/WhatsApp hanya boleh berisi angka (9–20 digit).',
             'email.required' => 'Alamat email wajib diisi untuk konfirmasi donasi.',
@@ -308,7 +331,7 @@ class KampanyeDonasi extends Component
 
         RateLimiter::hit($rateLimitKey, 60);
 
-        $finalNama = $this->isAnonim ? 'Hamba Allah' : trim($this->namaDonatur);
+        $finalNama = $this->isAnonim ? 'Orang Baik' : trim($this->namaDonatur);
 
         $generatedKode = $this->generatePaymentId();
 
@@ -470,6 +493,8 @@ class KampanyeDonasi extends Component
 
     public function resetForm(): void
     {
+        $this->selectedKampanyeId = null;
+        $this->hasSelectedProgram = false;
         $this->namaDonatur = '';
         $this->noTelepon = '';
         $this->email = '';
@@ -526,7 +551,7 @@ class KampanyeDonasi extends Component
     public function getWhatsappLinkProperty(): string
     {
         $nominal = number_format($this->currentDonasi?->nominal ?? ($this->selectedNominal ?? 0), 0, ',', '.');
-        $nama = $this->currentDonasi?->nama_donatur ?? ($this->isAnonim ? 'Hamba Allah' : ($this->namaDonatur ?: 'Donatur'));
+        $nama = $this->currentDonasi?->nama_donatur ?? ($this->isAnonim ? 'Orang Baik' : ($this->namaDonatur ?: 'Donatur'));
         $kampanye = $this->currentDonasi?->kampanye?->judul ?? 'Program Donasi Umum';
         $pembayaranId = $this->paymentId ?: 'DNS-12345678-123';
 
@@ -550,7 +575,7 @@ class KampanyeDonasi extends Component
 
         $selectedKampanye = $this->selectedKampanyeId
             ? $kampanyeList->firstWhere('id', $this->selectedKampanyeId)
-            : $kampanyeList->first();
+            : null;
 
         $recentDoa = Donasi::where('status', 'verified')
             ->whereNotNull('pesan_doa')
