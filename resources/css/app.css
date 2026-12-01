@@ -344,22 +344,24 @@
 /* --------------------------------------------------------------------------
    3D Motion Utilities (GSAP Hardware-Accelerated 3D)
    -------------------------------------------------------------------------- */
-[data-tilt-3d] {
-    transform-style: preserve-3d;
-    backface-visibility: hidden;
-    will-change: transform;
-}
+@media (min-width: 768px) and (hover: hover) {
+    [data-tilt-3d] {
+        transform-style: preserve-3d;
+        backface-visibility: hidden;
+        will-change: transform;
+    }
 
-[data-tilt-layer] {
-    transform-style: preserve-3d;
-    backface-visibility: hidden;
-    will-change: transform;
-}
+    [data-tilt-layer] {
+        transform-style: preserve-3d;
+        backface-visibility: hidden;
+        will-change: transform;
+    }
 
-[data-3d-float] {
-    transform-style: preserve-3d;
-    backface-visibility: hidden;
-    will-change: transform;
+    [data-3d-float] {
+        transform-style: preserve-3d;
+        backface-visibility: hidden;
+        will-change: transform;
+    }
 }
 
 .perspective-1000 {
