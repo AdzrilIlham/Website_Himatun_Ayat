@@ -57,4 +57,16 @@ class AdminSidebarNavigationTest extends TestCase
         $this->assertStringNotContainsString('href="/admin/kelola-admin"', $viewContent);
         $this->assertStringNotContainsString('href="/admin/keamanan-akun"', $viewContent);
     }
+
+    public function test_admin_layout_renders_mobile_and_sidebar_logout_controls(): void
+    {
+        $response = $this->get(route('admin.dashboard'));
+
+        $response->assertStatus(200);
+        $response->assertSee('hs-header-mobile-account-dropdown', false);
+        $response->assertSee('hs-header-mobile-account-menu', false);
+        $response->assertSee('action="'.route('logout').'"', false);
+        $response->assertSee('Konfirmasi Keluar');
+        $response->assertSee('<span>Keluar</span>', false);
+    }
 }
