@@ -9,7 +9,7 @@
         ['image' => 'images/User/Renovasi Ruang Belajar.png', 'alt' => 'Pembangunan ruang belajar asrama'],
     ];
 @endphp
-<div class="overflow-x-hidden" data-landing-animations>
+<div class="overflow-x-hidden" data-landing-animations data-public-realtime='@json($realtimeLandingConfig ?? [])'>
 
     <!-- ========================================== -->
     <!-- 1. HERO SECTION                            -->
@@ -96,17 +96,19 @@
     <!-- ========================================== -->
     <!-- 2. RECENT DONATIONS TICKER / BADGES        -->
     <!-- ========================================== -->
-    @if ($recentDonors->isNotEmpty())
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-1 sm:-mt-2 relative z-20">
-            <div class="relative py-2"
-                 data-animate="fade-up"
-                 data-animate-distance="8"
-                 data-animate-duration="0.5"
-                 data-animate-start="top 88%">
+    <section data-landing-donors-section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-1 sm:-mt-2 relative z-20 {{ $recentDonors->isEmpty() ? 'hidden' : '' }}">
+        <div class="relative py-2"
+             data-animate="fade-up"
+             data-animate-distance="8"
+             data-animate-duration="0.5"
+             data-animate-start="top 88%">
 
-                <!-- Ticker berjalan: dua set badge identik agar loop tidak terlihat putus -->
-                <div class="donor-marquee-viewport no-scrollbar [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
-                    <div class="donor-marquee-track flex w-max items-center">
+            <!-- Ticker berjalan: dua set badge identik agar loop tidak terlihat putus -->
+            <div class="donor-marquee-viewport no-scrollbar [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
+                <div data-landing-donors-track
+                     data-avatar-src="{{ asset('images/User/profil.png') }}"
+                     class="donor-marquee-track flex w-max items-center">
+                    @if ($recentDonors->isNotEmpty())
                         @foreach ([0, 1] as $pass)
                             <div class="flex items-center gap-2.5 pr-2.5 sm:gap-3 sm:pr-3"
                                  @if ($pass === 1) aria-hidden="true" @endif>
@@ -125,11 +127,11 @@
                                 @endforeach
                             </div>
                         @endforeach
-                    </div>
+                    @endif
                 </div>
             </div>
-        </section>
-    @endif
+        </div>
+    </section>
 
 
     <!-- ========================================== -->
@@ -173,7 +175,7 @@
                             <div class="w-8 h-8 rounded-lg bg-white/70 flex items-center justify-center p-1.5 shadow-2xs">
                                 <img src="{{ asset('images/User/Icons.png') }}" alt="Icon Donasi" loading="lazy" decoding="async" class="w-5 h-5 object-contain">
                             </div>
-                            <span class="bg-[#FDE68A] text-[#92400E] text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                            <span data-impact-stat="tahun-akumulasi" class="bg-[#FDE68A] text-[#92400E] text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                                 Akumulasi s.d. {{ $impactStats['tahun_akumulasi'] }}
                             </span>
                         </div>
@@ -291,14 +293,14 @@
 
                     <!-- Title & Donatur -->
                     <div class="mt-3.5 sm:mt-4 flex items-center justify-between gap-2 min-h-[1.75rem]">
-                        <h3 class="font-bold text-sm sm:text-base lg:text-lg text-slate-900">
+                        <h3 data-program-utama-judul class="font-bold text-sm sm:text-base lg:text-lg text-slate-900">
                             {{ $programUtama['judul'] }}
                         </h3>
                         <div class="flex items-center gap-1 text-[11px] sm:text-xs text-slate-500 font-medium shrink-0">
                             <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
                             </svg>
-                            <span>{{ number_format($programUtama['donatur'], 0, ',', '.') }} Donatur</span>
+                            <span data-program-utama-donatur>{{ number_format($programUtama['donatur'], 0, ',', '.') }} Donatur</span>
                         </div>
                     </div>
 
@@ -324,20 +326,20 @@
                     <div class="mt-4 sm:mt-5">
                         <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
                             <span>Terkumpul:</span>
-                            <span class="text-[#2D6A4F] font-bold">{{ $programUtama['persentase'] }}%</span>
+                            <span data-program-utama-persentase class="text-[#2D6A4F] font-bold">{{ $programUtama['persentase'] }}%</span>
                         </div>
                         <div class="w-full bg-slate-100 rounded-full h-2 mt-1.5 overflow-hidden">
-                            <div class="bg-[#2D6A4F] h-2 rounded-full transition-all duration-500" style="width: {{ $programUtama['persentase'] }}%"></div>
+                            <div data-program-utama-bar class="bg-[#2D6A4F] h-2 rounded-full transition-all duration-500" style="width: {{ $programUtama['persentase'] }}%"></div>
                         </div>
 
                         <div class="flex items-center justify-between mt-2.5 sm:mt-3 text-xs">
                             <div>
                                 <span class="text-[10px] sm:text-[11px] text-slate-400 block font-medium">Terkumpul</span>
-                                <span class="text-sm sm:text-base font-extrabold text-slate-900">{{ $programUtama['terkumpul'] }}</span>
+                                <span data-program-utama-terkumpul class="text-sm sm:text-base font-extrabold text-slate-900">{{ $programUtama['terkumpul'] }}</span>
                             </div>
                             <div class="text-right">
                                 <span class="text-[10px] sm:text-[11px] text-slate-400 block font-medium">Target Kebutuhan</span>
-                                <span class="text-xs sm:text-sm font-bold text-slate-700">{{ $programUtama['target'] }}</span>
+                                <span data-program-utama-target class="text-xs sm:text-sm font-bold text-slate-700">{{ $programUtama['target'] }}</span>
                             </div>
                         </div>
                     </div>
@@ -345,7 +347,7 @@
 
                 <!-- CTA Button -->
                 <div class="mt-5 sm:mt-6 flex justify-center">
-                    <a href="{{ $programUtama['url'] }}" class="py-2.5 px-6 sm:py-3 sm:px-8 inline-flex items-center justify-center gap-x-2 text-xs sm:text-sm font-semibold rounded-full border border-transparent bg-[#2D6A4F] text-white hover:bg-[#235843] focus:outline-hidden transition shadow-xs w-full sm:w-auto">
+                    <a data-program-utama-url href="{{ $programUtama['url'] }}" class="py-2.5 px-6 sm:py-3 sm:px-8 inline-flex items-center justify-center gap-x-2 text-xs sm:text-sm font-semibold rounded-full border border-transparent bg-[#2D6A4F] text-white hover:bg-[#235843] focus:outline-hidden transition shadow-xs w-full sm:w-auto">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
                         </svg>
@@ -365,7 +367,8 @@
                 prev() {
                     this.activeSlide = (this.activeSlide - 1 + this.slides.length) % this.slides.length;
                 }
-            }">
+            }"
+            @public:landing-paket-kilat.window="if (Array.isArray($event.detail) && $event.detail.length) { slides = $event.detail; if (activeSlide >= slides.length) activeSlide = 0; }">
                 <!-- Navigation & Title Header -->
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5 sm:gap-3">
@@ -572,37 +575,36 @@
                         </a>
                     </div>
 
-                    <div class="space-y-3">
-                        @foreach ($kegiatanMendatang as $agenda)
+                    <div class="space-y-3"
+                         x-data="{ agendas: @js($kegiatanMendatang->values()->all()) }"
+                         @public:landing-agenda.window="if (Array.isArray($event.detail)) agendas = $event.detail">
+                        <template x-for="(agenda, idx) in agendas" :key="idx + '-' + agenda.judul">
                             <div class="group relative rounded-2xl bg-white border border-[#DCEEE3] p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-[#2D6A4F]/40 transition-all duration-200">
                                 <div class="flex items-start gap-3.5 sm:gap-4">
                                     <!-- Kotak Tanggal & Bulan -->
                                     <div class="flex w-16 sm:w-20 shrink-0 flex-col items-center justify-center rounded-xl sm:rounded-2xl bg-[#E4F1EB] border border-[#CFE6DA] px-2.5 py-3 text-center transition group-hover:bg-[#2D6A4F] group-hover:border-[#2D6A4F]">
-                                        <span class="text-xl sm:text-2xl font-extrabold leading-none text-[#143D2B] tabular transition group-hover:text-white">
-                                            {{ $agenda['day'] }}
-                                        </span>
-                                        <span class="mt-1.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#235843] transition group-hover:text-emerald-100">
-                                            {{ $agenda['month_year'] }}
-                                        </span>
+                                        <span class="text-xl sm:text-2xl font-extrabold leading-none text-[#143D2B] tabular transition group-hover:text-white"
+                                              x-text="agenda.day"></span>
+                                        <span class="mt-1.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#235843] transition group-hover:text-emerald-100"
+                                              x-text="agenda.month_year"></span>
                                     </div>
 
                                     <!-- Detail Kegiatan -->
                                     <div class="min-w-0 flex-1">
                                         <span class="inline-flex items-center gap-1.5 rounded-full bg-[#E4F1EB] px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-[#1E4D3B]">
                                             <span class="size-1.5 rounded-full bg-[#2D6A4F]"></span>
-                                            <span>{{ $agenda['badge'] }}</span>
+                                            <span x-text="agenda.badge"></span>
                                         </span>
 
-                                        <h4 class="mt-1.5 text-sm sm:text-base font-extrabold text-[#143D2B] leading-snug group-hover:text-[#2D6A4F] transition">
-                                            {{ $agenda['judul'] }}
-                                        </h4>
+                                        <h4 class="mt-1.5 text-sm sm:text-base font-extrabold text-[#143D2B] leading-snug group-hover:text-[#2D6A4F] transition"
+                                            x-text="agenda.judul"></h4>
 
                                         <div class="mt-2 space-y-1 text-xs text-slate-600">
                                             <div class="flex items-center gap-2">
                                                 <svg class="size-3.5 shrink-0 text-[#2D6A4F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                                                 </svg>
-                                                <span class="font-medium">{{ $agenda['waktu'] }}</span>
+                                                <span class="font-medium" x-text="agenda.waktu"></span>
                                             </div>
 
                                             <div class="flex items-center gap-2">
@@ -610,11 +612,11 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
                                                 </svg>
-                                                <span class="truncate">{{ $agenda['lokasi'] }}</span>
+                                                <span class="truncate" x-text="agenda.lokasi"></span>
                                             </div>
                                         </div>
 
-                                        <a href="{{ $agenda['url'] }}"
+                                        <a :href="agenda.url"
                                            class="mt-2.5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#2D6A4F] hover:text-[#143D2B] transition">
                                             <span>Informasi Kegiatan</span>
                                             <svg class="size-3.5 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -624,7 +626,7 @@
                                     </div>
                                 </div>
                             </div>
-                        @endforeach
+                        </template>
                     </div>
                 </div>
 
@@ -768,13 +770,14 @@
                                  }
                                  return '#235843';
                              }
-                         }">
+                         }"
+                         @public:landing-alokasi.window="if ($event.detail && Array.isArray($event.detail.items)) { slices = $event.detail.items; centerTarget = parseInt(String($event.detail.center_label || '0').replace(/[^0-9]/g, ''), 10) || 0; progress = 1; hasAnimated = true; }">
                         <!-- Header Card -->
                         <div class="flex items-center justify-between gap-3 mb-5 sm:mb-6">
                             <h3 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">
                                 Alokasi Penyaluran Dana
                             </h3>
-                            <span class="inline-flex items-center rounded-full bg-[#F5F1E6] px-3 py-1 text-[11px] font-bold text-[#6E6248]">
+                            <span data-landing-alokasi-badge class="inline-flex items-center rounded-full bg-[#F5F1E6] px-3 py-1 text-[11px] font-bold text-[#6E6248]">
                                 {{ $alokasiDana['badge'] ?? 'Contoh data' }}
                             </span>
                         </div>
@@ -797,11 +800,13 @@
                                                 <circle cx="21" cy="21" r="15.91549430918954"
                                                         fill="transparent"
                                                         stroke="{{ $slice['color'] }}"
+                                                        :stroke="slices[{{ $idx }}]?.color || '{{ $slice['color'] }}'"
                                                         stroke-width="5.5"
                                                         :stroke-width="activeIndex === {{ $idx }} ? '6.8' : '5.5'"
                                                         stroke-dasharray="0 100"
                                                         :stroke-dasharray="sliceDasharray({{ $idx }})"
                                                         stroke-dashoffset="{{ $slice['dashoffset'] }}"
+                                                        :stroke-dashoffset="slices[{{ $idx }}]?.dashoffset ?? {{ $slice['dashoffset'] }}"
                                                         @mouseenter="activeIndex = {{ $idx }}"
                                                         @mouseleave="activeIndex = null"
                                                         @click="activeIndex = (activeIndex === {{ $idx }} ? null : {{ $idx }})"
@@ -840,9 +845,12 @@
                                         <div class="flex items-center gap-2">
                                             <span class="w-3 h-3 rounded-[4px] shrink-0 transition-transform duration-200"
                                                   :class="activeIndex === {{ $idx }} ? 'scale-125' : ''"
-                                                  style="background-color: {{ $item['color'] }};"></span>
+                                                  style="background-color: {{ $item['color'] }};"
+                                                  :style="'background-color: ' + (slices[{{ $idx }}]?.color || '{{ $item['color'] }}')"></span>
                                             <span class="text-xs font-semibold text-slate-600 truncate transition-colors duration-200"
                                                   :class="activeIndex === {{ $idx }} ? 'text-slate-900 font-bold' : ''"
+                                                  :title="slices[{{ $idx }}]?.label || '{{ $item['label'] }}'"
+                                                  x-text="slices[{{ $idx }}]?.label || '{{ $item['label'] }}'"
                                                   title="{{ $item['label'] }}">
                                                 {{ $item['label'] }}
                                             </span>

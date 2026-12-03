@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Admin\PengajuanKegiatanController as AdminPengajuanController;
 use App\Models\BeritaKegiatan;
 use App\Models\PengajuanKegiatan;
+use App\Services\RealtimeVersionService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -13,28 +15,13 @@ use Illuminate\Support\Str;
 class BeritaKegiatanController extends Controller
 {
     /**
-     * Menampilkan halaman publik Berita & Kegiatan.
+     * Bangun daftar event kalender (agenda resmi terjadwal + slot booking menunggu ACC).
+     *
+     * @return array<int, array<string, mixed>>
      */
-    public function index()
+    public function buildCalendarEvents(): array
     {
         $hasKalenderColumn = Schema::hasColumn('berita_kegiatans', 'terjadwal_di_kalender');
-
-        $beritaQuery = BeritaKegiatan::query()->dipublikasikan()->terbaru();
-        if ($hasKalenderColumn) {
-            $beritaQuery->where('terjadwal_di_kalender', false);
-        }
-
-        $daftarBerita = $beritaQuery->get();
-
-        $featuredModel = $daftarBerita->firstWhere('unggulan', true) ?? $daftarBerita->first();
-
-        $featured = $featuredModel ? $this->formatBerita($featuredModel) : null;
-
-        $articles = $daftarBerita
-            ->reject(fn (BeritaKegiatan $berita) => $featuredModel && $berita->is($featuredModel))
-            ->values()
-            ->map(fn (BeritaKegiatan $berita) => $this->formatBerita($berita));
-
         $startOfCurrentMonth = now()->startOfMonth()->toDateString();
 
         $kalenderQuery = BeritaKegiatan::query()
@@ -46,12 +33,10 @@ class BeritaKegiatanController extends Controller
             $kalenderQuery->where('terjadwal_di_kalender', true);
         }
 
-        $kalenderModels = $kalenderQuery
+        $calendarEvents = $kalenderQuery
             ->orderBy('tanggal')
             ->orderBy('id')
-            ->get();
-
-        $calendarEvents = $kalenderModels
+            ->get()
             ->map(fn (BeritaKegiatan $kegiatan) => $this->formatKalenderKegiatan($kegiatan))
             ->values();
 
@@ -74,9 +59,43 @@ class BeritaKegiatanController extends Controller
             $calendarEvents = $calendarEvents->concat($pendingEvents)->values();
         }
 
+        return $calendarEvents->all();
+    }
+
+    /**
+     * Menampilkan halaman publik Berita & Kegiatan.
+     */
+    public function index(RealtimeVersionService $versions)
+    {
+        $hasKalenderColumn = Schema::hasColumn('berita_kegiatans', 'terjadwal_di_kalender');
+
+        $beritaQuery = BeritaKegiatan::query()->dipublikasikan()->terbaru();
+        if ($hasKalenderColumn) {
+            $beritaQuery->where('terjadwal_di_kalender', false);
+        }
+
+        $daftarBerita = $beritaQuery->get();
+
+        $featuredModel = $daftarBerita->firstWhere('unggulan', true) ?? $daftarBerita->first();
+
+        $featured = $featuredModel ? $this->formatBerita($featuredModel) : null;
+
+        $articles = $daftarBerita
+            ->reject(fn (BeritaKegiatan $berita) => $featuredModel && $berita->is($featuredModel))
+            ->values()
+            ->map(fn (BeritaKegiatan $berita) => $this->formatBerita($berita));
+
+        $calendarEvents = collect($this->buildCalendarEvents());
         $events = $calendarEvents;
 
-        return view('user.berita-kegiatan.index', compact('featured', 'articles', 'events', 'calendarEvents'));
+        $realtimeKalenderConfig = [
+            'url' => route('realtime.public.kalender'),
+            'version' => $versions->tokenFor(['pengajuan', 'berita'], 'kalender'),
+            'page' => 'kalender',
+            'intervalMs' => 2000,
+        ];
+
+        return view('user.berita-kegiatan.index', compact('featured', 'articles', 'events', 'calendarEvents', 'realtimeKalenderConfig'));
     }
 
     /**
@@ -96,7 +115,7 @@ class BeritaKegiatanController extends Controller
         PengajuanKegiatan::ensureTableExists();
 
         $newRange = AdminPengajuanController::parseTimeRange($validated['waktu']);
-        $tanggalIso = \Carbon\Carbon::parse($validated['tanggal'])->toDateString();
+        $tanggalIso = Carbon::parse($validated['tanggal'])->toDateString();
 
         $result = DB::transaction(function () use ($validated, $newRange, $tanggalIso) {
             // 1. Cek bentrok dengan agenda yang sudah resmi terjadwal di kalender (jeda minimal 1 jam)
@@ -190,13 +209,13 @@ class BeritaKegiatanController extends Controller
     private function formatPendingPengajuanKalender(PengajuanKegiatan $pengajuan): array
     {
         return [
-            'id' => 'pending-' . $pengajuan->id,
+            'id' => 'pending-'.$pengajuan->id,
             'date_iso' => $pengajuan->tanggal->toDateString(),
             'day' => (int) $pengajuan->tanggal->format('j'),
             'month' => (int) $pengajuan->tanggal->format('n') - 1,
             'year' => (int) $pengajuan->tanggal->format('Y'),
             'date_formatted' => $pengajuan->tanggal->locale('id')->translatedFormat('l, j F Y'),
-            'title' => 'Sudah Dibooking • ' . $pengajuan->jenis_kegiatan,
+            'title' => 'Sudah Dibooking • '.$pengajuan->jenis_kegiatan,
             'badge_title' => 'Dibooking (Menunggu ACC)',
             'organizer' => 'Sudah Dibooking (Menunggu ACC Admin)',
             'time' => $pengajuan->waktu ?: '08.00 - 12.00 WIB',

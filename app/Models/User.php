@@ -30,6 +30,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
             'remember_token_issued_at' => 'datetime',
+            'notifications_read_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

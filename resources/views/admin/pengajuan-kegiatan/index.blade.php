@@ -1,7 +1,9 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="space-y-5 pb-12" x-data="adminPengajuanPage({{ Js::from($agendaTerjadwal ?? []) }})">
+<div class="space-y-5 pb-12"
+     x-data="adminPengajuanPage({{ Js::from($agendaTerjadwal ?? []) }})"
+     :data-realtime-modal-open="(detailModalOpen || editModalOpen || tolakModalOpen || setujuiModalOpen || hapusModalOpen) ? 'true' : 'false'">
     <!-- Top Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>

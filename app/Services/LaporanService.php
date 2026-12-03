@@ -2,12 +2,16 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\Admin\PengajuanKegiatanController;
 use App\Models\AnakAsuh;
 use App\Models\BeritaKegiatan;
 use App\Models\Donasi;
 use App\Models\Kampanye;
+use App\Models\PengajuanKegiatan;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -396,6 +400,29 @@ class LaporanService
                 }
             }
 
+            // 5. Pengajuan Kegiatan Menunggu ACC
+            if (Schema::hasTable('pengajuan_kegiatans')) {
+                $pendingPengajuan = PengajuanKegiatan::where('status', 'menunggu')
+                    ->latest('id')
+                    ->take(4)
+                    ->get();
+
+                foreach ($pendingPengajuan as $p) {
+                    $activities[] = [
+                        'id' => 'pengajuan-'.$p->id,
+                        'type' => 'pengajuan',
+                        'title' => 'Pengajuan Kegiatan Baru',
+                        'desc' => $p->nama_pemohon.' — '.$p->jenis_kegiatan.' ('.($p->tanggal ? $p->tanggal->translatedFormat('d M Y') : '-').')',
+                        'badge' => 'Menunggu ACC',
+                        'badge_color' => 'amber',
+                        'icon' => 'calendar',
+                        'time_ago' => $p->created_at ? $p->created_at->diffForHumans() : 'Baru saja',
+                        'timestamp' => $p->created_at ? $p->created_at->timestamp : 0,
+                        'url' => route('admin.pengajuan-kegiatan.index', ['status' => 'menunggu']),
+                    ];
+                }
+            }
+
             // Urutkan berdasarkan timestamp terbaru
             usort($activities, fn ($a, $b) => $b['timestamp'] <=> $a['timestamp']);
 
@@ -406,25 +433,180 @@ class LaporanService
     }
 
     /**
-     * Ringkasan notifikasi untuk Topbar Notification Dropdown.
+     * Ringkasan ringan jumlah notifikasi & ID terbaru untuk badge SSR tanpa memuat daftar teks item.
+     *
+     * @return array{
+     *     unread_count: int,
+     *     pending_donasi_count: int,
+     *     pending_pengajuan_count: int,
+     *     latest_donasi_id: int,
+     *     latest_pengajuan_id: int
+     * }
      */
-    public function getNotifications(int $limit = 6): array
+    public function getNotificationSummary(?User $user = null): array
     {
         try {
-            $activities = $this->getRecentActivities($limit);
-            $unreadCount = Schema::hasTable('donasi')
+            $user ??= auth()->user();
+            $readAt = $user?->notifications_read_at;
+
+            $hasDonasiTable = Schema::hasTable('donasi');
+            $hasPengajuanTable = Schema::hasTable('pengajuan_kegiatans');
+
+            $pendingDonasiCount = $hasDonasiTable
                 ? Donasi::where('status', 'pending')->count()
                 : 0;
 
+            $pendingPengajuanCount = $hasPengajuanTable
+                ? PengajuanKegiatan::where('status', 'menunggu')->count()
+                : 0;
+
+            $unreadDonasi = $hasDonasiTable
+                ? Donasi::where('status', 'pending')
+                    ->when($readAt, fn ($q) => $q->where('created_at', '>', $readAt))
+                    ->count()
+                : 0;
+
+            $unreadPengajuan = $hasPengajuanTable
+                ? PengajuanKegiatan::where('status', 'menunggu')
+                    ->when($readAt, fn ($q) => $q->where('created_at', '>', $readAt))
+                    ->count()
+                : 0;
+
+            $latestDonasiId = $hasDonasiTable ? (int) (Donasi::max('id') ?? 0) : 0;
+            $latestPengajuanId = $hasPengajuanTable ? (int) (PengajuanKegiatan::max('id') ?? 0) : 0;
+
             return [
-                'unread_count' => $unreadCount,
-                'items' => $activities,
+                'unread_count' => $unreadDonasi + $unreadPengajuan,
+                'pending_donasi_count' => $pendingDonasiCount,
+                'pending_pengajuan_count' => $pendingPengajuanCount,
+                'latest_donasi_id' => $latestDonasiId,
+                'latest_pengajuan_id' => $latestPengajuanId,
             ];
         } catch (\Throwable $e) {
             return [
                 'unread_count' => 0,
+                'pending_donasi_count' => 0,
+                'pending_pengajuan_count' => 0,
+                'latest_donasi_id' => 0,
+                'latest_pengajuan_id' => 0,
+            ];
+        }
+    }
+
+    /**
+     * Ringkasan notifikasi untuk Topbar Notification Dropdown.
+     *
+     * @return array{
+     *     unread_count: int,
+     *     pending_donasi_count: int,
+     *     pending_pengajuan_count: int,
+     *     latest_donasi_id: int,
+     *     latest_pengajuan_id: int,
+     *     items: array<int, array<string, mixed>>
+     * }
+     */
+    public function getNotifications(int $limit = 8, ?User $user = null): array
+    {
+        $summary = $this->getNotificationSummary($user);
+
+        try {
+            $user ??= auth()->user();
+            $readAt = $user?->notifications_read_at;
+
+            $activities = array_map(function (array $item) use ($readAt): array {
+                $item['is_unread'] = $readAt
+                    ? ($item['timestamp'] > $readAt->timestamp)
+                    : in_array($item['type'], ['donasi', 'pengajuan'], true);
+
+                return $item;
+            }, $this->getRecentActivities($limit));
+
+            return [
+                ...$summary,
+                'items' => $activities,
+            ];
+        } catch (\Throwable $e) {
+            return [
+                ...$summary,
                 'items' => [],
             ];
         }
+    }
+
+    /**
+     * Ambil pengajuan kegiatan berstatus menunggu ACC beserta deteksi bentrok jadwal.
+     *
+     * @return array{
+     *     items: Collection<int, PengajuanKegiatan>,
+     *     bentrok_ids: array<int, int>,
+     *     tanggal_terjadwal: array<int, string>
+     * }
+     */
+    public function getDashboardPengajuanMenunggu(): array
+    {
+        $pengajuanMenunggu = collect();
+        $tanggalTerjadwal = [];
+        $bentrokPengajuanIds = [];
+
+        PengajuanKegiatan::ensureTableExists();
+
+        if (! Schema::hasTable('pengajuan_kegiatans')) {
+            return [
+                'items' => $pengajuanMenunggu,
+                'bentrok_ids' => $bentrokPengajuanIds,
+                'tanggal_terjadwal' => $tanggalTerjadwal,
+            ];
+        }
+
+        $pengajuanMenunggu = PengajuanKegiatan::query()
+            ->where('status', 'menunggu')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->take(5)
+            ->get();
+
+        $semuaTerjadwal = BeritaKegiatan::query()
+            ->where('terjadwal_di_kalender', true)
+            ->get(['id', 'tanggal', 'waktu_teks']);
+
+        $tanggalTerjadwal = $semuaTerjadwal
+            ->pluck('tanggal')
+            ->map(fn ($t) => is_string($t) ? $t : $t->toDateString())
+            ->unique()
+            ->values()
+            ->all();
+
+        foreach ($pengajuanMenunggu as $item) {
+            $tglIso = $item->tanggal->toDateString();
+            $eventsOnDate = $semuaTerjadwal->filter(
+                fn ($ev) => (is_string($ev->tanggal) ? substr($ev->tanggal, 0, 10) : $ev->tanggal->toDateString()) === $tglIso
+            );
+
+            if ($eventsOnDate->isEmpty()) {
+                continue;
+            }
+
+            $newRange = PengajuanKegiatanController::parseTimeRange((string) $item->waktu);
+            foreach ($eventsOnDate as $ev) {
+                $evRange = PengajuanKegiatanController::parseTimeRange($ev->waktu_teks);
+                if (! $newRange || ! $evRange) {
+                    $bentrokPengajuanIds[] = $item->id;
+                    break;
+                }
+
+                $finishesBefore = $newRange['end'] <= ($evRange['start'] - 1);
+                $startsAfter = $newRange['start'] >= ($evRange['end'] + 1);
+                if (! $finishesBefore && ! $startsAfter) {
+                    $bentrokPengajuanIds[] = $item->id;
+                    break;
+                }
+            }
+        }
+
+        return [
+            'items' => $pengajuanMenunggu,
+            'bentrok_ids' => $bentrokPengajuanIds,
+            'tanggal_terjadwal' => $tanggalTerjadwal,
+        ];
     }
 }

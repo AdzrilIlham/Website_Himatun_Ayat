@@ -12,13 +12,20 @@ use App\Http\Controllers\Admin\LaporanEksporController;
 use App\Http\Controllers\Admin\PengajuanKegiatanController;
 use App\Http\Controllers\Admin\PengeluaranOperasionalController;
 use App\Http\Controllers\Admin\PenyaluranDanaController;
+use App\Http\Controllers\Admin\RealtimeController;
 use App\Http\Controllers\Admin\TwoFactorSetupController;
 use App\Http\Controllers\BeritaKegiatanController;
 use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\User\LandingPageController;
+use App\Http\Controllers\User\PublicRealtimeController;
 use App\Http\Controllers\User\TentangKamiController;
 use App\Livewire\User\KampanyeDonasi;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 // ─── Halaman Publik Website Yayasan ──────────────────────────────────────────
 Route::get('/', [LandingPageController::class, 'index'])->name('home');
@@ -33,6 +40,23 @@ Route::get('/berita-kegiatan/{beritaKegiatan:slug}', [BeritaKegiatanController::
 Route::post('/pengajuan-kegiatan/ajukan', [BeritaKegiatanController::class, 'storePengajuan'])
     ->middleware('throttle:5,1')->name('pengajuan-kegiatan.store');
 Route::get('/laporan-keuangan/pdf', [LandingPageController::class, 'downloadLaporanPdf'])->name('laporan-keuangan.pdf');
+
+// ─── Endpoint Real-Time Publik (Stateless, Zero Session DB Hit) ────────────────
+Route::prefix('realtime/public')
+    ->name('realtime.public.')
+    ->middleware('throttle:180,1')
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        PreventRequestForgery::class,
+    ])
+    ->group(function () {
+        Route::get('/landing', [PublicRealtimeController::class, 'landing'])->name('landing');
+        Route::get('/kampanye', [PublicRealtimeController::class, 'kampanye'])->name('kampanye');
+        Route::get('/kalender', [PublicRealtimeController::class, 'kalender'])->name('kalender');
+    });
 
 // Halaman preview design system (hanya lokal)
 if (app()->environment('local')) {
@@ -57,6 +81,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 });
 
+// ─── Endpoint Real-Time Admin (Passive Idle Timeout: tidak mereset 30m idle) ─
+Route::prefix('admin/realtime')->name('admin.realtime.')->middleware([
+    'auth',
+    'admin',
+    'verified',
+    'mfa.enrolled',
+    'idle.timeout:passive',
+    'remember.challenge',
+    'throttle:240,1',
+])->group(function () {
+    Route::get('/pulse', [RealtimeController::class, 'pulse'])->name('pulse');
+    Route::get('/dashboard', [RealtimeController::class, 'dashboard'])->name('dashboard');
+});
+
 // ─── Area Administrasi Terproteksi Penuh ─────────────────────────────────────
 // Seluruh rute dilindungi verifikasi berlapis: auth, role admin, verified email, MFA enrollment, 30m idle timeout, dan 7-day remember check.
 Route::prefix('admin')->name('admin.')->middleware([
@@ -67,6 +105,7 @@ Route::prefix('admin')->name('admin.')->middleware([
     'idle.timeout',
     'remember.challenge',
 ])->group(function () {
+    Route::post('/realtime/notifications/read', [RealtimeController::class, 'markNotificationsRead'])->name('realtime.notifications.read');
     Route::post('/image-uploads', [ImageUploadController::class, 'admin'])->middleware('throttle:30,1')->name('image-uploads.store');
     Route::get('/donasi/{donasi}/bukti-transfer', [ImageUploadController::class, 'receipt'])->name('donasi.bukti-transfer.show');
 

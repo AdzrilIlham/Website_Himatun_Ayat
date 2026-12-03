@@ -1,4 +1,10 @@
-<div id="kampanye-page" class="relative overflow-x-hidden" x-data="{ copiedBank: null }" data-page-animations>
+<div id="kampanye-page"
+     class="relative overflow-x-hidden"
+     x-data="{ copiedBank: null }"
+     @public:kampanye-list-changed.window="if (!$wire.showPaymentModal) { $wire.syncRealtimeKampanye(); }"
+     data-page-animations>
+
+    <div class="hidden" wire:ignore data-public-realtime='@json($realtimeKampanyeConfig)'></div>
 
     <!-- Scroll target helper -->
     <div id="formulir-donatur" class="scroll-mt-28"></div>
