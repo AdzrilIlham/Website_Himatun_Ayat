@@ -67,11 +67,11 @@
         <!-- Sidebar Admin: Preline Offcanvas di mobile/tablet, static di desktop -->
         <aside id="admin-sidebar"
                :class="isSidebarMinimized ? 'lg:w-20' : 'lg:w-64'"
-               class="hs-overlay [--auto-close:lg] hs-overlay-open:translate-x-0 -translate-x-full transition-all duration-300 transform fixed top-0 inset-s-0 bottom-0 z-80 w-64 border-e border-sidebar-line bg-sidebar flex flex-col shrink-0 justify-between h-screen overflow-y-auto lg:static lg:translate-x-0 lg:transform-none shadow-lg lg:shadow-none hidden lg:flex"
+               class="hs-overlay [--auto-close:lg] hs-overlay-open:translate-x-0 -translate-x-full transition-all duration-300 transform fixed top-0 inset-s-0 bottom-0 z-80 w-64 border-e border-sidebar-line bg-sidebar flex flex-col shrink-0 justify-between h-dvh overflow-hidden lg:static lg:translate-x-0 lg:transform-none shadow-lg lg:shadow-none hidden lg:flex"
                tabindex="-1"
                role="dialog"
                aria-labelledby="admin-sidebar-title">
-            <div>
+            <div class="flex-1 min-h-0 overflow-y-auto">
                 <!-- Brand / Header -->
                 <div class="border-b border-border-line-1 flex items-center transition-all p-5 sm:p-6"
                      :class="isSidebarMinimized ? 'lg:justify-center lg:p-3' : 'justify-between'">
@@ -80,7 +80,7 @@
                         <img src="{{ asset('images/logo-himmatun-ayat.avif') }}" 
                              alt="Logo Himmatun Ayat" 
                              class="w-10 h-10 object-contain shrink-0 cursor-pointer transition hover:opacity-80"
-                             @click="isSidebarMinimized = !isSidebarMinimized"
+                             @click="if (window.innerWidth >= 1024) isSidebarMinimized = !isSidebarMinimized"
                              title="Klik logo untuk minimize / expand sidebar">
                         <div x-show="!isSidebarMinimized" class="min-w-0">
                             <h1 id="admin-sidebar-title" class="text-base font-bold text-foreground leading-tight">Admin Panel</h1>
@@ -241,8 +241,8 @@
             </div>
 
             <!-- User Footer (Admin Yayasan / Admin) -->
-            <div class="p-4 border-t border-border-line-1 flex items-center gap-2"
-                 :class="isSidebarMinimized ? 'flex-col justify-center' : 'justify-between'">
+            <div class="shrink-0 p-4 border-t border-border-line-1 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-2"
+                 :class="isSidebarMinimized ? 'lg:flex-col lg:justify-center' : 'lg:justify-between'">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-brand-700 flex items-center justify-center font-bold text-xs text-white shrink-0">
                         {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 2)) }}
@@ -252,7 +252,7 @@
                         <p class="text-muted-foreground font-medium truncate">{{ auth()->user()->email ?? 'Administrator' }}</p>
                     </div>
                 </div>
-                <form method="POST" action="{{ route('logout') }}" class="inline">
+                <form method="POST" action="{{ route('logout') }}" class="hidden lg:inline shrink-0">
                     @csrf
                     <button type="submit"
                             data-confirm="Apakah Anda yakin ingin keluar dari sesi Admin Panel?"
@@ -260,17 +260,32 @@
                             data-confirm-type="warning"
                             data-confirm-button="Ya, Keluar"
                             title="Keluar"
+                            aria-label="Keluar"
                             class="p-1.5 text-danger hover:text-danger/80 hover:bg-danger-soft rounded-lg transition cursor-pointer">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
                         </svg>
                     </button>
                 </form>
+                <form method="POST" action="{{ route('logout') }}" class="w-full lg:hidden">
+                    @csrf
+                    <button type="submit"
+                            data-confirm="Apakah Anda yakin ingin keluar dari sesi Admin Panel?"
+                            data-confirm-title="Konfirmasi Keluar"
+                            data-confirm-type="warning"
+                            data-confirm-button="Ya, Keluar"
+                            class="w-full py-2.5 px-3.5 rounded-xl bg-danger-soft text-danger hover:bg-danger/15 font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                        </svg>
+                        <span>Keluar</span>
+                    </button>
+                </form>
             </div>
         </aside>
 
         <!-- Main Workspace (Hanya main yang scroll secara mandiri) -->
-        <div class="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
+        <div class="flex-1 flex flex-col h-dvh overflow-hidden min-w-0">
             <!-- Global Topbar (Mobile, Tablet & Desktop) -->
             <header class="h-16 border-b border-border bg-card px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0 z-30"
                     x-data="{
@@ -455,6 +470,52 @@
                                     Lihat Semua di Dashboard &rarr;
                                 </a>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Account Dropdown (Khusus Layar Kecil/Tablet) -->
+                    <div class="hs-dropdown relative inline-flex lg:hidden [--placement:bottom-right]">
+                        <button id="hs-header-mobile-account-dropdown"
+                                type="button"
+                                class="hs-dropdown-toggle inline-flex items-center justify-center w-9 h-9 rounded-full bg-brand-700 text-white font-bold text-xs ring-2 ring-brand-100 hover:bg-brand-800 transition cursor-pointer focus:outline-hidden"
+                                aria-haspopup="menu"
+                                aria-expanded="false"
+                                aria-controls="hs-header-mobile-account-menu"
+                                aria-label="Menu akun admin">
+                            {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 2)) }}
+                        </button>
+
+                        <div id="hs-header-mobile-account-menu"
+                             class="hs-dropdown-menu hs-dropdown-open:opacity-100 hidden mt-2 w-60 max-w-[85vw] rounded-2xl border border-border bg-card p-1.5 opacity-0 shadow-xl transition-[opacity,margin] duration z-50"
+                             role="menu"
+                             aria-labelledby="hs-header-mobile-account-dropdown">
+                            <div class="px-3 py-2.5 border-b border-border-line-1 mb-1">
+                                <p class="font-bold text-xs text-foreground truncate">{{ auth()->user()->name ?? 'Admin Yayasan' }}</p>
+                                <p class="text-2xs text-muted-foreground truncate">{{ auth()->user()->email ?? 'Administrator' }}</p>
+                            </div>
+
+                            <a href="{{ route('admin.security.index') }}"
+                               class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-muted-foreground-2 hover:bg-muted hover:text-foreground transition">
+                                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                                </svg>
+                                <span>Keamanan Akun</span>
+                            </a>
+
+                            <form method="POST" action="{{ route('logout') }}" class="mt-1 pt-1 border-t border-border-line-1">
+                                @csrf
+                                <button type="submit"
+                                        data-confirm="Apakah Anda yakin ingin keluar dari sesi Admin Panel?"
+                                        data-confirm-title="Konfirmasi Keluar"
+                                        data-confirm-type="warning"
+                                        data-confirm-button="Ya, Keluar"
+                                        class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-danger hover:bg-danger-soft transition cursor-pointer">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                                    </svg>
+                                    <span>Keluar</span>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>

@@ -20,9 +20,13 @@
                                     Program Donasi
                                 </label>
                                 @php
-                                    $activeKampanyeTitle = $selectedKampanyeId
-                                        ? ($kampanyeList->firstWhere('id', $selectedKampanyeId)?->judul ?? 'Donasi Umum')
-                                        : 'Donasi Umum';
+                                    $selectedProgramModel = $selectedKampanyeId !== null
+                                        ? $kampanyeList->firstWhere('id', $selectedKampanyeId)
+                                        : null;
+                                    $isDonasiUmumSelected = $hasSelectedProgram && is_null($selectedKampanyeId);
+                                    $hasSelectedOption = $selectedProgramModel !== null || $isDonasiUmumSelected;
+                                    $activeKampanyeTitle = $selectedProgramModel?->judul
+                                        ?? ($isDonasiUmumSelected ? 'Donasi Umum' : 'Pilih Program Donasi');
                                 @endphp
                                 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
                                     <!-- Toggle Button -->
@@ -31,7 +35,7 @@
                                         :aria-expanded="open"
                                         :class="open ? 'border-brand-700 ring-2 ring-brand-700/20' : 'border-border hover:border-brand-300'"
                                         class="form-input bg-white py-3 ps-4 pe-10 text-xs sm:text-sm font-medium text-left flex items-center justify-between cursor-pointer transition-all">
-                                        <span class="truncate {{ $selectedKampanyeId ? 'text-foreground font-semibold' : 'text-muted-foreground-1' }}">
+                                        <span class="truncate {{ $hasSelectedOption ? 'text-foreground font-semibold' : 'text-muted-foreground font-normal' }}">
                                             {{ $activeKampanyeTitle }}
                                         </span>
                                         <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5">
@@ -57,13 +61,13 @@
 
                                         <!-- Opsi Default: Donasi Umum / Semua Program -->
                                         <button type="button"
-                                            wire:click="$set('selectedKampanyeId', null)"
+                                            wire:click="selectProgram(null)"
                                             @click="open = false"
-                                            class="py-2.5 px-3.5 w-full text-left text-xs sm:text-sm rounded-xl cursor-pointer flex items-center justify-between transition-colors {{ is_null($selectedKampanyeId) ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-slate-700 font-medium hover:bg-brand-50/70 hover:text-brand-700' }}"
+                                            class="py-2.5 px-3.5 w-full text-left text-xs sm:text-sm rounded-xl cursor-pointer flex items-center justify-between transition-colors {{ $isDonasiUmumSelected ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-slate-700 font-medium hover:bg-brand-50/70 hover:text-brand-700' }}"
                                             role="option"
-                                            aria-selected="{{ is_null($selectedKampanyeId) ? 'true' : 'false' }}">
-                                            <span class="truncate"> Donasi Umum </span>
-                                            @if (is_null($selectedKampanyeId))
+                                            aria-selected="{{ $isDonasiUmumSelected ? 'true' : 'false' }}">
+                                            <span class="truncate">Donasi Umum</span>
+                                            @if ($isDonasiUmumSelected)
                                                 <svg class="shrink-0 size-4 text-brand-700" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                                     <polyline points="20 6 9 17 4 12"/>
                                                 </svg>
@@ -73,10 +77,11 @@
                                         <!-- Daftar Program Kampanye Aktif -->
                                         @foreach ($kampanyeList as $k)
                                             @php
-                                                $isSelected = (int) $selectedKampanyeId === (int) $k->id;
+                                                $isSelected = $selectedKampanyeId !== null && (int) $selectedKampanyeId === (int) $k->id;
                                             @endphp
                                             <button type="button"
-                                                wire:click="$set('selectedKampanyeId', {{ $k->id }})"
+                                                wire:key="kampanye-option-{{ $k->id }}"
+                                                wire:click="selectProgram({{ $k->id }})"
                                                 @click="open = false"
                                                 class="py-2.5 px-3.5 w-full text-left text-xs sm:text-sm rounded-xl cursor-pointer flex items-center justify-between transition-colors {{ $isSelected ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-slate-700 font-medium hover:bg-brand-50/70 hover:text-brand-700' }}"
                                                 role="option"
@@ -144,6 +149,7 @@
                                     </label>
                                     <input type="text" wire:model.live.debounce.300ms="namaDonatur"
                                         @readonly($isAnonim)
+                                        placeholder="Masukan Nama Lengkap"
                                         class="form-input py-3 text-xs sm:text-sm {{ $isAnonim ? '!bg-slate-100 !text-slate-600 !border-slate-200 cursor-not-allowed select-none' : 'bg-white text-foreground' }}" />
                                     @error('namaDonatur')
                                         <p class="form-error">{{ $message }}</p>
@@ -157,6 +163,7 @@
                                         wire:model.live.debounce.300ms="noTelepon"
                                         autocomplete="off"
                                         @keydown="if (!['Backspace','Delete','Tab','Escape','Enter','ArrowLeft','ArrowRight','Home','End'].includes($event.key) && !($event.ctrlKey || $event.metaKey) && !/^[0-9]$/.test($event.key)) { $event.preventDefault(); }"
+                                        placeholder="Masukan nomor telepon"
                                         @input="$event.target.value = $event.target.value.replace(/[^0-9]/g, '')"
                                         @paste.prevent="const text = ($event.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, ''); const el = $event.target; const start = el.selectionStart; const end = el.selectionEnd; el.value = el.value.slice(0, start) + text + el.value.slice(end); el.dispatchEvent(new Event('input', { bubbles: true }));"
                                         class="form-input bg-white py-3 text-xs sm:text-sm text-foreground tabular" />
@@ -180,12 +187,12 @@
                                 @enderror
                             </div>
 
-                            <!-- Checkbox: Rahasiakan Nama Anda Menjadi Hamba Allah -->
+                            <!-- Checkbox: Rahasiakan Nama Anda Menjadi Orang Baik -->
                             <div class="flex items-center gap-2.5 pt-1">
-                                <input type="checkbox" id="hambaAllahCheckbox" wire:model.live="isAnonim"
+                                <input type="checkbox" id="orangBaikCheckbox" wire:model.live="isAnonim"
                                     class="w-4 h-4 rounded text-brand-700 border-border focus:ring-brand-700" />
-                                <label for="hambaAllahCheckbox" class="text-xs sm:text-sm font-medium text-foreground cursor-pointer select-none">
-                                    Rahasiakan Nama Anda Menjadi Hamba Allah
+                                <label for="orangBaikCheckbox" class="text-xs sm:text-sm font-medium text-foreground cursor-pointer select-none">
+                                    Rahasiakan Nama Anda Menjadi Orang Baik
                                 </label>
                             </div>
 

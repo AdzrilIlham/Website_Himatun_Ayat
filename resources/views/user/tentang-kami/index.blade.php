@@ -6,8 +6,9 @@
         <!-- ====================================================================== -->
         <!-- 1. HERO SECTION: PROFIL LEMBAGA & LOGO RESMI                          -->
         <!-- ====================================================================== -->
-        <section class="relative pt-4 sm:pt-10 lg:pt-14 pb-6 sm:pb-14 lg:pb-20 bg-white" data-animate-hero>
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section class="relative pt-4 sm:pt-10 lg:pt-14 pb-6 sm:pb-14 lg:pb-20" data-animate-hero>
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-white"></div>
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-12 lg:gap-14 items-center">
 
@@ -22,7 +23,7 @@
                                 <span class="text-white font-bold text-xs tracking-tight leading-snug">
                                     Mengayomi 50+ Anak Yatim &amp; Dhuafa
                                 </span>
-                                <span class="shrink-0 bg-[#F9BC38] text-slate-900 font-extrabold px-2 py-0.5 rounded text-2xs tracking-wide tabular">
+                                <span class="shrink-0 bg-brand-200 text-brand-900 font-extrabold px-2 py-0.5 rounded text-2xs tracking-wide tabular">
                                     SEJAK 2006
                                 </span>
                             </div>
@@ -97,7 +98,7 @@
                                         Akta Notaris No. 01 &bull; Kemenkumham RI
                                     </p>
                                 </div>
-                                <span class="shrink-0 bg-[#F9BC38] text-slate-900 font-extrabold px-2.5 py-1 rounded-md text-2xs tracking-wide uppercase">
+                                <span class="shrink-0 bg-brand-200 text-brand-900 font-extrabold px-2.5 py-1 rounded-md text-2xs tracking-wide uppercase">
                                     Resmi
                                 </span>
                             </div>
@@ -134,7 +135,7 @@
                                         Pengasuhan berbasis kekeluargaan di Kota &amp; Kabupaten Bandung
                                     </p>
                                 </div>
-                                <span class="shrink-0 bg-[#F9BC38] text-slate-900 font-extrabold px-3 py-1 rounded-md text-xs tracking-wide tabular">
+                                <span class="shrink-0 bg-brand-200 text-brand-900 font-extrabold px-3 py-1 rounded-md text-xs tracking-wide tabular">
                                     SEJAK 2006
                                 </span>
                             </div>
@@ -315,7 +316,7 @@
 
                     <div class="inline-flex flex-wrap items-center justify-center gap-2 pt-1">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-950/60 border border-brand-700 text-2xs sm:text-xs text-brand-100 font-semibold tracking-wide tabular">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#F9BC38]"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-brand-300"></span>
                             AHU-0012596.AH.01.04 TAHUN 2022
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-950/60 border border-brand-700 text-2xs sm:text-xs text-brand-100 font-semibold tracking-wide tabular">
@@ -336,9 +337,9 @@
                 <svg class="absolute w-0 h-0 pointer-events-none -z-10" aria-hidden="true" focusable="false">
                     <defs>
                         <linearGradient id="pipeWaterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#38BDF8" />
-                            <stop offset="45%" stop-color="#34D399" />
-                            <stop offset="100%" stop-color="#F9BC38" />
+                            <stop offset="0%" stop-color="#95D5B2" />
+                            <stop offset="50%" stop-color="#52B788" />
+                            <stop offset="100%" stop-color="#74C69D" />
                         </linearGradient>
                     </defs>
                 </svg>
@@ -351,7 +352,7 @@
 
                     <div
                         class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-brand-800 border border-brand-700 text-brand-100 text-2xs font-bold tracking-wider uppercase mb-3">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#F9BC38]"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-brand-300"></span>
                         DEWAN PEMBINA
                     </div>
 
@@ -399,7 +400,7 @@
                         <div class="flex flex-col items-center px-4">
                             <div
                                 class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-800 border border-brand-700 text-brand-100 text-2xs font-bold tracking-wider uppercase mb-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#F9BC38]"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-brand-300"></span>
                                 PENGAWAS
                             </div>
                             <x-tentang-kami.pengurus-card number="02" name="Ust. Atep Kaokabadin, S.Pd.I." role="Pengawas"
@@ -410,7 +411,7 @@
                         <div class="flex flex-col items-center px-4 mt-6 sm:mt-0">
                             <div
                                 class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-800 border border-brand-700 text-brand-100 text-2xs font-bold tracking-wider uppercase mb-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#F9BC38]"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-brand-300"></span>
                                 PENGAWAS
                             </div>
                             <x-tentang-kami.pengurus-card number="03" name="H. Lily Koswara" role="Pengawas"
@@ -456,8 +457,8 @@
                     data-animate-duration="0.75" data-animate-start="top 84%">
 
                     <div
-                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F9BC38] text-slate-900 text-2xs font-extrabold tracking-wider uppercase mb-3">
-                        <svg class="w-3.5 h-3.5 text-slate-900" fill="currentColor" viewBox="0 0 20 20">
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-200 text-brand-900 text-2xs font-extrabold tracking-wider uppercase mb-3">
+                        <svg class="w-3.5 h-3.5 text-brand-900" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd"
                                 d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z"
                                 clip-rule="evenodd" />
@@ -581,8 +582,8 @@
                         <div class="flex flex-col rounded-2xl bg-brand-950/50 border border-brand-700/70 p-5 sm:p-6">
 
                             <div class="flex items-center justify-between mb-5 pb-3 border-b border-brand-800">
-                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-red-950/70 border border-red-500/40 text-red-200 text-xs font-bold tracking-wider uppercase">
-                                    <span class="w-2 h-2 rounded-full bg-red-400"></span>
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-brand-800 border border-brand-600/50 text-brand-100 text-xs font-bold tracking-wider uppercase">
+                                    <span class="w-2 h-2 rounded-full bg-brand-300"></span>
                                     DIVISI HUMAS
                                 </div>
                                 <span class="text-2xs text-brand-200 font-semibold uppercase tracking-wide tabular">
@@ -612,8 +613,8 @@
                         <div class="flex flex-col rounded-2xl bg-brand-950/50 border border-brand-700/70 p-5 sm:p-6">
 
                             <div class="flex items-center justify-between mb-5 pb-3 border-b border-brand-800">
-                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-200 text-xs font-bold tracking-wider uppercase">
-                                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-brand-800 border border-brand-600/50 text-brand-100 text-xs font-bold tracking-wider uppercase">
+                                    <span class="w-2 h-2 rounded-full bg-brand-400"></span>
                                     DIVISI WIRAUSAHA
                                 </div>
                                 <span class="text-2xs text-brand-200 font-semibold uppercase tracking-wide tabular">

@@ -53,10 +53,12 @@ class KampanyeDonasiTest extends TestCase
         ]);
     }
 
-    public function test_anonymous_donation_saves_as_hamba_allah(): void
+    public function test_anonymous_donation_saves_as_orang_baik(): void
     {
         Livewire::test(KampanyeDonasi::class)
+            ->assertSee('Rahasiakan Nama Anda Menjadi Orang Baik')
             ->set('isAnonim', true)
+            ->assertSet('namaDonatur', 'Orang Baik')
             ->set('selectedNominal', 100000)
             ->set('noTelepon', '081987654321')
             ->set('email', 'hamba@example.com')
@@ -64,7 +66,7 @@ class KampanyeDonasiTest extends TestCase
             ->assertSet('showPaymentModal', true);
 
         $this->assertDatabaseHas('donasi', [
-            'nama_donatur' => 'Hamba Allah',
+            'nama_donatur' => 'Orang Baik',
             'nominal' => 100000,
         ]);
     }
@@ -526,6 +528,71 @@ class KampanyeDonasiTest extends TestCase
             ->call('confirmDonasi')
             ->call('selectMetodePembayaran', 'Crypto')
             ->assertSet('metodePembayaran', 'QRIS');
+    }
+
+    public function test_program_donasi_dropdown_defaults_to_placeholder_and_styles_donasi_umum_like_other_options(): void
+    {
+        $kampanye = Kampanye::create([
+            'judul' => 'Program Pendidikan Santri',
+            'slug' => 'program-pendidikan-santri',
+            'kategori' => 'Pendidikan',
+            'deskripsi' => 'Deskripsi program pendidikan santri',
+            'target_dana' => 5000000,
+            'dana_terkumpul' => 0,
+            'status' => 'aktif',
+        ]);
+
+        // 1. Default mount without query params: unselected with placeholder
+        $component = Livewire::test(KampanyeDonasi::class)
+            ->assertSet('selectedKampanyeId', null)
+            ->assertSet('hasSelectedProgram', false);
+
+        $initialHtml = $component->html();
+        $this->assertStringContainsString('Pilih Program Donasi', $initialHtml);
+        $this->assertMatchesRegularExpression(
+            '/<span class="truncate text-muted-foreground font-normal">\s*Pilih Program Donasi\s*<\/span>/',
+            $initialHtml,
+        );
+        $this->assertStringNotContainsString('aria-selected="true"', $initialHtml);
+
+        // 2. Selecting "Donasi Umum" sets hasSelectedProgram=true and uses dark semibold style (not gray/muted)
+        $component->call('selectProgram', null)
+            ->assertSet('selectedKampanyeId', null)
+            ->assertSet('hasSelectedProgram', true);
+
+        $umumHtml = $component->html();
+        $this->assertMatchesRegularExpression(
+            '/<span class="truncate text-foreground font-semibold">\s*Donasi Umum\s*<\/span>/',
+            $umumHtml,
+        );
+        $this->assertStringContainsString('aria-selected="true"', $umumHtml);
+
+        // 3. Selecting an active campaign via selectProgram
+        $component->call('selectProgram', $kampanye->id)
+            ->assertSet('selectedKampanyeId', $kampanye->id)
+            ->assertSet('hasSelectedProgram', true);
+
+        $kampanyeHtml = $component->html();
+        $this->assertMatchesRegularExpression(
+            '/<span class="truncate text-foreground font-semibold">\s*Program Pendidikan Santri\s*<\/span>/',
+            $kampanyeHtml,
+        );
+
+        // 4. Resetting form clears selection back to placeholder state
+        $component->call('resetForm')
+            ->assertSet('selectedKampanyeId', null)
+            ->assertSet('hasSelectedProgram', false);
+
+        // 5. Deep link ?program=<slug> pre-selects the matching active campaign
+        $deepLinkComponent = Livewire::withQueryParams(['program' => $kampanye->slug])
+            ->test(KampanyeDonasi::class)
+            ->assertSet('selectedKampanyeId', $kampanye->id)
+            ->assertSet('hasSelectedProgram', true);
+
+        $this->assertMatchesRegularExpression(
+            '/<span class="truncate text-foreground font-semibold">\s*Program Pendidikan Santri\s*<\/span>/',
+            $deepLinkComponent->html(),
+        );
     }
 
     public function test_donation_submission_is_rate_limited(): void
