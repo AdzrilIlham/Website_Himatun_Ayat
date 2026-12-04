@@ -36,6 +36,7 @@
         'scopes' => $realtimeVersionService->scopedRevisions($realtimeScopes),
         'latestDonasiId' => (int) ($notificationSummary['latest_donasi_id'] ?? 0),
         'latestPengajuanId' => (int) ($notificationSummary['latest_pengajuan_id'] ?? 0),
+        'latestEventSeq' => $realtimeVersionService->latestEventSeq(),
         'pageScope' => $realtimePageScope,
         'intervalMs' => 1500,
     ];
@@ -293,6 +294,17 @@
                         items: [],
                         itemsLoaded: false,
                         isMarkingRead: false,
+                        soundMuted: (typeof localStorage !== 'undefined' && localStorage.getItem('admin_notif_sound_muted') === 'true'),
+                        toggleSound() {
+                            if (window.adminNotifSound) {
+                                this.soundMuted = window.adminNotifSound.toggle();
+                            } else {
+                                this.soundMuted = !this.soundMuted;
+                                try {
+                                    localStorage.setItem('admin_notif_sound_muted', this.soundMuted ? 'true' : 'false');
+                                } catch (e) {}
+                            }
+                        },
                         badgeClass(color) {
                             if (color === 'amber') return 'bg-amber-50 text-amber-600 border border-amber-200';
                             if (color === 'emerald') return 'bg-emerald-50 text-emerald-600 border border-emerald-200';
@@ -398,12 +410,27 @@
                                         <span x-text="unreadCount"></span> Baru
                                     </span>
                                 </div>
-                                <button type="button" 
-                                        @click="markAllRead()"
-                                        x-show="unreadCount > 0"
-                                        class="text-2xs text-brand-700 hover:text-brand-900 font-semibold transition cursor-pointer">
-                                    Tandai Dibaca
-                                </button>
+                                <div class="flex items-center gap-2">
+                                    <button type="button"
+                                            data-notif-sound-toggle
+                                            @click.stop="toggleSound()"
+                                            :title="soundMuted ? 'Aktifkan suara notifikasi' : 'Matikan suara notifikasi'"
+                                            :aria-label="soundMuted ? 'Aktifkan suara notifikasi' : 'Matikan suara notifikasi'"
+                                            class="inline-flex items-center justify-center size-7 rounded-lg text-muted-foreground-2 hover:text-foreground hover:bg-muted transition cursor-pointer">
+                                        <svg x-show="!soundMuted" class="size-4 text-brand-700" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+                                        </svg>
+                                        <svg x-show="soundMuted" x-cloak class="size-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+                                        </svg>
+                                    </button>
+                                    <button type="button" 
+                                            @click="markAllRead()"
+                                            x-show="unreadCount > 0"
+                                            class="text-2xs text-brand-700 hover:text-brand-900 font-semibold transition cursor-pointer">
+                                        Tandai Dibaca
+                                    </button>
+                                </div>
                             </div>
 
                             <!-- List of Notifications (Live Reactive) -->
@@ -841,6 +868,9 @@
 
     <!-- Global Preline Confirmation Modal -->
     <x-confirm-modal />
+
+    <!-- Global Live Notification Toast (Top-Right) -->
+    <x-admin-notification-toast />
 
     <!-- Global Preline Default Toast -->
     <x-admin-toast />

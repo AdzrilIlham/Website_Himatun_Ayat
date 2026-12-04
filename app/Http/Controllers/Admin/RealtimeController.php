@@ -26,7 +26,8 @@ class RealtimeController extends Controller
         $user = $request->user();
         $readTs = $user?->notifications_read_at?->timestamp ?? 0;
         $scopes = RealtimeVersionService::SCOPES;
-        $version = $this->versions->tokenFor($scopes, 'admin-'.($user?->id ?? 0).'-'.$readTs);
+        $latestEventSeq = $this->versions->latestEventSeq();
+        $version = $this->versions->tokenFor($scopes, 'admin-'.($user?->id ?? 0).'-'.$readTs.'-'.$latestEventSeq);
 
         if ($request->query('v') === $version) {
             return response()->json([
@@ -36,51 +37,98 @@ class RealtimeController extends Controller
         }
 
         $notifications = $this->laporan->getNotifications(8, $user);
-        $newEvents = [];
+        $eventsByKey = [];
+        $isInitial = $request->boolean('initial');
+        $actorId = $user?->id;
 
-        $sinceDonasiId = (int) $request->query('since_donasi_id', 0);
-        if ($sinceDonasiId > 0 && Schema::hasTable('donasi')) {
-            $newDonations = Donasi::query()
-                ->where('status', 'pending')
-                ->where('id', '>', $sinceDonasiId)
-                ->orderBy('id')
-                ->take(5)
-                ->get(['id', 'nama_donatur', 'nominal', 'metode_pembayaran']);
+        if (! $isInitial) {
+            if ($request->filled('since_seq') && is_numeric($request->query('since_seq'))) {
+                $sinceSeq = max(0, (int) $request->query('since_seq'));
+                foreach ($this->versions->eventsSince($sinceSeq, $actorId, 5) as $ev) {
+                    $key = (string) ($ev['key'] ?? '');
+                    if ($key === '') {
+                        continue;
+                    }
 
-            foreach ($newDonations as $donasi) {
-                $newEvents[] = [
-                    'key' => 'donasi-'.$donasi->id,
-                    'type' => 'info',
-                    'message' => 'Donasi baru Rp'.number_format((float) $donasi->nominal, 0, ',', '.')
-                        .' dari '.$donasi->nama_donatur.' ('.$donasi->metode_pembayaran.')',
-                ];
+                    unset($ev['actor_id']);
+                    $eventsByKey[$key] = $ev;
+                }
             }
-        }
 
-        $sincePengajuanId = (int) $request->query('since_pengajuan_id', 0);
-        if ($sincePengajuanId > 0 && Schema::hasTable('pengajuan_kegiatans')) {
-            $newPengajuans = PengajuanKegiatan::query()
-                ->where('status', 'menunggu')
-                ->where('id', '>', $sincePengajuanId)
-                ->orderBy('id')
-                ->take(5)
-                ->get(['id', 'nama_pemohon', 'jenis_kegiatan']);
+            if ($request->filled('since_donasi_id') && is_numeric($request->query('since_donasi_id')) && Schema::hasTable('donasi')) {
+                $sinceDonasiId = max(0, (int) $request->query('since_donasi_id'));
+                $newDonations = Donasi::query()
+                    ->where('status', 'pending')
+                    ->where('id', '>', $sinceDonasiId)
+                    ->orderBy('id')
+                    ->take(5)
+                    ->get(['id', 'kode_donasi', 'nama_donatur', 'nominal', 'metode_pembayaran']);
 
-            foreach ($newPengajuans as $pengajuan) {
-                $newEvents[] = [
-                    'key' => 'pengajuan-'.$pengajuan->id,
-                    'type' => 'warning',
-                    'message' => 'Pengajuan kegiatan baru dari '.$pengajuan->nama_pemohon.' ('.$pengajuan->jenis_kegiatan.')',
-                ];
+                foreach ($newDonations as $donasi) {
+                    $key = 'donasi-'.$donasi->id;
+                    if (isset($eventsByKey[$key])) {
+                        continue;
+                    }
+                    if ($actorId !== null && $this->versions->hasActorEvent($key, $actorId)) {
+                        continue;
+                    }
+
+                    $eventsByKey[$key] = [
+                        'key' => $key,
+                        'category' => 'donasi',
+                        'type' => 'info',
+                        'title' => 'Donasi Baru Masuk',
+                        'message' => 'Rp'.number_format((float) $donasi->nominal, 0, ',', '.')
+                            .' dari '.$donasi->nama_donatur.' ('.$donasi->metode_pembayaran.')',
+                        'badge' => 'Perlu Verifikasi',
+                        'badge_color' => 'amber',
+                        'icon' => 'wallet',
+                        'url' => route('admin.kelola-donasi.index', ['search' => $donasi->kode_donasi ?: $donasi->nama_donatur]),
+                    ];
+                }
+            }
+
+            if ($request->filled('since_pengajuan_id') && is_numeric($request->query('since_pengajuan_id')) && Schema::hasTable('pengajuan_kegiatans')) {
+                $sincePengajuanId = max(0, (int) $request->query('since_pengajuan_id'));
+                $newPengajuans = PengajuanKegiatan::query()
+                    ->where('status', 'menunggu')
+                    ->where('id', '>', $sincePengajuanId)
+                    ->orderBy('id')
+                    ->take(5)
+                    ->get(['id', 'nama_pemohon', 'jenis_kegiatan', 'tanggal']);
+
+                foreach ($newPengajuans as $pengajuan) {
+                    $key = 'pengajuan-'.$pengajuan->id;
+                    if (isset($eventsByKey[$key])) {
+                        continue;
+                    }
+                    if ($actorId !== null && $this->versions->hasActorEvent($key, $actorId)) {
+                        continue;
+                    }
+
+                    $tanggalLabel = $pengajuan->tanggal ? ' ('.$pengajuan->tanggal->translatedFormat('d M Y').')' : '';
+                    $eventsByKey[$key] = [
+                        'key' => $key,
+                        'category' => 'pengajuan',
+                        'type' => 'warning',
+                        'title' => 'Pengajuan Kegiatan Baru',
+                        'message' => $pengajuan->nama_pemohon.' — '.$pengajuan->jenis_kegiatan.$tanggalLabel,
+                        'badge' => 'Menunggu ACC',
+                        'badge_color' => 'blue',
+                        'icon' => 'calendar',
+                        'url' => route('admin.pengajuan-kegiatan.index', ['status' => 'menunggu']),
+                    ];
+                }
             }
         }
 
         return response()->json([
             'changed' => true,
             'version' => $version,
+            'latest_event_seq' => $latestEventSeq,
             'scopes' => $this->versions->scopedRevisions($scopes),
             'notifications' => $notifications,
-            'new_events' => $newEvents,
+            'new_events' => array_slice(array_values($eventsByKey), 0, 5),
         ]);
     }
 
@@ -97,9 +145,10 @@ class RealtimeController extends Controller
         }
 
         $readTs = $user?->notifications_read_at?->timestamp ?? $now->timestamp;
+        $latestEventSeq = $this->versions->latestEventSeq();
         $version = $this->versions->tokenFor(
             RealtimeVersionService::SCOPES,
-            'admin-'.($user?->id ?? 0).'-'.$readTs
+            'admin-'.($user?->id ?? 0).'-'.$readTs.'-'.$latestEventSeq
         );
 
         return response()->json([

@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\LaporanService;
 use App\Services\RealtimeVersionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class RealtimeSyncTest extends TestCase
@@ -159,7 +160,9 @@ class RealtimeSyncTest extends TestCase
                 'version' => $version,
             ]);
 
-        // Create new donation & proposal after baseline
+        // Create new donation & proposal as public visitors (not the polling admin) after baseline
+        Auth::logout();
+
         $donasiBaru = Donasi::create([
             'kampanye_id' => $kampanye->id,
             'nama_donatur' => 'Fulan Baru',
@@ -400,5 +403,150 @@ class RealtimeSyncTest extends TestCase
         $this->assertTrue(collect($kalenderApproved->json('events'))->contains(
             fn (array $ev): bool => str_contains((string) ($ev['title'] ?? ''), 'Yayasan Sahabat') && empty($ev['is_pending'])
         ));
+    }
+
+    public function test_empty_table_baseline_still_triggers_first_donation_and_pengajuan_toast_and_initial_flag_suppresses_it(): void
+    {
+        $donasi = Donasi::create([
+            'nama_donatur' => 'Donatur Pertama',
+            'nominal' => 100000,
+            'metode_pembayaran' => 'QRIS',
+            'status' => 'pending',
+        ]);
+
+        $pengajuan = PengajuanKegiatan::create([
+            'nama_pemohon' => 'Komunitas Pertama',
+            'nomor_whatsapp' => '081234567899',
+            'tanggal' => today()->addDays(6),
+            'waktu' => '09.00 - 11.00 WIB',
+            'jenis_kegiatan' => 'Santunan & Bakti Sosial',
+            'rencana_kegiatan' => 'Santunan anak asuh pertama.',
+            'status' => 'menunggu',
+        ]);
+
+        // Initial hydration must never trigger toasts for pre-existing records
+        $this->actingAs($this->admin)
+            ->getJson(route('admin.realtime.pulse', [
+                'initial' => 1,
+                'since_seq' => 0,
+                'since_donasi_id' => 0,
+                'since_pengajuan_id' => 0,
+            ]))
+            ->assertOk()
+            ->assertJson([
+                'changed' => true,
+                'new_events' => [],
+            ]);
+
+        // Subsequent poll from empty baseline (0) must detect the first records with rich toast fields
+        $response = $this->actingAs($this->admin)
+            ->getJson(route('admin.realtime.pulse', [
+                'since_seq' => 0,
+                'since_donasi_id' => 0,
+                'since_pengajuan_id' => 0,
+            ]))
+            ->assertOk()
+            ->assertJson(['changed' => true]);
+
+        $events = collect($response->json('new_events'));
+        $this->assertCount(2, $events);
+
+        $donasiEvent = $events->firstWhere('key', 'donasi-'.$donasi->id);
+        $this->assertNotNull($donasiEvent);
+        $this->assertSame('Donasi Baru Masuk', $donasiEvent['title']);
+        $this->assertSame('Perlu Verifikasi', $donasiEvent['badge']);
+        $this->assertSame('wallet', $donasiEvent['icon']);
+        $this->assertStringContainsString('kelola-donasi', $donasiEvent['url']);
+
+        $pengajuanEvent = $events->firstWhere('key', 'pengajuan-'.$pengajuan->id);
+        $this->assertNotNull($pengajuanEvent);
+        $this->assertSame('Pengajuan Kegiatan Baru', $pengajuanEvent['title']);
+        $this->assertSame('Menunggu ACC', $pengajuanEvent['badge']);
+        $this->assertSame('calendar', $pengajuanEvent['icon']);
+        $this->assertStringContainsString('pengajuan-kegiatan', $pengajuanEvent['url']);
+    }
+
+    public function test_uploading_bukti_transfer_triggers_receipt_notification_toast_event(): void
+    {
+        $donasi = Donasi::create([
+            'nama_donatur' => 'Donatur Upload Bukti',
+            'nominal' => 250000,
+            'metode_pembayaran' => 'Transfer Bank',
+            'bukti_transfer_path' => null,
+            'status' => 'pending',
+        ]);
+
+        $versions = app(RealtimeVersionService::class);
+        $sinceSeq = $versions->latestEventSeq();
+
+        $donasi->update([
+            'bukti_transfer_path' => 'HimatunAyat/transactions/bukti-test',
+        ]);
+
+        $response = $this->actingAs($this->admin)
+            ->getJson(route('admin.realtime.pulse', [
+                'since_seq' => $sinceSeq,
+                'since_donasi_id' => $donasi->id,
+                'since_pengajuan_id' => 0,
+            ]))
+            ->assertOk()
+            ->assertJson(['changed' => true]);
+
+        $receiptEvent = collect($response->json('new_events'))
+            ->firstWhere('key', 'donasi-receipt-'.$donasi->id);
+
+        $this->assertNotNull($receiptEvent);
+        $this->assertSame('Bukti Transfer Diunggah', $receiptEvent['title']);
+        $this->assertSame('Siap Diverifikasi', $receiptEvent['badge']);
+        $this->assertSame('receipt', $receiptEvent['icon']);
+        $this->assertStringContainsString('Donatur Upload Bukti', $receiptEvent['message']);
+    }
+
+    public function test_actor_suppression_prevents_self_toast_but_notifies_other_admins(): void
+    {
+        $otherAdmin = User::factory()->create();
+        $versions = app(RealtimeVersionService::class);
+        $sinceSeq = $versions->latestEventSeq();
+
+        $this->actingAs($this->admin);
+        $donasi = Donasi::create([
+            'nama_donatur' => 'Donatur Input Manual Admin',
+            'nominal' => 175000,
+            'metode_pembayaran' => 'Transfer Bank (BSI)',
+            'status' => 'pending',
+        ]);
+
+        // Acting admin does not receive a self-toast for their own action
+        $selfPulse = $this->actingAs($this->admin)
+            ->getJson(route('admin.realtime.pulse', [
+                'since_seq' => $sinceSeq,
+                'since_donasi_id' => 0,
+                'since_pengajuan_id' => 0,
+            ]))
+            ->assertOk();
+
+        $this->assertNull(collect($selfPulse->json('new_events'))->firstWhere('key', 'donasi-'.$donasi->id));
+
+        // Another admin idle on dashboard receives the live notification toast
+        $otherPulse = $this->actingAs($otherAdmin)
+            ->getJson(route('admin.realtime.pulse', [
+                'since_seq' => $sinceSeq,
+                'since_donasi_id' => 0,
+                'since_pengajuan_id' => 0,
+            ]))
+            ->assertOk();
+
+        $otherEvent = collect($otherPulse->json('new_events'))->firstWhere('key', 'donasi-'.$donasi->id);
+        $this->assertNotNull($otherEvent);
+        $this->assertSame('Donasi Baru Masuk', $otherEvent['title']);
+    }
+
+    public function test_admin_layout_renders_notification_toast_container_and_sound_toggle(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('id="admin-notification-toast-container"', false)
+            ->assertSee('data-notif-sound-toggle', false);
     }
 }

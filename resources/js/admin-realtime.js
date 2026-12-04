@@ -4,6 +4,8 @@
  * tanpa me-reload halaman dan tanpa mereset idle timeout admin.
  */
 
+import './admin-notification-toast';
+
 const initAdminRealtime = () => {
     const root = document.querySelector('[data-admin-realtime]');
     if (!root) {
@@ -26,6 +28,7 @@ const initAdminRealtime = () => {
     let currentScopes = Object.assign({}, config.scopes || {});
     let lastDonasiId = Number(config.latestDonasiId || 0);
     let lastPengajuanId = Number(config.latestPengajuanId || 0);
+    let lastEventSeq = Number(config.latestEventSeq || 0);
     const pageScope = String(config.pageScope || 'global');
     const seenEventKeys = new Set();
 
@@ -101,19 +104,24 @@ const initAdminRealtime = () => {
         if (Number(notifications.latest_pengajuan_id || 0) > lastPengajuanId) {
             lastPengajuanId = Number(notifications.latest_pengajuan_id);
         }
+        if (Number(data.latest_event_seq || 0) > lastEventSeq) {
+            lastEventSeq = Number(data.latest_event_seq);
+        }
 
         updateSidebarBadge('[data-realtime-sidebar-badge="donasi"]', notifications.pending_donasi_count);
         updateSidebarBadge('[data-realtime-sidebar-badge="pengajuan"]', notifications.pending_pengajuan_count);
 
         window.dispatchEvent(new CustomEvent('admin:realtime-notifications', { detail: notifications }));
 
-        if (Array.isArray(data.new_events)) {
+        if (!wasInitialHydrate && Array.isArray(data.new_events)) {
             data.new_events.forEach((ev) => {
                 if (!ev || !ev.key || seenEventKeys.has(ev.key)) {
                     return;
                 }
                 seenEventKeys.add(ev.key);
-                if (typeof window.adminToast === 'function') {
+                if (typeof window.adminNotifyToast === 'function') {
+                    window.adminNotifyToast(ev);
+                } else if (typeof window.adminToast === 'function') {
                     window.adminToast(ev.message, ev.type || 'info', 5500);
                 }
             });
@@ -156,8 +164,12 @@ const initAdminRealtime = () => {
         try {
             const url = new URL(config.pulseUrl, window.location.origin);
             url.searchParams.set('v', currentVersion);
+            url.searchParams.set('since_seq', String(lastEventSeq));
             url.searchParams.set('since_donasi_id', String(lastDonasiId));
             url.searchParams.set('since_pengajuan_id', String(lastPengajuanId));
+            if (currentVersion === '') {
+                url.searchParams.set('initial', '1');
+            }
 
             const response = await fetch(url.toString(), {
                 method: 'GET',
