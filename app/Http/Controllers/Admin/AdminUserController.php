@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\SecurityAuditLog;
 use App\Models\User;
+use App\Notifications\AdminInvitationNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -215,8 +216,15 @@ class AdminUserController extends Controller
 
     private function sendInvitation(User $admin): bool
     {
+        $invitedByName = auth()->user()?->name;
+
         try {
-            $status = Password::broker('users')->sendResetLink(['email' => $admin->email]);
+            $status = Password::broker('users')->sendResetLink(
+                ['email' => $admin->email],
+                function (User $user, #[\SensitiveParameter] string $token) use ($invitedByName): void {
+                    $user->notify(new AdminInvitationNotification($token, $invitedByName));
+                }
+            );
         } catch (\Throwable $exception) {
             DB::table('password_reset_tokens')->where('email', $admin->email)->delete();
 

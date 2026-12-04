@@ -3,13 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\AdminInvitationNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 class AdminProvisioningTest extends TestCase
@@ -85,11 +84,11 @@ class AdminProvisioningTest extends TestCase
             'two_factor_confirmed_at' => null,
         ]);
 
-        // Password reset link notification was sent
+        // Invitation notification was sent
         $newAdmin = User::where('email', 'baru@himmatunayat.org')->first();
         Notification::assertSentTo(
             $newAdmin,
-            ResetPassword::class
+            AdminInvitationNotification::class
         );
     }
 
@@ -103,7 +102,7 @@ class AdminProvisioningTest extends TestCase
 
         $response->assertRedirect(route('admin.users.index'));
         $response->assertSessionHas('success', 'Undangan administrator berhasil dikirim ulang.');
-        Notification::assertSentTo($invitee, ResetPassword::class);
+        Notification::assertSentTo($invitee, AdminInvitationNotification::class);
     }
 
     public function test_resending_invitation_is_rate_limited(): void
@@ -117,7 +116,7 @@ class AdminProvisioningTest extends TestCase
         $secondResponse = $this->post(route('admin.users.resend-invitation', $invitee));
 
         $secondResponse->assertStatus(429);
-        Notification::assertSentToTimes($invitee, ResetPassword::class, 1);
+        Notification::assertSentToTimes($invitee, AdminInvitationNotification::class, 1);
     }
 
     public function test_admin_cannot_resend_invitation_after_email_verification(): void

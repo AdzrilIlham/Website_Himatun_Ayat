@@ -7,9 +7,12 @@ use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Controllers\Admin\TwoFactorChallengeController;
 use App\Http\Responses\GenericFailedPasswordResetLinkRequestResponse;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -66,6 +69,43 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetPasswordView(fn (Request $request) => view('admin.auth.reset-password', ['request' => $request]));
         Fortify::verifyEmailView(fn () => view('admin.auth.verify-email'));
         Fortify::confirmPasswordView(fn () => view('admin.auth.confirm-password'));
+
+        // Customize authentication email templates to match Yayasan Himmatun Ayat design system
+        ResetPassword::toMailUsing(function (mixed $notifiable, #[\SensitiveParameter] string $token): MailMessage {
+            $actionUrl = url(route('password.reset', [
+                'token' => $token,
+                'email' => $notifiable->getEmailForPasswordReset(),
+            ], false));
+            $expireMinutes = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
+
+            return (new MailMessage)
+                ->subject('Atur Ulang Password — Yayasan Himmatun Ayat Bandung')
+                ->view([
+                    'html' => 'emails.auth.reset-password',
+                    'text' => 'emails.auth.reset-password-text',
+                ], [
+                    'user' => $notifiable,
+                    'actionUrl' => $actionUrl,
+                    'expireMinutes' => $expireMinutes,
+                    'whatsappAdmin' => (string) config('app.whatsapp_admin', '6285862033063'),
+                ]);
+        });
+
+        VerifyEmail::toMailUsing(function (mixed $notifiable, string $url): MailMessage {
+            $expireMinutes = (int) config('auth.verification.expire', 60);
+
+            return (new MailMessage)
+                ->subject('Verifikasi Alamat Email — Yayasan Himmatun Ayat Bandung')
+                ->view([
+                    'html' => 'emails.auth.verify-email',
+                    'text' => 'emails.auth.verify-email-text',
+                ], [
+                    'user' => $notifiable,
+                    'actionUrl' => $url,
+                    'expireMinutes' => $expireMinutes,
+                    'whatsappAdmin' => (string) config('app.whatsapp_admin', '6285862033063'),
+                ]);
+        });
 
         // Configure login rate limiter: 5 attempts per minute per email + IP, plus account-level cap
         RateLimiter::for('login', function (Request $request) {
