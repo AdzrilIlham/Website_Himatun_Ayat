@@ -12,7 +12,7 @@ Terima kasih telah mengakses panel Administrator Yayasan Himmatun Ayat Bandung. 
 
 INFORMASI VERIFIKASI
 ----------------------------------------
-Tautan verifikasi ini berlaku selama {{ $expireMinutes }} menit. Setelah alamat email terverifikasi, Anda akan diarahkan untuk mengaktifkan Autentikasi Dua Faktor (2FA) apabila belum aktif. Jika Anda tidak membuat akun atau tidak merasa meminta verifikasi ini, tidak ada tindakan lanjutan yang diperlukan.
+Tautan verifikasi ini berlaku selama {{ $expireMinutes }} menit. Setelah alamat email terverifikasi, Anda dapat langsung mengakses dashboard administrator dengan perlindungan kode OTP email pada perangkat baru. Jika Anda tidak membuat akun atau tidak merasa meminta verifikasi ini, tidak ada tindakan lanjutan yang diperlukan.
 
 Wassalamu'alaikum Warahmatullahi Wabarakatuh,
 Pengurus Yayasan Himmatun Ayat Bandung

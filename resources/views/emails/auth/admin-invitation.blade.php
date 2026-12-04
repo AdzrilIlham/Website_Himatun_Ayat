@@ -75,7 +75,7 @@
                 <ol style="margin: 0; padding-left: 18px; font-size: 13px; color: #334155; line-height: 1.65;">
                     <li>Buat password baru yang kuat (minimal 8 karakter) melalui tombol di atas.</li>
                     <li>Lakukan verifikasi alamat email saat pertama kali masuk.</li>
-                    <li>Aktifkan Autentikasi Dua Faktor (2FA) untuk mengamankan akses dashboard.</li>
+                    <li>Verifikasi keamanan login dari perangkat baru dilindungi otomatis menggunakan kode OTP email.</li>
                 </ol>
             </td>
         </tr>

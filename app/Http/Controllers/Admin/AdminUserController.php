@@ -51,15 +51,12 @@ class AdminUserController extends Controller
         ]);
 
         $newAdmin = DB::transaction(function () use ($validated) {
-            // Create user with unverified email and null TOTP
+            // Create user with unverified email
             $user = User::create([
                 'name' => trim($validated['name']),
                 'email' => strtolower(trim($validated['email'])),
                 'password' => Hash::make(Str::random(32)), // Random secure placeholder until password set
                 'email_verified_at' => null,
-                'two_factor_secret' => null,
-                'two_factor_recovery_codes' => null,
-                'two_factor_confirmed_at' => null,
             ]);
 
             // Server-side role assignment only
@@ -113,9 +110,6 @@ class AdminUserController extends Controller
                 'email' => $newEmail,
                 ...($emailChanged ? [
                     'email_verified_at' => null,
-                    'two_factor_secret' => null,
-                    'two_factor_recovery_codes' => null,
-                    'two_factor_confirmed_at' => null,
                     'remember_token' => Str::random(60),
                     'remember_token_issued_at' => null,
                 ] : []),
@@ -136,7 +130,7 @@ class AdminUserController extends Controller
         });
 
         return redirect()->route('admin.users.index')->with('success', $emailChanged
-            ? 'Data administrator diperbarui. Karena email berubah, verifikasi email dan aktivasi 2FA perlu dilakukan ulang.'
+            ? 'Data administrator diperbarui. Karena email berubah, verifikasi email perlu dilakukan ulang dan seluruh perangkat terpercaya telah dicabut.'
             : 'Data administrator berhasil diperbarui.');
     }
 

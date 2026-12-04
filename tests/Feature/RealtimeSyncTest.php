@@ -26,7 +26,7 @@ class RealtimeSyncTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->withTwoFactor()->create();
+        $this->admin = User::factory()->create();
     }
 
     public function test_realtime_version_service_bumps_revisions_on_model_mutations(): void

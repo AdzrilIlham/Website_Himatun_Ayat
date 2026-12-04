@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\SecurityAuditLog;
 use App\Models\User;
+use App\Services\EmailOtpService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +13,10 @@ use Symfony\Component\HttpFoundation\Response;
 class ConvertRememberToChallenge
 {
     public const MAX_REMEMBER_DAYS = 7;
+
+    public function __construct(
+        protected EmailOtpService $emailOtpService
+    ) {}
 
     /**
      * Handle an incoming request.
@@ -36,18 +41,28 @@ class ConvertRememberToChallenge
                     ->withErrors(['email' => 'Masa berlaku "Ingat Saya" (7 hari) telah habis. Silakan masuk kembali.']);
             }
 
-            // If user has 2FA confirmed, Remember Me must NEVER bypass TOTP.
-            if ($user->two_factor_confirmed_at) {
+            // Remember Me must never bypass Email OTP verification.
+            if ($user->hasVerifiedEmail()) {
                 SecurityAuditLog::record('remember_token.challenge_required', $user);
 
                 $userId = $user->id;
                 $guard->logout();
+                $request->session()->regenerate();
 
-                $request->session()->put('login.id', $userId);
-                $request->session()->put('login.remember', true);
+                $request->session()->put([
+                    'login.otp_required' => true,
+                    'login.id' => $userId,
+                    'login.remember' => true,
+                ]);
 
-                return redirect()->route('two-factor.login')
-                    ->with('info', 'Sesi Anda telah berakhir. Masukkan kode 2FA untuk melanjutkan.');
+                $this->emailOtpService->generateAndSend(
+                    $user,
+                    'login_new_device',
+                    'verifikasi keamanan sesi login Anda'
+                );
+
+                return redirect()->route('admin.email-otp.show')
+                    ->with('status', 'Sesi Anda telah berakhir. Masukkan kode OTP yang dikirim ke email Anda untuk melanjutkan.');
             }
         }
 

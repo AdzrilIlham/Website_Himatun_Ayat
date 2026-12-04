@@ -10,11 +10,9 @@ use App\Services\EmailOtpService;
 use App\Services\TrustedDeviceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
-use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
 class EmailOtpAndTrustedTest extends TestCase
@@ -43,8 +41,6 @@ class EmailOtpAndTrustedTest extends TestCase
         $this->admin->forceFill([
             'role' => 'admin',
             'email_verified_at' => now(),
-            'two_factor_secret' => Crypt::encrypt('JBSWY3DPEHPK3PXP'),
-            'two_factor_confirmed_at' => now(),
         ])->save();
     }
 
@@ -142,7 +138,7 @@ class EmailOtpAndTrustedTest extends TestCase
         $this->assertNotNull($capturedOtp);
 
         $response = $this->withSession([
-            'login.totp_passed' => true,
+            'login.otp_required' => true,
             'login.id' => $this->admin->id,
         ])->post(route('admin.email-otp.verify'), [
             'code' => $capturedOtp,
@@ -159,8 +155,10 @@ class EmailOtpAndTrustedTest extends TestCase
         ]);
     }
 
-    public function test_trusted_device_never_bypasses_totp_or_password(): void
+    public function test_trusted_device_skips_email_otp_but_never_bypasses_password(): void
     {
+        Notification::fake();
+
         // 1. Create a trusted device for this user
         $rawValidator = 'some-secret-validator-token-12345';
         $deviceId = 'device-selector-xyz';
@@ -175,30 +173,26 @@ class EmailOtpAndTrustedTest extends TestCase
 
         $cookieVal = $deviceId.':'.$rawValidator;
 
-        // 2. Attempt to login with password
+        // 2. Wrong password MUST still fail even on a trusted device
+        $wrongPasswordResponse = $this->withCookie(TrustedDeviceService::COOKIE_NAME, $cookieVal)
+            ->post('/admin/login', [
+                'email' => 'admin@himmatunayat.org',
+                'password' => 'wrong-password',
+            ]);
+
+        $this->assertGuest();
+        $wrongPasswordResponse->assertSessionHasErrors('email');
+
+        // 3. Valid password on a trusted device skips Email OTP and logs in directly
         $loginResponse = $this->withCookie(TrustedDeviceService::COOKIE_NAME, $cookieVal)
             ->post('/admin/login', [
                 'email' => 'admin@himmatunayat.org',
                 'password' => 'password123',
             ]);
 
-        // CRITICAL: Even on a trusted device, user is STILL redirected to TOTP challenge!
-        $loginResponse->assertRedirect(route('two-factor.login'));
-        $this->assertGuest();
-
-        // 3. Now solve the TOTP challenge
-        $secret = Crypt::decrypt($this->admin->two_factor_secret);
-        $validCode = app(Google2FA::class)->getCurrentOtp($secret);
-
-        $totpResponse = $this->withSession(['login.id' => $this->admin->id])
-            ->withCookie(TrustedDeviceService::COOKIE_NAME, $cookieVal)
-            ->post('/admin/two-factor-challenge', [
-                'code' => $validCode,
-            ]);
-
-        // Since device IS trusted, Email OTP is skipped and login completes to dashboard!
         $this->assertAuthenticatedAs($this->admin);
-        $totpResponse->assertRedirect(route('admin.dashboard'));
+        $loginResponse->assertRedirect(route('admin.dashboard'));
+        Notification::assertNothingSent();
     }
 
     public function test_revoked_device_triggers_email_otp_again(): void
@@ -208,7 +202,7 @@ class EmailOtpAndTrustedTest extends TestCase
         $rawValidator = 'some-secret-validator-token-12345';
         $deviceId = 'device-selector-xyz';
 
-        $device = TrustedDevice::create([
+        TrustedDevice::create([
             'user_id' => $this->admin->id,
             'device_id' => $deviceId,
             'token_hash' => hash('sha256', $rawValidator),
@@ -219,18 +213,16 @@ class EmailOtpAndTrustedTest extends TestCase
 
         $cookieVal = $deviceId.':'.$rawValidator;
 
-        $secret = Crypt::decrypt($this->admin->two_factor_secret);
-        $validCode = app(Google2FA::class)->getCurrentOtp($secret);
-
-        $totpResponse = $this->withSession(['login.id' => $this->admin->id])
-            ->withCookie(TrustedDeviceService::COOKIE_NAME, $cookieVal)
-            ->post('/admin/two-factor-challenge', [
-                'code' => $validCode,
+        $loginResponse = $this->withCookie(TrustedDeviceService::COOKIE_NAME, $cookieVal)
+            ->post('/admin/login', [
+                'email' => 'admin@himmatunayat.org',
+                'password' => 'password123',
             ]);
 
         // Revoked device must NOT skip Email OTP!
-        $totpResponse->assertRedirect(route('admin.email-otp.show'));
+        $loginResponse->assertRedirect(route('admin.email-otp.show'));
         $this->assertGuest();
+        Notification::assertSentTo($this->admin, EmailOtpNotification::class);
     }
 
     public function test_admin_can_revoke_trusted_device_from_dashboard(): void
@@ -257,7 +249,7 @@ class EmailOtpAndTrustedTest extends TestCase
 
         for ($i = 1; $i <= 5; $i++) {
             $this->withSession([
-                'login.totp_passed' => true,
+                'login.otp_required' => true,
                 'login.id' => $this->admin->id,
             ])->withServerVariables(['REMOTE_ADDR' => "192.0.2.{$i}"])
                 ->post(route('admin.email-otp.verify'), ['code' => '000000'])
@@ -265,7 +257,7 @@ class EmailOtpAndTrustedTest extends TestCase
         }
 
         $response = $this->withSession([
-            'login.totp_passed' => true,
+            'login.otp_required' => true,
             'login.id' => $this->admin->id,
         ])->withServerVariables(['REMOTE_ADDR' => '192.0.2.250'])
             ->post(route('admin.email-otp.verify'), ['code' => '000000']);

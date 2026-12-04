@@ -21,7 +21,7 @@ class AuthEmailsTest extends TestCase
     {
         Notification::fake();
 
-        $inviter = User::factory()->withTwoFactor()->create([
+        $inviter = User::factory()->create([
             'name' => 'Ahmad Pengurus',
         ]);
 
@@ -65,7 +65,7 @@ class AuthEmailsTest extends TestCase
     {
         Notification::fake();
 
-        $admin = User::factory()->withTwoFactor()->create([
+        $admin = User::factory()->create([
             'name' => 'Budi Santoso',
             'email' => 'budi@himmatunayat.org',
         ]);
@@ -140,7 +140,7 @@ class AuthEmailsTest extends TestCase
 
     public function test_email_otp_notification_uses_custom_yayasan_branding(): void
     {
-        $admin = User::factory()->withTwoFactor()->create([
+        $admin = User::factory()->create([
             'name' => 'Hasanuddin',
             'email' => 'hasan@himmatunayat.org',
         ]);

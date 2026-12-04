@@ -24,7 +24,7 @@ LANGKAH AKTIVASI AKUN ANDA
 ----------------------------------------
 1. Buat password baru yang kuat (minimal 8 karakter) melalui tautan di atas.
 2. Lakukan verifikasi alamat email saat pertama kali masuk.
-3. Aktifkan Autentikasi Dua Faktor (2FA) untuk mengamankan akses dashboard.
+3. Verifikasi keamanan login dari perangkat baru dilindungi otomatis menggunakan kode OTP email.
 
 INFORMASI MASA BERLAKU & KEAMANAN
 ----------------------------------------

@@ -13,7 +13,6 @@ use App\Http\Controllers\Admin\PengajuanKegiatanController;
 use App\Http\Controllers\Admin\PengeluaranOperasionalController;
 use App\Http\Controllers\Admin\PenyaluranDanaController;
 use App\Http\Controllers\Admin\RealtimeController;
-use App\Http\Controllers\Admin\TwoFactorSetupController;
 use App\Http\Controllers\BeritaKegiatanController;
 use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\User\LandingPageController;
@@ -67,18 +66,12 @@ if (app()->environment('local')) {
 Route::redirect('/login', '/admin/login');
 Route::redirect('/admin/auth/login', '/admin/login')->name('admin.login');
 
-// ─── Alur Pre-Auth & Setup Keamanan Akun ──────────────────────────────────────
+// ─── Alur Pre-Auth & Keamanan Email OTP ──────────────────────────────────────
 Route::prefix('admin')->name('admin.')->group(function () {
     // Verifikasi Email OTP saat login dari perangkat baru / tidak dikenal
     Route::get('/email-otp', [EmailOtpController::class, 'show'])->name('email-otp.show');
     Route::post('/email-otp', [EmailOtpController::class, 'verify'])->name('email-otp.verify');
     Route::post('/email-otp/resend', [EmailOtpController::class, 'resend'])->name('email-otp.resend');
-
-    // Setup Wajib Autentikasi Dua Faktor (hanya untuk user yang terautentikasi dan belum enroll)
-    Route::middleware(['auth', 'admin', 'verified', 'idle.timeout', 'remember.challenge'])->group(function () {
-        Route::get('/two-factor-setup', [TwoFactorSetupController::class, 'show'])->name('two-factor-setup');
-        Route::post('/two-factor-setup', [TwoFactorSetupController::class, 'confirm'])->name('two-factor-setup.confirm');
-    });
 });
 
 // ─── Endpoint Real-Time Admin (Passive Idle Timeout: tidak mereset 30m idle) ─
@@ -86,7 +79,6 @@ Route::prefix('admin/realtime')->name('admin.realtime.')->middleware([
     'auth',
     'admin',
     'verified',
-    'mfa.enrolled',
     'idle.timeout:passive',
     'remember.challenge',
     'throttle:240,1',
@@ -96,12 +88,11 @@ Route::prefix('admin/realtime')->name('admin.realtime.')->middleware([
 });
 
 // ─── Area Administrasi Terproteksi Penuh ─────────────────────────────────────
-// Seluruh rute dilindungi verifikasi berlapis: auth, role admin, verified email, MFA enrollment, 30m idle timeout, dan 7-day remember check.
+// Seluruh rute dilindungi verifikasi berlapis: auth, role admin, verified email, 30m idle timeout, dan 7-day remember check.
 Route::prefix('admin')->name('admin.')->middleware([
     'auth',
     'admin',
     'verified',
-    'mfa.enrolled',
     'idle.timeout',
     'remember.challenge',
 ])->group(function () {

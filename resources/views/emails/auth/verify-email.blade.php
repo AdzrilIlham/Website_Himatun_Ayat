@@ -39,7 +39,7 @@
                     Informasi Verifikasi
                 </div>
                 <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.6;">
-                    Tautan verifikasi ini berlaku selama <strong>{{ $expireMinutes }} menit</strong>. Setelah alamat email terverifikasi, Anda akan diarahkan untuk mengaktifkan Autentikasi Dua Faktor (2FA) apabila belum aktif. Jika Anda tidak membuat akun atau tidak merasa meminta verifikasi ini, tidak ada tindakan lanjutan yang diperlukan.
+                    Tautan verifikasi ini berlaku selama <strong>{{ $expireMinutes }} menit</strong>. Setelah alamat email terverifikasi, Anda dapat langsung mengakses dashboard administrator dengan perlindungan kode OTP email pada perangkat baru. Jika Anda tidak membuat akun atau tidak merasa meminta verifikasi ini, tidak ada tindakan lanjutan yang diperlukan.
                 </p>
             </td>
         </tr>

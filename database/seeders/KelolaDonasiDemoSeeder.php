@@ -23,7 +23,6 @@ class KelolaDonasiDemoSeeder extends Seeder
         );
         $admin->forceFill([
             'role' => 'admin',
-            'two_factor_confirmed_at' => now(),
         ])->save();
 
         // Kampanye Renovasi (Persis seperti di Foto 1)

@@ -20,7 +20,7 @@ class LegacyModelsAndStorageCleanupTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $admin = User::factory()->withTwoFactor()->create();
+        $admin = User::factory()->create();
         $this->actingAs($admin);
     }
 
