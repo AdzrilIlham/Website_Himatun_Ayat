@@ -427,9 +427,9 @@
 
                         <div class="pt-3 border-t border-border-line-1 flex items-center justify-between">
                             <span class="text-[11px] text-muted-foreground font-medium">Langkah 1: Informasi Dasar</span>
-                            <button type="button" 
-                                    @click="validateAndGoToStep2()" 
-                                    class="px-5 py-2.5 rounded-xl bg-brand-700 text-white text-xs sm:text-sm font-semibold hover:bg-brand-800 active:scale-95 transition-all shadow-xs cursor-pointer inline-flex items-center gap-2">
+                            <button type="button"
+                                    @click="validateAndGoToStep2()"
+                                    class="btn btn-primary rounded-xl px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md ring-1 ring-brand-900/10 active:scale-[0.98] transition-all duration-150 cursor-pointer">
                                 <span>Lanjut: Detail Kampanye</span>
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
@@ -529,17 +529,17 @@
                         </div>
 
                         <div class="pt-3 border-t border-border-line-1 flex items-center justify-between">
-                            <button type="button" 
-                                    @click="tab = 'informasi-dasar'; errorMessage = ''; window.scrollTo({ top: 0, behavior: 'smooth' })" 
-                                    class="px-4 py-2.5 rounded-xl border border-border-line-3 text-muted-foreground-2 text-xs sm:text-sm font-semibold hover:bg-muted active:scale-95 transition-all cursor-pointer inline-flex items-center gap-1.5">
+                            <button type="button"
+                                    @click="tab = 'informasi-dasar'; errorMessage = ''; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                                    class="btn btn-secondary rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
                                 </svg>
                                 <span>Kembali ke Informasi Dasar</span>
                             </button>
-                            <button type="button" 
-                                    @click="validateAndGoToStep3()" 
-                                    class="px-5 py-2.5 rounded-xl bg-brand-700 text-white text-xs sm:text-sm font-semibold hover:bg-brand-800 active:scale-95 transition-all shadow-xs cursor-pointer inline-flex items-center gap-2">
+                            <button type="button"
+                                    @click="validateAndGoToStep3()"
+                                    class="btn btn-primary rounded-xl px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md ring-1 ring-brand-900/10 active:scale-[0.98] transition-all duration-150 cursor-pointer">
                                 <span>Lanjut: Media & Konten</span>
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
@@ -592,10 +592,10 @@
                             </p>
                         </div>
 
-                        <div class="pt-4 border-t border-border-line-1 flex items-center justify-between gap-3">
-                            <button type="button" 
-                                    @click="tab = 'detail-kampanye'; errorMessage = ''; window.scrollTo({ top: 0, behavior: 'smooth' })" 
-                                    class="px-4 py-2.5 rounded-xl border border-border-line-3 text-muted-foreground-2 text-xs sm:text-sm font-semibold hover:bg-muted active:scale-95 transition-all cursor-pointer inline-flex items-center gap-1.5">
+                        <div class="pt-4 border-t border-border-line-1 flex flex-wrap items-center justify-between gap-3">
+                            <button type="button"
+                                    @click="tab = 'detail-kampanye'; errorMessage = ''; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                                    class="btn btn-secondary rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
                                 </svg>
@@ -603,24 +603,24 @@
                             </button>
 
                             <div class="flex items-center gap-2">
-                                <button type="submit" 
-                                        name="status_override" 
+                                <button type="submit"
+                                        name="status_override"
                                         value="draft"
                                         @click="handleFormSubmit($event, 'draft')"
                                         data-confirm="Simpan kampanye ini sebagai Draft?"
                                         data-confirm-title="Simpan Sebagai Draft"
                                         data-confirm-type="info"
                                         data-confirm-button="Ya, Simpan Draft"
-                                        class="px-4 py-2.5 rounded-xl border border-border-line-3 bg-card text-muted-foreground-2 text-xs sm:text-sm font-semibold hover:bg-muted active:scale-95 transition-all shadow-2xs cursor-pointer">
+                                        class="btn btn-secondary rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">
                                     Simpan Draft
                                 </button>
-                                <button type="submit" 
+                                <button type="submit"
                                         @click="handleFormSubmit($event)"
                                         data-confirm="Apakah Anda yakin ingin menyimpan dan menerbitkan kampanye donasi ini?"
                                         data-confirm-title="Konfirmasi Terbitkan Kampanye"
                                         data-confirm-type="success"
                                         data-confirm-button="Ya, Terbitkan"
-                                        class="px-5 py-2.5 rounded-xl bg-brand-700 text-white text-xs sm:text-sm font-semibold hover:bg-brand-800 active:scale-95 transition-all shadow-xs cursor-pointer">
+                                        class="btn btn-primary rounded-xl px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md ring-1 ring-brand-900/10 active:scale-[0.98] transition-all duration-150 cursor-pointer">
                                     Simpan &amp; Terbitkan Kampanye
                                 </button>
                             </div>

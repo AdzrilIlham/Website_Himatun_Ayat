@@ -89,34 +89,36 @@
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-brand-900">Data Anak Asuh</h1>
             <p class="text-xs text-muted-foreground-1 mt-0.5">Kelola data dan informasi anak asuh Panti Asuhan Himmatun Ayat Bandung.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
             <!-- Ekspor PDF -->
-            <a href="{{ route('admin.anak-asuh.export.pdf', request()->only(['search', 'status'])) }}" 
-               class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full border border-border-line-7 bg-card text-xs font-semibold text-muted-foreground-2 hover:bg-muted hover:border-border-line-8 transition shadow-2xs">
-                <svg class="w-3.5 h-3.5 text-muted-foreground-2" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <a href="{{ route('admin.anak-asuh.export.pdf', request()->only(['search', 'status'])) }}"
+               class="btn btn-secondary rounded-xl px-3.5 py-2 text-xs font-semibold shadow-2xs hover:border-brand-200 hover:bg-brand-50/50 active:scale-[0.98] transition-all duration-150 cursor-pointer">
+                <svg class="w-4 h-4 text-danger shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                 </svg>
                 <span>Ekspor PDF</span>
             </a>
 
             <!-- Ekspor Excel -->
-            <a href="{{ route('admin.anak-asuh.export.excel', request()->only(['search', 'status'])) }}" 
-               class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full border border-border-line-7 bg-card text-xs font-semibold text-muted-foreground-2 hover:bg-muted hover:border-border-line-8 transition shadow-2xs">
-                <svg class="w-3.5 h-3.5 text-muted-foreground-2" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <a href="{{ route('admin.anak-asuh.export.excel', request()->only(['search', 'status'])) }}"
+               class="btn btn-secondary rounded-xl px-3.5 py-2 text-xs font-semibold shadow-2xs hover:border-brand-200 hover:bg-brand-50/50 active:scale-[0.98] transition-all duration-150 cursor-pointer">
+                <svg class="w-4 h-4 text-brand-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5h7.5c.621 0 1.125-.504 1.125-1.125m-9.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625c.621 0 1.125-.504 1.125-1.125V5.625m-1.125 13.875h-7.5c-.621 0-1.125-.504-1.125-1.125m9.75 0v-1.5c0-.621-.504-1.125-1.125-1.125m0 0h-7.5m7.5 0V5.625m-19.5 0A1.125 1.125 0 014.5 4.5h15a1.125 1.125 0 011.125 1.125v10.5m-16.125-10.5h16.125" />
                 </svg>
                 <span>Ekspor Excel</span>
             </a>
 
             <!-- + Tambah Anak Asuh -->
-            <button type="button" 
+            <button type="button"
                     data-hs-overlay="#create-anak-modal"
                     aria-haspopup="dialog"
                     aria-controls="create-anak-modal"
-                    class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-brand-700 text-xs font-semibold text-white hover:bg-brand-800 transition shadow-xs cursor-pointer">
-                <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
+                    class="group btn btn-primary rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm hover:shadow-md ring-1 ring-brand-900/10 active:scale-[0.98] transition-all duration-150 cursor-pointer">
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded-md bg-white/15 group-hover:bg-white/25 transition-colors shrink-0">
+                    <svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                </span>
                 <span>Tambah Anak Asuh</span>
             </button>
         </div>
@@ -322,15 +324,15 @@
 
                             <!-- Kolom Aksi (Ikon Mata & Pensil Sesuai Desain) -->
                             <td class="py-3.5 px-6 align-middle text-center">
-                                <div class="inline-flex items-center justify-center gap-2">
+                                <div class="inline-flex items-center justify-center gap-1.5">
                                     <!-- Detail (Mata) -->
-                                    <button type="button" 
+                                    <button type="button"
                                             data-hs-overlay="#detail-anak-modal"
                                             aria-haspopup="dialog"
                                             aria-controls="detail-anak-modal"
                                             @click="openDetail({{ json_encode($anak) }})"
-                                            title="Lihat Detail" 
-                                            class="p-1.5 text-muted-foreground hover:text-brand-700 hover:bg-brand-50 rounded-lg transition cursor-pointer">
+                                            title="Lihat Detail"
+                                            class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-brand-700 hover:border-brand-200 hover:bg-brand-50 active:scale-95 transition-all duration-150 cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -338,13 +340,13 @@
                                     </button>
 
                                     <!-- Edit (Pensil) -->
-                                    <button type="button" 
+                                    <button type="button"
                                             data-hs-overlay="#edit-anak-modal"
                                             aria-haspopup="dialog"
                                             aria-controls="edit-anak-modal"
                                             @click="openEdit({{ json_encode($anak) }})"
-                                            title="Ubah Data" 
-                                            class="p-1.5 text-muted-foreground hover:text-muted-foreground-2 hover:bg-muted rounded-lg transition cursor-pointer">
+                                            title="Ubah Data"
+                                            class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-brand-700 hover:border-brand-200 hover:bg-brand-50 active:scale-95 transition-all duration-150 cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                                         </svg>
@@ -358,9 +360,9 @@
                                           data-confirm-button="Ya, Hapus">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" 
-                                                title="Hapus" 
-                                                class="p-1.5 text-muted-foreground/60 hover:text-danger hover:bg-danger-soft rounded-lg transition cursor-pointer">
+                                        <button type="submit"
+                                                title="Hapus"
+                                                class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-danger hover:border-danger/30 hover:bg-danger-soft active:scale-95 transition-all duration-150 cursor-pointer">
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                             </svg>
@@ -415,13 +417,13 @@
                     <div class="flex items-center justify-between text-xs text-muted-foreground-1 pt-2 border-t border-border-line-1">
                         <span>Bergabung: {{ $anak->created_at->translatedFormat('d M Y') }}</span>
                         <div class="inline-flex items-center gap-1.5">
-                            <button type="button" data-hs-overlay="#detail-anak-modal" aria-haspopup="dialog" aria-controls="detail-anak-modal" @click="openDetail({{ json_encode($anak) }})" title="Lihat Detail" class="p-1.5 text-muted-foreground hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">
+                            <button type="button" data-hs-overlay="#detail-anak-modal" aria-haspopup="dialog" aria-controls="detail-anak-modal" @click="openDetail({{ json_encode($anak) }})" title="Lihat Detail" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-brand-700 hover:border-brand-200 hover:bg-brand-50 active:scale-95 transition-all duration-150 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                 </svg>
                             </button>
-                            <button type="button" data-hs-overlay="#edit-anak-modal" aria-haspopup="dialog" aria-controls="edit-anak-modal" @click="openEdit({{ json_encode($anak) }})" title="Ubah Data" class="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition">
+                            <button type="button" data-hs-overlay="#edit-anak-modal" aria-haspopup="dialog" aria-controls="edit-anak-modal" @click="openEdit({{ json_encode($anak) }})" title="Ubah Data" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-brand-700 hover:border-brand-200 hover:bg-brand-50 active:scale-95 transition-all duration-150 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                                 </svg>
@@ -433,7 +435,7 @@
                                   data-confirm-button="Ya, Hapus">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" title="Hapus Data" class="p-1.5 text-muted-foreground/60 hover:text-danger hover:bg-danger-soft rounded-lg transition cursor-pointer">
+                                <button type="submit" title="Hapus Data" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-danger hover:border-danger/30 hover:bg-danger-soft active:scale-95 transition-all duration-150 cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                     </svg>
@@ -472,17 +474,17 @@
                         $start = max(1, $last - 2);
                     }
                 @endphp
-                <nav class="flex items-center justify-center sm:justify-end gap-3 text-sm">
+                <nav class="flex items-center justify-center sm:justify-end gap-1.5 text-sm">
                     {{-- Previous Page Link --}}
                     @if ($anakAsuhList->onFirstPage())
-                        <span class="text-muted-foreground cursor-not-allowed p-1">
+                        <span class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground cursor-not-allowed border border-border bg-muted">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                             </svg>
                         </span>
                     @else
-                        <a href="{{ $anakAsuhList->previousPageUrl() }}" 
-                           class="text-muted-foreground-2 hover:text-foreground p-1 transition"
+                        <a href="{{ $anakAsuhList->previousPageUrl() }}"
+                           class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground-2 hover:bg-muted hover:text-foreground border border-border transition"
                            title="Halaman Sebelumnya">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -491,15 +493,15 @@
                     @endif
 
                     {{-- Page Numbers (Window 3 halaman persis seperti di Gambar 2) --}}
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1.5">
                         @for ($page = $start; $page <= $end; $page++)
                             @if ($page == $current)
                                 <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs text-white bg-brand-700 shadow-xs leading-none">
                                     {{ $page }}
                                 </span>
                             @else
-                                <a href="{{ $anakAsuhList->url($page) }}" 
-                                   class="w-8 h-8 rounded-lg flex items-center justify-center font-normal text-xs text-muted-foreground-2 hover:text-foreground hover:bg-muted transition leading-none">
+                                <a href="{{ $anakAsuhList->url($page) }}"
+                                   class="w-8 h-8 rounded-lg flex items-center justify-center font-medium text-xs text-muted-foreground-2 hover:text-foreground hover:bg-muted border border-border transition leading-none">
                                     {{ $page }}
                                 </a>
                             @endif
@@ -508,15 +510,15 @@
 
                     {{-- Next Page Link --}}
                     @if ($anakAsuhList->hasMorePages())
-                        <a href="{{ $anakAsuhList->nextPageUrl() }}" 
-                           class="text-muted-foreground-2 hover:text-foreground p-1 transition"
+                        <a href="{{ $anakAsuhList->nextPageUrl() }}"
+                           class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground-2 hover:bg-muted hover:text-foreground border border-border transition"
                            title="Halaman Selanjutnya">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                             </svg>
                         </a>
                     @else
-                        <span class="text-muted-foreground cursor-not-allowed p-1">
+                        <span class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground cursor-not-allowed border border-border bg-muted">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                             </svg>
@@ -540,7 +542,7 @@
                     <h3 id="create-anak-modal-label" class="font-bold text-base text-foreground">Tambah Data Anak Asuh</h3>
                     <button type="button"
                             data-hs-overlay="#create-anak-modal"
-                            class="size-8 inline-flex justify-center items-center rounded-full bg-surface border border-surface-line text-surface-foreground hover:bg-surface-hover transition"
+                            class="size-8 inline-flex justify-center items-center rounded-full bg-surface border border-surface-line text-surface-foreground hover:bg-surface-hover transition cursor-pointer"
                             aria-label="Tutup">
                         <span class="sr-only">Tutup</span>
                         <svg class="shrink-0 size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -621,8 +623,8 @@
                         <textarea name="keterangan" rows="2" placeholder="Catatan tambahan mengenai santri..." class="w-full rounded-xl border border-border px-3.5 py-2 text-sm focus:border-primary focus:outline-hidden"></textarea>
                     </div>
                     <div class="pt-2 border-t border-border-line-1 flex items-center justify-end gap-2">
-                        <button type="button" data-hs-overlay="#create-anak-modal" class="px-4 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/40 transition cursor-pointer">Batal</button>
-                        <button type="submit" data-confirm="Simpan data anak asuh baru ke sistem?" data-confirm-title="Konfirmasi Simpan Data" data-confirm-type="success" data-confirm-button="Ya, Simpan" class="px-5 py-2 rounded-xl text-xs font-semibold bg-brand-700 text-white hover:bg-brand-800 transition cursor-pointer shadow-xs">Simpan Data</button>
+                        <button type="button" data-hs-overlay="#create-anak-modal" class="btn btn-secondary rounded-xl px-4 py-2 text-xs font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">Batal</button>
+                        <button type="submit" data-confirm="Simpan data anak asuh baru ke sistem?" data-confirm-title="Konfirmasi Simpan Data" data-confirm-type="success" data-confirm-button="Ya, Simpan" class="btn btn-primary rounded-xl px-4 py-2 text-xs font-semibold shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-150 cursor-pointer">Simpan Data</button>
                     </div>
                 </form>
             </div>
@@ -641,7 +643,7 @@
                     <h3 id="edit-anak-modal-label" class="font-bold text-base text-foreground">Ubah Data Anak Asuh</h3>
                     <button type="button"
                             data-hs-overlay="#edit-anak-modal"
-                            class="size-8 inline-flex justify-center items-center rounded-full bg-surface border border-surface-line text-surface-foreground hover:bg-surface-hover transition"
+                            class="size-8 inline-flex justify-center items-center rounded-full bg-surface border border-surface-line text-surface-foreground hover:bg-surface-hover transition cursor-pointer"
                             aria-label="Tutup">
                         <span class="sr-only">Tutup</span>
                         <svg class="shrink-0 size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -726,8 +728,8 @@
                         <textarea name="keterangan" x-model="editData.keterangan" rows="2" class="w-full rounded-xl border border-border px-3.5 py-2 text-sm focus:border-primary focus:outline-hidden"></textarea>
                     </div>
                     <div class="pt-2 border-t border-border-line-1 flex items-center justify-end gap-2">
-                        <button type="button" data-hs-overlay="#edit-anak-modal" class="px-4 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/40 transition cursor-pointer">Batal</button>
-                        <button type="submit" data-confirm="Simpan perubahan data anak asuh ini?" data-confirm-title="Konfirmasi Perubahan Data" data-confirm-type="success" data-confirm-button="Ya, Simpan" class="px-5 py-2 rounded-xl text-xs font-semibold bg-brand-700 text-white hover:bg-brand-800 transition cursor-pointer shadow-xs">Simpan Perubahan</button>
+                        <button type="button" data-hs-overlay="#edit-anak-modal" class="btn btn-secondary rounded-xl px-4 py-2 text-xs font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">Batal</button>
+                        <button type="submit" data-confirm="Simpan perubahan data anak asuh ini?" data-confirm-title="Konfirmasi Perubahan Data" data-confirm-type="success" data-confirm-button="Ya, Simpan" class="btn btn-primary rounded-xl px-4 py-2 text-xs font-semibold shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-150 cursor-pointer">Simpan Perubahan</button>
                     </div>
                 </form>
             </div>
@@ -746,7 +748,7 @@
                     <h3 id="detail-anak-modal-label" class="font-bold text-base text-foreground">Detail Anak Asuh</h3>
                     <button type="button"
                             data-hs-overlay="#detail-anak-modal"
-                            class="size-8 inline-flex justify-center items-center rounded-full bg-surface border border-surface-line text-surface-foreground hover:bg-surface-hover transition"
+                            class="size-8 inline-flex justify-center items-center rounded-full bg-surface border border-surface-line text-surface-foreground hover:bg-surface-hover transition cursor-pointer"
                             aria-label="Tutup">
                         <span class="sr-only">Tutup</span>
                         <svg class="shrink-0 size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -797,7 +799,7 @@
                     </div>
                 </div>
                 <div class="px-5 py-3 border-t border-border-line-1 flex justify-end bg-overlay">
-                    <button type="button" data-hs-overlay="#detail-anak-modal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-hover text-muted-foreground-2 transition">Tutup</button>
+                    <button type="button" data-hs-overlay="#detail-anak-modal" class="btn btn-secondary rounded-xl px-4 py-2 text-xs font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">Tutup</button>
                 </div>
             </div>
         </div>
