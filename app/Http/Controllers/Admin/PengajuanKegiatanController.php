@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BeritaKegiatan;
 use App\Models\PengajuanKegiatan;
+use App\Services\RealtimeVersionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -232,6 +233,8 @@ class PengajuanKegiatanController extends Controller
             ]);
         });
 
+        app(RealtimeVersionService::class)->bump('pengajuan', 'berita');
+
         return back()->with('success', 'Pengajuan kegiatan dari "'.$pengajuan->nama_pemohon.'" berhasil disetujui (ACC) dan otomatis diterbitkan di kalender kegiatan!');
     }
 
@@ -252,6 +255,8 @@ class PengajuanKegiatanController extends Controller
                 'berita_kegiatan_id' => null,
             ]);
         });
+
+        app(RealtimeVersionService::class)->bump('pengajuan', 'berita');
 
         return back()->with('warning', 'Pengajuan kegiatan dari "'.$pengajuan->nama_pemohon.'" telah ditolak.');
     }
@@ -313,6 +318,8 @@ class PengajuanKegiatanController extends Controller
             }
         });
 
+        app(RealtimeVersionService::class)->bump('pengajuan', 'berita');
+
         return back()->with('success', 'Data pengajuan kegiatan dari "'.$pengajuan->nama_pemohon.'" berhasil diperbarui!');
     }
 
@@ -329,6 +336,8 @@ class PengajuanKegiatanController extends Controller
 
             $pengajuan->delete();
         });
+
+        app(RealtimeVersionService::class)->bump('pengajuan', 'berita');
 
         return back()->with('success', 'Pengajuan kegiatan berhasil dihapus.');
     }

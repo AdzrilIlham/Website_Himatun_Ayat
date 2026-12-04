@@ -15,7 +15,7 @@ class EnforceIdleTimeout
     /**
      * Handle an incoming request.
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $mode = 'active'): Response
     {
         if (Auth::guard('web')->check()) {
             $lastActivity = $request->session()->get('last_activity_timestamp');
@@ -31,11 +31,21 @@ class EnforceIdleTimeout
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'expired' => true,
+                        'message' => 'Sesi Anda telah berakhir karena tidak ada aktivitas selama 30 menit. Silakan masuk kembali.',
+                        'redirect' => route('login'),
+                    ], 401);
+                }
+
                 return redirect()->route('login')
                     ->withErrors(['email' => 'Sesi Anda telah berakhir karena tidak ada aktivitas selama 30 menit. Silakan masuk kembali.']);
             }
 
-            $request->session()->put('last_activity_timestamp', time());
+            if ($mode !== 'passive') {
+                $request->session()->put('last_activity_timestamp', time());
+            }
         }
 
         return $next($request);

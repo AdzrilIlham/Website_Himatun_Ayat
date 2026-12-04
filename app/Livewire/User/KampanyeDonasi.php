@@ -7,6 +7,7 @@ use App\Models\Donasi;
 use App\Models\Kampanye;
 use App\Services\CloudinaryImageService;
 use App\Services\QrisDinamisService;
+use App\Services\RealtimeVersionService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -172,6 +173,7 @@ class KampanyeDonasi extends Component
         if ((int) $active['expires_at'] <= now()->timestamp) {
             Donasi::whereKey($donasi->id)->where('status', 'pending')
                 ->whereNull('bukti_transfer_path')->update(['status' => 'rejected']);
+            app(RealtimeVersionService::class)->bump('donasi');
             $this->clearActivePayment();
             $this->showPaymentModal = false;
             $this->showFailedModal = true;
@@ -423,6 +425,7 @@ class KampanyeDonasi extends Component
 
         Donasi::whereKey($this->currentDonasi->id)->where('status', 'pending')
             ->whereNull('bukti_transfer_path')->update(['status' => 'rejected']);
+        app(RealtimeVersionService::class)->bump('donasi');
 
         $this->showPaymentModal = false;
         $this->showFailedModal = true;
@@ -569,6 +572,13 @@ class KampanyeDonasi extends Component
         return 'https://wa.me/'.$whatsappAdmin.'?text='.urlencode($text);
     }
 
+    public function syncRealtimeKampanye(): void
+    {
+        if ($this->showPaymentModal) {
+            return;
+        }
+    }
+
     public function render()
     {
         $kampanyeList = Kampanye::where('status', 'aktif')->get();
@@ -584,10 +594,20 @@ class KampanyeDonasi extends Component
             ->take(12)
             ->get();
 
+        $versions = app(RealtimeVersionService::class);
+        $scopes = ['donasi', 'kampanye'];
+
         return view('user.kampanye-donasi.kampanye-donasi', [
             'kampanyeList' => $kampanyeList,
             'selectedKampanye' => $selectedKampanye,
             'recentDoa' => $recentDoa,
+            'realtimeKampanyeConfig' => [
+                'url' => route('realtime.public.kampanye'),
+                'version' => $versions->tokenFor($scopes, 'kampanye'),
+                'scopes' => $versions->scopedRevisions($scopes),
+                'page' => 'kampanye',
+                'intervalMs' => 2000,
+            ],
         ]);
     }
 }

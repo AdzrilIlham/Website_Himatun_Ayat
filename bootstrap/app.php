@@ -2,7 +2,6 @@
 
 use App\Http\Middleware\ConvertRememberToChallenge;
 use App\Http\Middleware\EnforceIdleTimeout;
-use App\Http\Middleware\EnsureTwoFactorEnrolled;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -24,7 +23,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
-            'mfa.enrolled' => EnsureTwoFactorEnrolled::class,
             'idle.timeout' => EnforceIdleTimeout::class,
             'remember.challenge' => ConvertRememberToChallenge::class,
         ]);

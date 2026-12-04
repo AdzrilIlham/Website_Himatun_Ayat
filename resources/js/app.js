@@ -85,6 +85,14 @@ const loadConditionalModules = () => {
     if (document.querySelector('[data-page-animations], [data-landing-animations]')) {
         import('./page-animations');
     }
+
+    if (document.querySelector('[data-admin-realtime]')) {
+        import('./admin-realtime');
+    }
+
+    if (document.querySelector('[data-public-realtime]')) {
+        import('./public-realtime');
+    }
 };
 
 const bootstrapApp = () => {

@@ -29,7 +29,7 @@ class CloudinaryImageUploadTest extends TestCase
 
     public function test_upload_policy_rejects_oversized_images_before_signing(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
 
         $this->postJson(route('admin.image-uploads.store'), ['purpose' => 'foto', 'bytes' => 2097153, 'mime' => 'image/jpeg'])
             ->assertUnprocessable()->assertJsonValidationErrors('bytes');
@@ -38,7 +38,7 @@ class CloudinaryImageUploadTest extends TestCase
 
     public function test_admin_saves_verified_asset_once_and_checks_cloudinary_with_basic_auth(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $reference = $this->cloudinaryImageReference('foto');
         $payload = [...$this->childPayload(), 'foto' => $reference];
 
@@ -53,9 +53,9 @@ class CloudinaryImageUploadTest extends TestCase
 
     public function test_another_admin_cannot_attach_a_reference(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $reference = $this->cloudinaryImageReference('foto');
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
 
         $this->postJson(route('admin.anak-asuh.store'), [...$this->childPayload(), 'foto' => $reference])
             ->assertUnprocessable()->assertJsonValidationErrors('foto');
@@ -66,7 +66,7 @@ class CloudinaryImageUploadTest extends TestCase
     public function test_reference_is_bound_to_the_session_and_expires_after_ten_minutes(): void
     {
         $this->freezeTime();
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $reference = $this->cloudinaryImageReference('foto');
         $sessionToken = session('cloudinary_upload_token');
         $payload = [...$this->childPayload(), 'foto' => $reference];
@@ -88,7 +88,7 @@ class CloudinaryImageUploadTest extends TestCase
     #[TestWith(['format', 'svg'])]
     public function test_unexpected_cloudinary_metadata_cannot_be_saved(string $key, string $value): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $this->configureCloudinary();
         $authorization = $this->postJson(route('admin.image-uploads.store'), [
             'purpose' => 'foto', 'bytes' => 1234, 'mime' => 'image/jpeg',
@@ -106,7 +106,7 @@ class CloudinaryImageUploadTest extends TestCase
 
     public function test_cloudinary_outage_does_not_consume_the_reference_or_change_the_record(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $this->configureCloudinary();
         $authorization = $this->postJson(route('admin.image-uploads.store'), [
             'purpose' => 'foto', 'bytes' => 1234, 'mime' => 'image/jpeg',
@@ -123,7 +123,7 @@ class CloudinaryImageUploadTest extends TestCase
 
     public function test_news_does_not_accept_new_base64_images(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
 
         $this->postJson(route('admin.berita.store'), [
             'judul' => 'Berita dengan gambar', 'kategori' => 'Pendidikan', 'status' => 'tayang',
@@ -136,7 +136,7 @@ class CloudinaryImageUploadTest extends TestCase
 
     public function test_news_rejects_an_inline_url_without_a_verified_reference(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
 
         $this->postJson(route('admin.berita.store'), [
             'judul' => 'Berita dengan gambar', 'kategori' => 'Pendidikan', 'status' => 'tayang',
@@ -149,7 +149,7 @@ class CloudinaryImageUploadTest extends TestCase
 
     public function test_cloudinary_asset_size_is_checked_independently_of_browser_metadata(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $this->configureCloudinary();
         $authorization = $this->postJson(route('admin.image-uploads.store'), [
             'purpose' => 'foto', 'bytes' => 100, 'mime' => 'image/jpeg',
@@ -168,7 +168,7 @@ class CloudinaryImageUploadTest extends TestCase
 
     public function test_news_saves_metadata_for_a_verified_inline_image(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $reference = $this->cloudinaryImageReference('gambar_konten');
         $url = 'https://res.cloudinary.com/test-cloud/image/upload/v123/'.$reference['public_id'].'.jpg';
 
@@ -187,7 +187,7 @@ class CloudinaryImageUploadTest extends TestCase
     #[TestWith(['gambar_konten'])]
     public function test_news_upload_signs_the_news_media_folder(string $purpose): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $this->configureCloudinary();
 
         $this->postJson(route('admin.image-uploads.store'), ['purpose' => $purpose, 'bytes' => 1234, 'mime' => 'image/jpeg'])
@@ -196,7 +196,7 @@ class CloudinaryImageUploadTest extends TestCase
 
     public function test_campaign_banner_is_signed_into_the_campaigns_folder(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $this->configureCloudinary();
 
         $this->postJson(route('admin.image-uploads.store'), ['purpose' => 'banner', 'bytes' => 1234, 'mime' => 'image/jpeg'])
@@ -207,7 +207,7 @@ class CloudinaryImageUploadTest extends TestCase
 
     public function test_child_photo_is_signed_into_the_anak_asuh_folder(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $this->configureCloudinary();
 
         $this->postJson(route('admin.image-uploads.store'), ['purpose' => 'foto', 'bytes' => 1234, 'mime' => 'image/jpeg'])
@@ -217,7 +217,7 @@ class CloudinaryImageUploadTest extends TestCase
 
     public function test_campaign_banner_is_verified_and_saved(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $reference = $this->cloudinaryImageReference('banner');
 
         $this->postJson(route('admin.kelola-kampanye.store'), [
@@ -276,7 +276,7 @@ class CloudinaryImageUploadTest extends TestCase
 
         $receiptRoute = route('admin.donasi.bukti-transfer.show', $donasi);
         $this->getJson($receiptRoute)->assertUnauthorized();
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $response = $this->get($receiptRoute)->assertRedirect();
         $this->assertStringStartsWith('https://api.cloudinary.com/v1_1/test-cloud/image/download?', $response->headers->get('Location'));
     }

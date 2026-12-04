@@ -4,10 +4,8 @@ namespace Database\Factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Laravel\Fortify\RecoveryCode;
 
 /**
  * @extends Factory<User>
@@ -34,9 +32,6 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'remember_token_issued_at' => now(),
-            'two_factor_secret' => null,
-            'two_factor_recovery_codes' => null,
-            'two_factor_confirmed_at' => null,
         ];
     }
 
@@ -47,21 +42,6 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
-        ]);
-    }
-
-    /**
-     * Indicate that the user has completed two factor enrollment.
-     */
-    public function withTwoFactor(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'two_factor_secret' => Crypt::encrypt('JBSWY3DPEHPK3PXP'),
-            'two_factor_recovery_codes' => Crypt::encrypt(json_encode([
-                RecoveryCode::generate(),
-                RecoveryCode::generate(),
-            ])),
-            'two_factor_confirmed_at' => now(),
         ]);
     }
 }

@@ -16,7 +16,7 @@ class AdminLaporanEksporTest extends TestCase
     {
         parent::setUp();
 
-        $admin = User::factory()->withTwoFactor()->create();
+        $admin = User::factory()->create();
         $this->actingAs($admin);
     }
 

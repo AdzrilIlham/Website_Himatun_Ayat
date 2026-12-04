@@ -14,6 +14,7 @@
          cols: { id_donasi: true, donatur: true, kontak: true, email: true, kategori: true, nominal: true, doa: true, bukti: true, status: true, aksi: true },
          resetColumns() { Object.keys(this.cols).forEach(k => this.cols[k] = true); }
      }"
+     :data-realtime-modal-open="(previewSrc || editDonasi.id || confirmModal.actionUrl) ? 'true' : 'false'"
      @open-bukti-modal.window="previewSrc = $event.detail.src; previewDonatur = $event.detail.nama; previewNominal = $event.detail.nominal"
      @open-edit-status-modal.window="editDonasi = $event.detail"
      @open-confirm-modal.window="confirmModal = $event.detail">
@@ -41,7 +42,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-brand-900">Kelola Donasi</h1>
-            <p class="text-xs sm:text-sm text-muted-foreground-1 mt-0.5 font-medium">{{ $totalDonaturTerkini }} donatur terdaftar &bull; {{ $statusCounts['semua'] }} total transaksi</p>
+            <p data-admin-realtime-sync="donasi-header-count" class="text-xs sm:text-sm text-muted-foreground-1 mt-0.5 font-medium">{{ $totalDonaturTerkini }} donatur terdaftar &bull; {{ $statusCounts['semua'] }} total transaksi</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <!-- Tombol Kelola Operasional -->
@@ -67,7 +68,7 @@
     </div>
 
     <!-- 4 Top Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <div data-admin-realtime-sync="donasi-metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <!-- Card 1: TOTAL PENERIMAAN ZIS -->
         <div class="bg-card rounded-2xl p-4 sm:p-5 border border-border/70 shadow-2xs flex flex-col justify-between">
             <div>
@@ -185,7 +186,7 @@
     </div>
 
     <!-- Alokasi Penyaluran Program per Klaster Asnaf Card -->
-    <div class="bg-brand-100 rounded-2xl p-4 sm:p-5 border border-brand-900/5 shadow-2xs">
+    <div data-admin-realtime-sync="donasi-asnaf" class="bg-brand-100 rounded-2xl p-4 sm:p-5 border border-brand-900/5 shadow-2xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
                 <h2 class="text-sm sm:text-base font-bold text-foreground">Alokasi Penyaluran Program per Klaster Asnaf</h2>

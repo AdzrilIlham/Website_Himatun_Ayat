@@ -26,7 +26,7 @@ class EmailOtpController extends Controller
      */
     public function show(Request $request): View|RedirectResponse
     {
-        if (! $request->session()->has('login.totp_passed') || ! $request->session()->has('login.id')) {
+        if (! $request->session()->has('login.otp_required') || ! $request->session()->has('login.id')) {
             return redirect()->route('login');
         }
 
@@ -38,7 +38,7 @@ class EmailOtpController extends Controller
      */
     public function verify(Request $request): RedirectResponse
     {
-        if (! $request->session()->has('login.totp_passed') || ! $request->session()->has('login.id')) {
+        if (! $request->session()->has('login.otp_required') || ! $request->session()->has('login.id')) {
             return redirect()->route('login');
         }
 
@@ -88,7 +88,7 @@ class EmailOtpController extends Controller
             $user->forceFill(['remember_token_issued_at' => now()])->save();
         }
 
-        $request->session()->forget(['login.totp_passed', 'login.id', 'login.remember']);
+        $request->session()->forget(['login.otp_required', 'login.id', 'login.remember']);
         $request->session()->regenerate();
 
         SecurityAuditLog::record('auth.login_success', $user, [
@@ -106,7 +106,7 @@ class EmailOtpController extends Controller
      */
     public function resend(Request $request): RedirectResponse
     {
-        if (! $request->session()->has('login.totp_passed') || ! $request->session()->has('login.id')) {
+        if (! $request->session()->has('login.otp_required') || ! $request->session()->has('login.id')) {
             return redirect()->route('login');
         }
 

@@ -2,21 +2,28 @@
 
 namespace App\Providers;
 
+use App\Actions\Fortify\RecordAuthenticatedLogin;
+use App\Actions\Fortify\RedirectIfEmailOtpRequired;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
-use App\Http\Controllers\Admin\TwoFactorChallengeController;
 use App\Http\Responses\GenericFailedPasswordResetLinkRequestResponse;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Fortify\Actions\AttemptToAuthenticate;
+use Laravel\Fortify\Actions\CanonicalizeUsername;
+use Laravel\Fortify\Actions\EnsureLoginIsNotThrottled;
+use Laravel\Fortify\Actions\PrepareAuthenticatedSession;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse as FailedPasswordResetLinkRequestResponseContract;
 use Laravel\Fortify\Fortify;
-use Laravel\Fortify\Http\Controllers\TwoFactorAuthenticatedSessionController;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -29,12 +36,6 @@ class FortifyServiceProvider extends ServiceProvider
         $this->app->singleton(
             FailedPasswordResetLinkRequestResponseContract::class,
             GenericFailedPasswordResetLinkRequestResponse::class
-        );
-
-        // Bind custom TwoFactorAuthenticatedSessionController to support multi-factor login pipeline with Email OTP
-        $this->app->bind(
-            TwoFactorAuthenticatedSessionController::class,
-            TwoFactorChallengeController::class
         );
     }
 
@@ -61,11 +62,59 @@ class FortifyServiceProvider extends ServiceProvider
 
         // Register custom Fortify view responses matching the application design system
         Fortify::loginView(fn () => view('admin.auth.login'));
-        Fortify::twoFactorChallengeView(fn () => view('admin.auth.two-factor-challenge'));
         Fortify::requestPasswordResetLinkView(fn () => view('admin.auth.forgot-password'));
         Fortify::resetPasswordView(fn (Request $request) => view('admin.auth.reset-password', ['request' => $request]));
         Fortify::verifyEmailView(fn () => view('admin.auth.verify-email'));
         Fortify::confirmPasswordView(fn () => view('admin.auth.confirm-password'));
+
+        // Enforce Email OTP on new or untrusted devices during admin login
+        Fortify::authenticateThrough(function (Request $request): array {
+            return array_filter([
+                config('fortify.limiters.login') ? null : EnsureLoginIsNotThrottled::class,
+                config('fortify.lowercase_usernames') ? CanonicalizeUsername::class : null,
+                RedirectIfEmailOtpRequired::class,
+                AttemptToAuthenticate::class,
+                PrepareAuthenticatedSession::class,
+                RecordAuthenticatedLogin::class,
+            ]);
+        });
+
+        // Customize authentication email templates to match Yayasan Himmatun Ayat design system
+        ResetPassword::toMailUsing(function (mixed $notifiable, #[\SensitiveParameter] string $token): MailMessage {
+            $actionUrl = url(route('password.reset', [
+                'token' => $token,
+                'email' => $notifiable->getEmailForPasswordReset(),
+            ], false));
+            $expireMinutes = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
+
+            return (new MailMessage)
+                ->subject('Atur Ulang Password — Yayasan Himmatun Ayat Bandung')
+                ->view([
+                    'html' => 'emails.auth.reset-password',
+                    'text' => 'emails.auth.reset-password-text',
+                ], [
+                    'user' => $notifiable,
+                    'actionUrl' => $actionUrl,
+                    'expireMinutes' => $expireMinutes,
+                    'whatsappAdmin' => (string) config('app.whatsapp_admin', '6285862033063'),
+                ]);
+        });
+
+        VerifyEmail::toMailUsing(function (mixed $notifiable, string $url): MailMessage {
+            $expireMinutes = (int) config('auth.verification.expire', 60);
+
+            return (new MailMessage)
+                ->subject('Verifikasi Alamat Email — Yayasan Himmatun Ayat Bandung')
+                ->view([
+                    'html' => 'emails.auth.verify-email',
+                    'text' => 'emails.auth.verify-email-text',
+                ], [
+                    'user' => $notifiable,
+                    'actionUrl' => $url,
+                    'expireMinutes' => $expireMinutes,
+                    'whatsappAdmin' => (string) config('app.whatsapp_admin', '6285862033063'),
+                ]);
+        });
 
         // Configure login rate limiter: 5 attempts per minute per email + IP, plus account-level cap
         RateLimiter::for('login', function (Request $request) {
@@ -74,16 +123,6 @@ class FortifyServiceProvider extends ServiceProvider
             return [
                 Limit::perMinute(5)->by($email.'|'.$request->ip()),
                 Limit::perMinute(10)->by('login-account:'.$email),
-            ];
-        });
-
-        // Configure two-factor rate limiter: 5 attempts per minute per IP and per challenged account
-        RateLimiter::for('two-factor', function (Request $request) {
-            $loginId = (string) ($request->session()->get('login.id') ?: 'unknown');
-
-            return [
-                Limit::perMinute(5)->by($loginId.'|'.$request->ip()),
-                Limit::perMinute(5)->by('2fa-account:'.$loginId),
             ];
         });
     }

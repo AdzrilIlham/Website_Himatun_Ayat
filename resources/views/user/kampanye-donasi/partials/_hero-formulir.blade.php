@@ -258,30 +258,46 @@
                     </div>
 
                     @php
-                        $doaItems = $recentDoa->values();
-                        $doaCount = $doaItems->count();
-                        $visibleCount = 3;
-                        $canScrollDoa = $doaCount > $visibleCount;
-                        $displayDoaItems = $canScrollDoa
-                            ? $doaItems->concat($doaItems->take($visibleCount))
-                            : $doaItems;
+                        $initialDoaItems = $recentDoa->values()->map(fn ($doa) => [
+                            'id' => $doa->id,
+                            'nama_donatur' => $doa->nama_donatur,
+                            'nominal_formatted' => 'Rp'.number_format((float) $doa->nominal, 2, ',', '.'),
+                            'time_ago' => $doa->created_at ? $doa->created_at->diffForHumans() : 'Baru saja',
+                            'pesan_doa' => $doa->pesan_doa,
+                        ])->all();
                     @endphp
 
-                    <!-- Card Doa & Harapan Sesuai Mockup (Smooth Auto-Scrolling Vertical Carousel, Tanpa Pagination Dots) -->
-                    <div class="bg-white border border-slate-200/80 rounded-[32px] p-6 sm:p-7 shadow-lg relative overflow-hidden"
+                    <!-- Card Doa & Harapan Sesuai Mockup (Smooth Auto-Scrolling Vertical Carousel + Live Real-Time Sync) -->
+                    <div wire:ignore
+                        class="bg-white border border-slate-200/80 rounded-[32px] p-6 sm:p-7 shadow-lg relative overflow-hidden"
                         x-data="{
+                            doaItems: @js($initialDoaItems),
+                            visibleCount: 3,
                             currentIndex: 0,
-                            totalItems: {{ $doaCount }},
-                            canScroll: {{ $canScrollDoa ? 'true' : 'false' }},
                             paused: false,
                             isTransitioning: true,
                             offsetY: 0,
                             viewportHeight: 310,
                             intervalId: null,
+                            avatarUrl: '{{ file_exists(public_path('images/avatars/avatar-boy.svg')) ? asset('images/avatars/avatar-boy.svg') : '' }}',
+                            get totalItems() {
+                                return this.doaItems.length;
+                            },
+                            get canScroll() {
+                                return this.totalItems > this.visibleCount;
+                            },
+                            get displayDoaItems() {
+                                if (!this.canScroll) return this.doaItems;
+                                return this.doaItems.concat(this.doaItems.slice(0, this.visibleCount));
+                            },
                             init() {
                                 this.$nextTick(() => {
                                     this.updateMeasurements();
                                 });
+                                this.startCarousel();
+                            },
+                            startCarousel() {
+                                if (this.intervalId) clearInterval(this.intervalId);
                                 if (this.canScroll) {
                                     this.intervalId = setInterval(() => {
                                         if (!this.paused) {
@@ -290,15 +306,35 @@
                                     }, 3200);
                                 }
                             },
+                            applyRealtimeDoa(freshItems) {
+                                if (!Array.isArray(freshItems)) return;
+                                const prevCanScroll = this.canScroll;
+                                this.isTransitioning = false;
+                                this.currentIndex = 0;
+                                this.offsetY = 0;
+                                this.doaItems = freshItems;
+                                this.$nextTick(() => {
+                                    this.updateMeasurements();
+                                    if (!prevCanScroll && this.canScroll) {
+                                        this.startCarousel();
+                                    } else if (prevCanScroll && !this.canScroll && this.intervalId) {
+                                        clearInterval(this.intervalId);
+                                        this.intervalId = null;
+                                    }
+                                });
+                            },
                             updateMeasurements() {
                                 const track = this.$refs.doaTrack;
-                                if (!track || !track.children.length) return;
-                                const firstChild = track.children[this.currentIndex];
+                                if (!track) return;
+                                const cards = Array.from(track.children).filter(el => el.hasAttribute('data-doa-card'));
+                                if (!cards.length) return;
+                                const idx = Math.min(this.currentIndex, cards.length - 1);
+                                const firstChild = cards[idx];
                                 if (!firstChild) return;
                                 this.offsetY = firstChild.offsetTop;
 
-                                const lastVisibleIdx = Math.min(this.currentIndex + 2, track.children.length - 1);
-                                const lastChild = track.children[lastVisibleIdx];
+                                const lastVisibleIdx = Math.min(idx + 2, cards.length - 1);
+                                const lastChild = cards[lastVisibleIdx];
                                 if (lastChild) {
                                     this.viewportHeight = (lastChild.offsetTop + lastChild.offsetHeight) - firstChild.offsetTop + 4;
                                 }
@@ -321,6 +357,7 @@
                                 if (this.intervalId) clearInterval(this.intervalId);
                             }
                         }"
+                        @public:kampanye-doa-update.window="applyRealtimeDoa($event.detail)"
                         @resize.window.debounce.150ms="updateMeasurements()"
                         @mouseenter="paused = true"
                         @mouseleave="paused = false">
@@ -336,47 +373,43 @@
                         </div>
 
                         <!-- Area Kartu Doa Otomatis Bergulir Halus (Smooth Vertical Scroll) -->
-                        @if ($doaCount > 0)
-                            <div class="relative overflow-hidden transition-[height] duration-500 ease-out px-0.5 -mx-0.5"
-                                :style="`height: ${viewportHeight}px`">
-                                <div x-ref="doaTrack"
-                                    :class="isTransitioning ? 'transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]' : 'transition-none'"
-                                    :style="`transform: translateY(-${offsetY}px)`"
-                                    class="space-y-3.5 w-full will-change-transform">
-                                    @foreach ($displayDoaItems as $doa)
-                                        <div class="bg-white rounded-2xl p-4 sm:p-4.5 shadow-2xs border border-slate-200/80 transition hover:shadow-xs">
-                                            <div class="flex items-center gap-3">
-                                                <!-- Avatar Icon Bulat -->
-                                                <div class="w-9 h-9 rounded-full bg-brand-700 text-white flex items-center justify-center shrink-0">
-                                                    @if(file_exists(public_path('images/avatars/avatar-boy.svg')))
-                                                        <img src="{{ asset('images/avatars/avatar-boy.svg') }}" alt="Avatar" class="w-5 h-5">
-                                                    @else
-                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                                                        </svg>
-                                                    @endif
-                                                </div>
-                                                <div>
-                                                    <div class="font-bold text-xs sm:text-sm text-foreground leading-tight">
-                                                        {{ $doa->nama_donatur }}
-                                                    </div>
-                                                    <div class="text-2xs text-muted-foreground-1 font-medium tabular">
-                                                        Donasi Rp{{ number_format($doa->nominal, 2, ',', '.') }} • {{ $doa->created_at->diffForHumans() }}
-                                                    </div>
-                                                </div>
+                        <div x-show="totalItems > 0"
+                             class="relative overflow-hidden transition-[height] duration-500 ease-out px-0.5 -mx-0.5"
+                             :style="`height: ${viewportHeight}px`">
+                            <div x-ref="doaTrack"
+                                 :class="isTransitioning ? 'transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]' : 'transition-none'"
+                                 :style="`transform: translateY(-${offsetY}px)`"
+                                 class="space-y-3.5 w-full will-change-transform">
+                                <template x-for="(doa, idx) in displayDoaItems" :key="idx + '-' + doa.id">
+                                    <div data-doa-card class="bg-white rounded-2xl p-4 sm:p-4.5 shadow-2xs border border-slate-200/80 transition hover:shadow-xs">
+                                        <div class="flex items-center gap-3">
+                                            <!-- Avatar Icon Bulat -->
+                                            <div class="w-9 h-9 rounded-full bg-brand-700 text-white flex items-center justify-center shrink-0">
+                                                <template x-if="avatarUrl">
+                                                    <img :src="avatarUrl" alt="Avatar" class="w-5 h-5">
+                                                </template>
+                                                <template x-if="!avatarUrl">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                                    </svg>
+                                                </template>
                                             </div>
-                                            <p class="mt-3 text-xs sm:text-sm text-slate-700 leading-relaxed italic">
-                                                &ldquo;{{ $doa->pesan_doa }}&rdquo;
-                                            </p>
+                                            <div>
+                                                <div class="font-bold text-xs sm:text-sm text-foreground leading-tight" x-text="doa.nama_donatur"></div>
+                                                <div class="text-2xs text-muted-foreground-1 font-medium tabular"
+                                                     x-text="'Donasi ' + doa.nominal_formatted + ' • ' + doa.time_ago"></div>
+                                            </div>
                                         </div>
-                                    @endforeach
-                                </div>
+                                        <p class="mt-3 text-xs sm:text-sm text-slate-700 leading-relaxed italic"
+                                           x-text="'“' + doa.pesan_doa + '”'"></p>
+                                    </div>
+                                </template>
                             </div>
-                        @else
-                            <div class="bg-card rounded-2xl p-6 text-center text-muted-foreground text-xs">
-                                Belum ada untaian doa. Jadilah donatur pertama yang mengirimkan doa!
-                            </div>
-                        @endif
+                        </div>
+
+                        <div x-show="totalItems === 0" x-cloak class="bg-card rounded-2xl p-6 text-center text-muted-foreground text-xs">
+                            Belum ada untaian doa. Jadilah donatur pertama yang mengirimkan doa!
+                        </div>
                     </div>
                 </div>
 

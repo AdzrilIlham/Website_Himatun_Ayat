@@ -29,7 +29,7 @@ class BeritaIntegrationTest extends TestCase
 
     public function test_admin_can_publish_news_with_image_to_public_pages(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
 
         $this->post(route('admin.berita.store'), $this->payload([
             'gambar' => $this->cloudinaryImageReference('gambar'),
@@ -66,7 +66,7 @@ class BeritaIntegrationTest extends TestCase
         Storage::fake('public');
         Storage::disk('public')->put('berita/old.jpg', 'old');
         $berita = BeritaKegiatan::factory()->create(['gambar' => 'berita/old.jpg']);
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $this->get(route('admin.berita.edit', $berita))->assertOk()->assertSee($berita->judul);
 
         $this->put(route('admin.berita.update', $berita), $this->payload([
@@ -90,7 +90,7 @@ class BeritaIntegrationTest extends TestCase
 
     public function test_invalid_input_does_not_create_news(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
 
         $this->post(route('admin.berita.store'), [])->assertSessionHasErrors([
             'judul', 'kategori', 'tanggal_publikasi', 'status', 'ringkasan', 'konten',
@@ -103,7 +103,7 @@ class BeritaIntegrationTest extends TestCase
 
     public function test_content_is_sanitized_and_duplicate_titles_get_unique_urls(): void
     {
-        $this->actingAs(User::factory()->withTwoFactor()->create());
+        $this->actingAs(User::factory()->create());
         $this->post(route('admin.berita.store'), $this->payload())->assertRedirect();
         $this->post(route('admin.berita.store'), $this->payload([
             'konten' => '<p onclick="alert(1)">Aman</p><script>alert(1)</script><a href="javascript:alert(1)">Link</a>',

@@ -8,6 +8,7 @@ use App\Models\Donasi;
 use App\Models\Kampanye;
 use App\Models\PengeluaranOperasional;
 use App\Models\PenyaluranDana;
+use App\Services\RealtimeVersionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -240,6 +241,8 @@ class KelolaDonasiController extends Controller
             }
         });
 
+        app(RealtimeVersionService::class)->bump('donasi', 'kampanye');
+
         return back()->with('success', "Data donatur {$validated['nama_donatur']} berhasil ditambahkan.");
     }
 
@@ -291,6 +294,8 @@ class KelolaDonasiController extends Controller
             }
         });
 
+        app(RealtimeVersionService::class)->bump('donasi', 'kampanye');
+
         return back()->with('success', "Data donasi {$validated['nama_donatur']} berhasil diperbarui.");
     }
 
@@ -324,6 +329,8 @@ class KelolaDonasiController extends Controller
             }
         });
 
+        app(RealtimeVersionService::class)->bump('donasi', 'kampanye');
+
         $kode = $donasi->kode_donasi ?: 'DNS-'.str_pad((string) $donasi->id, 4, '0', STR_PAD_LEFT);
 
         return back()->with('success', "Donasi #{$kode} dari {$donasi->nama_donatur} telah diverifikasi.");
@@ -355,6 +362,8 @@ class KelolaDonasiController extends Controller
             ]);
         });
 
+        app(RealtimeVersionService::class)->bump('donasi', 'kampanye');
+
         $kode = $donasi->kode_donasi ?: 'DNS-'.str_pad((string) $donasi->id, 4, '0', STR_PAD_LEFT);
 
         return back()->with('warning', "Donasi #{$kode} dari {$donasi->nama_donatur} telah ditolak.");
@@ -380,6 +389,8 @@ class KelolaDonasiController extends Controller
 
             $locked->delete();
         });
+
+        app(RealtimeVersionService::class)->bump('donasi', 'kampanye');
 
         return back()->with('success', "Data donasi {$nama} berhasil dihapus.");
     }

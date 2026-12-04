@@ -19,7 +19,7 @@ class PengajuanKegiatanTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->withTwoFactor()->create();
+        $this->admin = User::factory()->create();
     }
 
     /**

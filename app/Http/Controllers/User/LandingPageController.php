@@ -8,6 +8,7 @@ use App\Models\BeritaKegiatan;
 use App\Models\Donasi;
 use App\Models\Kampanye;
 use App\Services\LaporanService;
+use App\Services\RealtimeVersionService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -17,9 +18,11 @@ use Illuminate\Support\Str;
 class LandingPageController extends Controller
 {
     /**
-     * Menampilkan halaman landing page utama untuk user / publik.
+     * Bangun seluruh data dinamis untuk halaman landing page dan endpoint real-time.
+     *
+     * @return array<string, mixed>
      */
-    public function index()
+    public function buildLandingData(): array
     {
         $kampanyeAktif = Kampanye::query()
             ->where('status', 'aktif')
@@ -35,7 +38,7 @@ class LandingPageController extends Controller
         $kegiatanMendatang = $this->kegiatanMendatang();
         $alokasiDana = $this->alokasiDana();
 
-        return view('user.landing-page.index', [
+        return [
             'impactStats' => $this->impactStats(),
             'recentDonors' => $this->recentDonors(),
             'programUtama' => $programUtama ? $this->formatKampanye($programUtama, 260) : null,
@@ -44,6 +47,24 @@ class LandingPageController extends Controller
             'kategoriBerita' => $beritaTerbaru->pluck('kategori')->unique()->values(),
             'kegiatanMendatang' => $kegiatanMendatang,
             'alokasiDana' => $alokasiDana,
+        ];
+    }
+
+    /**
+     * Menampilkan halaman landing page utama untuk user / publik.
+     */
+    public function index(RealtimeVersionService $versions)
+    {
+        $data = $this->buildLandingData();
+
+        return view('user.landing-page.index', [
+            ...$data,
+            'realtimeLandingConfig' => [
+                'url' => route('realtime.public.landing'),
+                'version' => $versions->tokenFor(['donasi', 'kampanye', 'anak_asuh', 'berita'], 'landing'),
+                'page' => 'landing',
+                'intervalMs' => 2000,
+            ],
             'title' => 'Yayasan Himmatun Ayat Bandung - Mengukir Senyum dan Masa Depan Anak Yatim',
         ]);
     }
