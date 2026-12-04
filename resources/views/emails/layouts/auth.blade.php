@@ -25,7 +25,7 @@
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 0 auto 14px auto;">
                                 <tr>
                                     <td align="center" valign="middle" style="width: 56px; height: 56px; background-color: #FFFFFF; border-radius: 14px; padding: 6px; box-shadow: 0 4px 12px rgba(8, 28, 21, 0.16);">
-                                        <img src="{{ asset('images/logo-himmatun-ayat.png') }}" alt="Logo Yayasan Himmatun Ayat" width="44" height="44" style="display: block; width: 44px; height: 44px; border: 0; margin: 0 auto;">
+                                        <img src="{{ config('mail.logo_url') }}" alt="Logo Yayasan Himmatun Ayat" width="44" height="44" style="display: block; width: 44px; height: 44px; border: 0; margin: 0 auto;">
                                     </td>
                                 </tr>
                             </table>

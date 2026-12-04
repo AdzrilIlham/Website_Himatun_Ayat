@@ -173,7 +173,7 @@ class AuthEmailsTest extends TestCase
     {
         $this->assertStringContainsString('#1B4332', $html);
         $this->assertStringContainsString('#2D6A4F', $html);
-        $this->assertStringContainsString('logo-himmatun-ayat.png', $html);
+        $this->assertStringContainsString('https://res.cloudinary.com/rjsox00n/image/upload/logo-himmatun-ayat.png', $html);
         $this->assertStringContainsString('Jalan Cibiru Indah VII', $html);
         $this->assertStringContainsString('Yayasan Himmatun Ayat Bandung', $html);
         $this->assertStringContainsString('Jalan Cibiru Indah VII', $text);
