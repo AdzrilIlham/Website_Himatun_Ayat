@@ -8,10 +8,13 @@ use App\Models\BeritaKegiatan;
 use App\Models\Donasi;
 use App\Models\Kampanye;
 use App\Models\PengajuanKegiatan;
+use App\Models\PengeluaranOperasional;
+use App\Models\PenyaluranDana;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -607,6 +610,168 @@ class LaporanService
             'items' => $pengajuanMenunggu,
             'bentrok_ids' => $bentrokPengajuanIds,
             'tanggal_terjadwal' => $tanggalTerjadwal,
+        ];
+    }
+
+    /**
+     * Ringkasan keuangan ZIS, penyaluran klaster asnaf, operasional, dan arus kas untuk Kelola Donasi dan ekspor.
+     *
+     * @return array{
+     *     metrics: array{
+     *         total_zis: float,
+     *         total_transaksi_zis: int,
+     *         nominal_bulan_ini: float,
+     *         nominal_bulan_lalu: float,
+     *         persen_bulan_lalu: float,
+     *         penyaluran_program: float,
+     *         total_transaksi_penyaluran: int,
+     *         rasio_efektivitas: float,
+     *         operasional_hak_milik: float,
+     *         total_transaksi_operasional: int,
+     *         rasio_operasional: float,
+     *         is_within_baznas_limit: bool,
+     *         status_baznas: string,
+     *         total_pengeluaran: float,
+     *         saldo_kas: float
+     *     },
+     *     klaster_labels: array<string, string>,
+     *     asnaf: array<string, mixed>,
+     *     penyaluran_list: Collection<int, PenyaluranDana>,
+     *     operasional_list: Collection<int, PengeluaranOperasional>,
+     *     pemasukan_per_program: Collection<int, array{judul: string, jumlah_transaksi: int, total_nominal: float, persen: float}>
+     * }
+     */
+    public function getRingkasanKeuanganZis(): array
+    {
+        $totalZis = (float) Donasi::where('status', 'verified')->sum('nominal');
+        $totalTransaksiZis = Donasi::where('status', 'verified')->count();
+
+        $totalPenyaluranProgram = (float) PenyaluranDana::sum('nominal');
+        $totalTransaksiPenyaluran = PenyaluranDana::count();
+
+        $totalOperasional = (float) PengeluaranOperasional::sum('nominal');
+        $totalTransaksiOperasional = PengeluaranOperasional::count();
+
+        $totalPengeluaran = $totalPenyaluranProgram + $totalOperasional;
+        $saldoKas = max(0, $totalZis - $totalPenyaluranProgram - $totalOperasional);
+
+        $rasioEfektivitas = $totalZis > 0
+            ? round(($totalPenyaluranProgram / $totalZis) * 100, 1)
+            : 0.0;
+
+        $rasioOperasional = $totalZis > 0
+            ? round(($totalOperasional / $totalZis) * 100, 1)
+            : 0.0;
+
+        $isWithinBaznasLimit = $rasioOperasional <= 12.5;
+        $statusBaznas = $isWithinBaznasLimit
+            ? 'Di bawah batas maks. BAZNAS (12.5%)'
+            : 'Melebihi batas maks. BAZNAS (12.5%)';
+
+        $nominalBulanIni = (float) Donasi::where('status', 'verified')
+            ->whereMonth('diverifikasi_pada', now()->month)
+            ->whereYear('diverifikasi_pada', now()->year)
+            ->sum('nominal');
+
+        $nominalBulanLalu = (float) Donasi::where('status', 'verified')
+            ->whereMonth('diverifikasi_pada', now()->subMonth()->month)
+            ->whereYear('diverifikasi_pada', now()->subMonth()->year)
+            ->sum('nominal');
+
+        $persenBulanLalu = $nominalBulanLalu > 0
+            ? round((($nominalBulanIni - $nominalBulanLalu) / $nominalBulanLalu) * 100, 1)
+            : 0.0;
+
+        $metrics = [
+            'total_zis' => $totalZis,
+            'total_transaksi_zis' => $totalTransaksiZis,
+            'nominal_bulan_ini' => $nominalBulanIni,
+            'nominal_bulan_lalu' => $nominalBulanLalu,
+            'persen_bulan_lalu' => $persenBulanLalu,
+            'penyaluran_program' => $totalPenyaluranProgram,
+            'total_transaksi_penyaluran' => $totalTransaksiPenyaluran,
+            'rasio_efektivitas' => $rasioEfektivitas,
+            'operasional_hak_milik' => $totalOperasional,
+            'total_transaksi_operasional' => $totalTransaksiOperasional,
+            'rasio_operasional' => $rasioOperasional,
+            'is_within_baznas_limit' => $isWithinBaznasLimit,
+            'status_baznas' => $statusBaznas,
+            'total_pengeluaran' => $totalPengeluaran,
+            'saldo_kas' => $saldoKas,
+        ];
+
+        $klasterLabels = PenyaluranDana::klasterLabels();
+
+        $klasterRows = PenyaluranDana::select(
+            'klaster_asnaf',
+            DB::raw('SUM(nominal) as total'),
+            DB::raw('COUNT(*) as jumlah_transaksi')
+        )
+            ->groupBy('klaster_asnaf')
+            ->get()
+            ->keyBy('klaster_asnaf');
+
+        $totalRealisasi = (float) $klasterRows->sum('total');
+
+        $klasterColors = [
+            'pendidikan' => ['bg' => 'bg-brand-700', 'dot' => 'bg-brand-700'],
+            'nutrisi' => ['bg' => 'bg-brand-400', 'dot' => 'bg-brand-400'],
+            'kesehatan' => ['bg' => 'bg-warning', 'dot' => 'bg-warning'],
+            'asrama' => ['bg' => 'bg-muted-foreground', 'dot' => 'bg-muted-foreground'],
+            'lainnya' => ['bg' => 'bg-slate-400', 'dot' => 'bg-slate-400'],
+        ];
+
+        $asnafBreakdown = [];
+        foreach ($klasterLabels as $key => $label) {
+            $nominal = isset($klasterRows[$key]) ? (float) $klasterRows[$key]->total : 0.0;
+            $jumlahTransaksi = isset($klasterRows[$key]) ? (int) $klasterRows[$key]->jumlah_transaksi : 0;
+            $persen = $totalRealisasi > 0 ? (int) round(($nominal / $totalRealisasi) * 100) : 0;
+            $persenDesimal = $totalRealisasi > 0 ? round(($nominal / $totalRealisasi) * 100, 1) : 0.0;
+
+            $asnafBreakdown[$key] = [
+                'nama' => $label,
+                'nominal' => $nominal,
+                'jumlah_transaksi' => $jumlahTransaksi,
+                'persen' => $persen,
+                'persen_desimal' => $persenDesimal,
+                'bg' => $klasterColors[$key]['bg'] ?? 'bg-slate-400',
+                'dot' => $klasterColors[$key]['dot'] ?? 'bg-slate-400',
+            ];
+        }
+
+        $asnaf = [
+            'total_realisasi' => $totalRealisasi,
+            ...$asnafBreakdown,
+        ];
+
+        $penyaluranList = PenyaluranDana::latest('tanggal_penyaluran')->latest('id')->get();
+        $operasionalList = PengeluaranOperasional::latest('tanggal_pengeluaran')->latest('id')->get();
+
+        $pemasukanPerProgram = Donasi::with('kampanye')
+            ->where('status', 'verified')
+            ->get()
+            ->groupBy('kampanye_id')
+            ->map(function (Collection $items) use ($totalZis): array {
+                $first = $items->first();
+                $totalNominal = (float) $items->sum('nominal');
+
+                return [
+                    'judul' => $first?->kampanye?->judul ?? 'Donasi Umum',
+                    'jumlah_transaksi' => $items->count(),
+                    'total_nominal' => $totalNominal,
+                    'persen' => $totalZis > 0 ? round(($totalNominal / $totalZis) * 100, 1) : 0.0,
+                ];
+            })
+            ->sortByDesc('total_nominal')
+            ->values();
+
+        return [
+            'metrics' => $metrics,
+            'klaster_labels' => $klasterLabels,
+            'asnaf' => $asnaf,
+            'penyaluran_list' => $penyaluranList,
+            'operasional_list' => $operasionalList,
+            'pemasukan_per_program' => $pemasukanPerProgram,
         ];
     }
 }

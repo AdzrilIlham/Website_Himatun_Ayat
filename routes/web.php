@@ -121,6 +121,8 @@ Route::prefix('admin')->name('admin.')->middleware([
     Route::post('/kelola-donasi/{donasi}/terima', [KelolaDonasiController::class, 'terima'])->name('kelola-donasi.terima');
     Route::delete('/kelola-donasi/{donasi}', [KelolaDonasiController::class, 'destroy'])->name('kelola-donasi.destroy');
     Route::get('/kelola-donasi/export', [KelolaDonasiController::class, 'export'])->name('kelola-donasi.export');
+    Route::get('/kelola-donasi/export-keuangan/pdf', [KelolaDonasiController::class, 'exportKeuanganPdf'])->name('kelola-donasi.export-keuangan.pdf');
+    Route::get('/kelola-donasi/export-keuangan/excel', [KelolaDonasiController::class, 'exportKeuanganExcel'])->name('kelola-donasi.export-keuangan.excel');
 
     // Penyaluran Dana (CRUD)
     Route::post('/penyaluran-dana', [PenyaluranDanaController::class, 'store'])->name('penyaluran-dana.store');
