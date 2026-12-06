@@ -14,10 +14,12 @@
         <div class="flex items-center gap-2">
             <!-- Tombol Buat Kampanye Baru -->
             <a href="{{ route('admin.kelola-kampanye.create') }}"
-               class="btn btn-primary btn-sm sm:btn-md rounded-xl shadow-xs cursor-pointer">
-                <svg class="w-4 h-4 text-white shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
+               class="group btn btn-primary rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm hover:shadow-md ring-1 ring-brand-900/10 active:scale-[0.98] transition-all duration-150 cursor-pointer">
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded-md bg-white/15 group-hover:bg-white/25 transition-colors shrink-0">
+                    <svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                </span>
                 <span>Buat Kampanye Baru</span>
             </a>
         </div>
@@ -237,9 +239,9 @@
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">
                             <div class="inline-flex items-center justify-center gap-1.5">
                                 <!-- Edit -->
-                                <a href="{{ route('admin.kelola-kampanye.edit', $item->id) }}" 
+                                <a href="{{ route('admin.kelola-kampanye.edit', $item->id) }}"
                                    title="Edit Kampanye"
-                                   class="text-muted-foreground-1 hover:text-brand-700 transition p-1.5 rounded-lg hover:bg-brand-50 cursor-pointer">
+                                   class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-brand-700 hover:border-brand-200 hover:bg-brand-50 active:scale-95 transition-all duration-150 cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                                     </svg>
@@ -249,13 +251,13 @@
                                 <form method="POST" action="{{ route('admin.kelola-kampanye.destroy', $item->id) }}" class="inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" 
+                                    <button type="submit"
                                             data-confirm="Apakah Anda yakin ingin menghapus kampanye '{{ $item->judul }}'? Tindakan ini tidak dapat dibatalkan."
                                             data-confirm-title="Hapus Kampanye"
                                             data-confirm-type="danger"
                                             data-confirm-button="Ya, Hapus"
                                             title="Hapus Kampanye"
-                                            class="text-danger hover:text-danger transition p-1.5 rounded-lg hover:bg-danger-soft cursor-pointer">
+                                            class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-danger hover:border-danger/30 hover:bg-danger-soft active:scale-95 transition-all duration-150 cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                         </svg>
@@ -318,10 +320,10 @@
                         <span>{{ $item->periode_text }}</span>
                     </div>
 
-                    <div class="flex items-center gap-2 shrink-0">
+                    <div class="flex items-center gap-1.5 shrink-0">
                         <!-- Edit Button -->
-                        <a href="{{ route('admin.kelola-kampanye.edit', $item->id) }}" 
-                           class="p-1.5 rounded-lg bg-surface text-muted-foreground-2 hover:bg-surface-hover transition"
+                        <a href="{{ route('admin.kelola-kampanye.edit', $item->id) }}"
+                           class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-brand-700 hover:border-brand-200 hover:bg-brand-50 active:scale-95 transition-all duration-150 cursor-pointer"
                            title="Edit">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
@@ -332,12 +334,12 @@
                         <form method="POST" action="{{ route('admin.kelola-kampanye.destroy', $item->id) }}" class="inline">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" 
+                            <button type="submit"
                                     data-confirm="Apakah Anda yakin ingin menghapus kampanye '{{ $item->judul }}'? Tindakan ini tidak dapat dibatalkan."
                                     data-confirm-title="Hapus Kampanye"
                                     data-confirm-type="danger"
                                     data-confirm-button="Ya, Hapus"
-                                    class="p-1.5 rounded-lg bg-danger-soft text-danger hover:bg-danger-soft transition cursor-pointer"
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-danger hover:border-danger/30 hover:bg-danger-soft active:scale-95 transition-all duration-150 cursor-pointer"
                                     title="Hapus">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
@@ -364,12 +366,17 @@
             {{-- Prev Link --}}
             @if ($kampanyeList->onFirstPage())
                 <span class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground cursor-not-allowed border border-border bg-muted">
-                    &lt;
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                    </svg>
                 </span>
             @else
-                <a href="{{ $kampanyeList->previousPageUrl() }}" 
+                <a href="{{ $kampanyeList->previousPageUrl() }}"
+                   title="Halaman Sebelumnya"
                    class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground-2 hover:bg-muted hover:text-foreground border border-border transition">
-                    &lt;
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                    </svg>
                 </a>
             @endif
 
@@ -380,7 +387,7 @@
                         {{ $p }}
                     </span>
                 @else
-                    <a href="{{ $kampanyeList->url($p) }}" 
+                    <a href="{{ $kampanyeList->url($p) }}"
                        class="w-8 h-8 rounded-lg text-muted-foreground-2 hover:bg-muted flex items-center justify-center font-medium text-xs sm:text-sm border border-border transition">
                         {{ $p }}
                     </a>
@@ -389,13 +396,18 @@
 
             {{-- Next Link --}}
             @if ($kampanyeList->hasMorePages())
-                <a href="{{ $kampanyeList->nextPageUrl() }}" 
+                <a href="{{ $kampanyeList->nextPageUrl() }}"
+                   title="Halaman Selanjutnya"
                    class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground-2 hover:bg-muted hover:text-foreground border border-border transition">
-                    &gt;
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                    </svg>
                 </a>
             @else
                 <span class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground cursor-not-allowed border border-border bg-muted">
-                    &gt;
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                    </svg>
                 </span>
             @endif
         </nav>

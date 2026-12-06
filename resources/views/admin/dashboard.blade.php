@@ -78,17 +78,17 @@
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-brand-900">Ringkasan Dashboard</h1>
             <p class="text-xs text-muted-foreground-1 mt-0.5">Selamat datang kembali, Admin. Berikut ringkasan aktivitas hari ini.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-            <a href="{{ route('admin.dashboard.export.pdf') }}" 
-               class="btn btn-secondary btn-sm rounded-full">
-                <svg class="w-3.5 h-3.5 text-muted-foreground-1" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.dashboard.export.pdf') }}"
+               class="btn btn-secondary rounded-xl px-3.5 py-2 text-xs font-semibold shadow-2xs hover:border-brand-200 hover:bg-brand-50/50 active:scale-[0.98] transition-all duration-150 cursor-pointer">
+                <svg class="w-4 h-4 text-danger shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                 </svg>
                 <span>Ekspor PDF</span>
             </a>
-            <a href="{{ route('admin.dashboard.export.excel') }}" 
-               class="btn btn-secondary btn-sm rounded-full">
-                <svg class="w-3.5 h-3.5 text-muted-foreground-1" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <a href="{{ route('admin.dashboard.export.excel') }}"
+               class="btn btn-secondary rounded-xl px-3.5 py-2 text-xs font-semibold shadow-2xs hover:border-brand-200 hover:bg-brand-50/50 active:scale-[0.98] transition-all duration-150 cursor-pointer">
+                <svg class="w-4 h-4 text-brand-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5h7.5c.621 0 1.125-.504 1.125-1.125m-9.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625c.621 0 1.125-.504 1.125-1.125V5.625m-1.125 13.875h-7.5c-.621 0-1.125-.504-1.125-1.125m9.75 0v-1.5c0-.621-.504-1.125-1.125-1.125m0 0h-7.5m7.5 0V5.625m-19.5 0A1.125 1.125 0 014.5 4.5h15a1.125 1.125 0 011.125 1.125v10.5m-16.125-10.5h16.125" />
                 </svg>
                 <span>Ekspor Excel</span>
@@ -179,8 +179,11 @@
                 </div>
             </div>
             <a href="{{ route('admin.pengajuan-kegiatan.index', ['status' => 'menunggu']) }}"
-               class="btn btn-secondary btn-sm rounded-full text-xs font-semibold self-start sm:self-auto">
-                <span>Lihat Semua Pengajuan &rarr;</span>
+               class="btn btn-secondary rounded-xl px-3.5 py-2 text-xs font-semibold shadow-2xs hover:border-brand-200 hover:bg-brand-50/50 active:scale-[0.98] transition-all duration-150 self-start sm:self-auto">
+                <span>Lihat Semua Pengajuan</span>
+                <svg class="w-3.5 h-3.5 text-brand-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
             </a>
         </div>
 
@@ -209,8 +212,11 @@
                         <template x-if="!item.is_bentrok">
                             <button type="button"
                                     @click="selectedPengajuan = { id: item.id, nama_pemohon: item.nama_pemohon, jenis_kegiatan: item.jenis_kegiatan, tanggal_label: item.tanggal_label, waktu: item.waktu }; setujuiModalOpen = true"
-                                    class="text-2xs font-bold text-brand-700 hover:text-brand-800 cursor-pointer">
-                                Setujui (ACC) &rarr;
+                                    class="inline-flex items-center gap-1 rounded-lg bg-brand-700 px-2.5 py-1 text-2xs font-semibold text-white hover:bg-brand-800 shadow-2xs active:scale-95 transition-all duration-150 cursor-pointer">
+                                <svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                </svg>
+                                <span>Setujui (ACC)</span>
                             </button>
                         </template>
                     </div>
@@ -255,8 +261,8 @@
 
                 <form :action="'/admin/pengajuan-kegiatan/' + selectedPengajuan.id + '/setujui'" method="POST" class="flex items-center justify-end gap-2.5 pt-1">
                     @csrf
-                    <button type="button" @click="closeSetujuiModal()" class="btn btn-secondary text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/40 btn-sm px-4">Batal</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-5">
+                    <button type="button" @click="closeSetujuiModal()" class="btn btn-secondary rounded-xl px-4 py-2 text-xs font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">Batal</button>
+                    <button type="submit" class="btn btn-primary rounded-xl px-4 py-2 text-xs font-semibold shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-150 cursor-pointer">
                         <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                         </svg>
@@ -289,21 +295,21 @@
                     <div class="hs-dropdown relative inline-flex [--placement:bottom-right]">
                         <button id="hs-chart-period-dropdown" 
                                 type="button" 
-                                class="hs-dropdown-toggle inline-flex items-center gap-x-2 py-1.5 px-3 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-foreground shadow-2xs transition focus:outline-hidden"
+                                class="hs-dropdown-toggle btn btn-secondary rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer"
                                 aria-haspopup="menu" 
                                 aria-expanded="false" 
                                 aria-controls="hs-chart-period-menu">
-                            <svg class="w-3.5 h-3.5 text-muted-foreground-1" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <svg class="w-3.5 h-3.5 text-brand-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.253M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
                             </svg>
                             <span x-text="activeMetrics.label">6 Bulan Terakhir</span>
-                            <svg class="w-3.5 h-3.5 text-muted-foreground transition" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <svg class="w-3.5 h-3.5 text-muted-foreground hs-dropdown-open:rotate-180 transition-transform duration-150 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                             </svg>
                         </button>
 
                         <div id="hs-chart-period-menu" 
-                             class="hs-dropdown-menu hs-dropdown-open:opacity-100 hidden mt-2 min-w-44 rounded-xl border border-border bg-card p-1.5 opacity-0 shadow-lg transition-[opacity,margin] duration z-30" 
+                             class="hs-dropdown-menu hs-dropdown-open:opacity-100 hidden mt-2 min-w-44 rounded-xl border border-border bg-dropdown p-1.5 opacity-0 shadow-lg transition-[opacity,margin] duration z-30" 
                              role="menu" 
                              aria-labelledby="hs-chart-period-dropdown">
                             <button type="button" 

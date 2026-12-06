@@ -12,11 +12,13 @@
             <p class="text-xs sm:text-sm text-muted-foreground-1 mt-0.5 font-medium">Kelola dan Publikasikan berita terbaru yayasan</p>
         </div>
         <div>
-            <a href="{{ route('admin.berita.create') }}" 
-               class="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition cursor-pointer">
-                <svg class="w-4 h-4 text-white shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
+            <a href="{{ route('admin.berita.create') }}"
+               class="group btn btn-primary rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm hover:shadow-md ring-1 ring-brand-900/10 active:scale-[0.98] transition-all duration-150 cursor-pointer">
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded-md bg-white/15 group-hover:bg-white/25 transition-colors shrink-0">
+                    <svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                </span>
                 <span>Tambah Berita</span>
             </a>
         </div>
@@ -150,13 +152,18 @@
             @if(!empty($status))<input type="hidden" name="status" value="{{ $status }}">@endif
             @if(!empty($kategori))<input type="hidden" name="kategori" value="{{ $kategori }}">@endif
             <div class="relative">
-                <input type="text" 
-                       name="search" 
+                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+                    <svg class="w-4 h-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                    </svg>
+                </div>
+                <input type="text"
+                       name="search"
                        value="{{ $search }}"
-                       placeholder="Cari Berita yayasan..." 
-                       class="w-full bg-card border border-border-line-3 rounded-full px-5 py-2.5 pr-10 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-brand-700 focus:border-brand-700 transition shadow-xs">
+                       placeholder="Cari Berita yayasan..."
+                       class="form-input bg-card pl-10 pr-9 py-2 sm:py-2.5 text-xs sm:text-sm rounded-xl shadow-2xs">
                 @if($search)
-                    <a href="{{ route('admin.berita.index', array_filter(['sort' => $sort, 'status' => $status ?? null, 'kategori' => $kategori ?? null])) }}" 
+                    <a href="{{ route('admin.berita.index', array_filter(['sort' => $sort, 'status' => $status ?? null, 'kategori' => $kategori ?? null])) }}"
                        data-admin-filter-link
                        class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-muted-foreground hover:text-muted-foreground-2 transition"
                        title="Hapus pencarian">
@@ -171,18 +178,18 @@
         <!-- Filter Urutan -->
         <div class="flex items-center justify-between sm:justify-start gap-2 shrink-0">
             <span class="text-xs sm:text-sm text-muted-foreground-2 font-medium mr-1">Urutkan:</span>
-            <div data-sliding-pills data-admin-filter-sync="sort-pills" class="relative inline-flex items-center p-1 rounded-full bg-card border border-border-line-3 shadow-xs gap-1">
-                <span data-sliding-pill-bg aria-hidden="true" class="absolute top-0 left-0 rounded-full bg-brand-700 shadow-xs transition-[transform,width,height] duration-250 ease-out pointer-events-none z-0"></span>
-                <a href="{{ route('admin.berita.index', array_filter(['search' => $search, 'sort' => 'status', 'status' => $status ?? null, 'kategori' => $kategori ?? null])) }}" 
+            <div data-sliding-pills data-admin-filter-sync="sort-pills" class="relative inline-flex items-center p-1 rounded-xl bg-card border border-border shadow-2xs gap-1">
+                <span data-sliding-pill-bg aria-hidden="true" class="absolute top-0 left-0 rounded-lg bg-brand-700 shadow-xs transition-[transform,width,height] duration-250 ease-out pointer-events-none z-0"></span>
+                <a href="{{ route('admin.berita.index', array_filter(['search' => $search, 'sort' => 'status', 'status' => $status ?? null, 'kategori' => $kategori ?? null])) }}"
                    data-admin-filter-link
                    data-pill-active="{{ $sort === 'status' || !$sort ? 'true' : 'false' }}"
-                   class="relative z-10 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 cursor-pointer {{ $sort === 'status' || !$sort ? 'text-white' : 'text-muted-foreground-2 hover:text-brand-600 hover:bg-brand-50/70' }}">
+                   class="relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 cursor-pointer {{ $sort === 'status' || !$sort ? 'text-white' : 'text-muted-foreground-2 hover:text-brand-600 hover:bg-brand-50/70' }}">
                     Status
                 </a>
-                <a href="{{ route('admin.berita.index', array_filter(['search' => $search, 'sort' => 'kategori', 'status' => $status ?? null, 'kategori' => $kategori ?? null])) }}" 
+                <a href="{{ route('admin.berita.index', array_filter(['search' => $search, 'sort' => 'kategori', 'status' => $status ?? null, 'kategori' => $kategori ?? null])) }}"
                    data-admin-filter-link
                    data-pill-active="{{ $sort === 'kategori' ? 'true' : 'false' }}"
-                   class="relative z-10 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 cursor-pointer {{ $sort === 'kategori' ? 'text-white' : 'text-muted-foreground-2 hover:text-brand-600 hover:bg-brand-50/70' }}">
+                   class="relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 cursor-pointer {{ $sort === 'kategori' ? 'text-white' : 'text-muted-foreground-2 hover:text-brand-600 hover:bg-brand-50/70' }}">
                     Kategori
                 </a>
             </div>
@@ -275,11 +282,11 @@
 
                             <!-- Aksi (Edit & Delete) -->
                             <td class="py-4 px-6 text-center">
-                                <div class="flex items-center justify-center gap-3">
+                                <div class="inline-flex items-center justify-center gap-1.5">
                                     <!-- Edit Button -->
                                     <a href="{{ $editUrl }}"
                                        title="Edit Berita"
-                                       class="text-muted-foreground-2 hover:text-brand-700 transition p-1.5 rounded-md hover:bg-muted">
+                                       class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-brand-700 hover:border-brand-200 hover:bg-brand-50 active:scale-95 transition-all duration-150 cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                                         </svg>
@@ -295,7 +302,7 @@
                                         @method('DELETE')
                                         <button type="submit"
                                                 title="Hapus Berita"
-                                                class="text-danger hover:text-danger transition p-1.5 rounded-md hover:bg-danger-soft cursor-pointer">
+                                                class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-danger hover:border-danger/30 hover:bg-danger-soft active:scale-95 transition-all duration-150 cursor-pointer">
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                             </svg>
@@ -373,10 +380,10 @@
                     </div>
 
                     <!-- Tombol Aksi (Edit & Hapus) -->
-                    <div class="flex items-center gap-1 shrink-0">
+                    <div class="flex items-center gap-1.5 shrink-0">
                         <a href="{{ $editUrl }}"
                            title="Edit Berita"
-                           class="p-2 text-muted-foreground-1 hover:text-brand-700 hover:bg-brand-50 rounded-xl transition">
+                           class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-brand-700 hover:border-brand-200 hover:bg-brand-50 active:scale-95 transition-all duration-150 cursor-pointer">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                             </svg>
@@ -390,7 +397,7 @@
                             @method('DELETE')
                             <button type="submit"
                                     title="Hapus Berita"
-                                    class="p-2 text-danger hover:text-danger hover:bg-danger-soft rounded-xl transition cursor-pointer">
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border/80 bg-layer text-muted-foreground-2 hover:text-danger hover:border-danger/30 hover:bg-danger-soft active:scale-95 transition-all duration-150 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                 </svg>
@@ -449,13 +456,17 @@
                     {{-- Prev Link --}}
                     @if ($daftarBerita->onFirstPage())
                         <span class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground cursor-not-allowed border border-border bg-muted">
-                            &lt;
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                            </svg>
                         </span>
                     @else
-                        <a href="{{ $daftarBerita->previousPageUrl() }}" 
+                        <a href="{{ $daftarBerita->previousPageUrl() }}"
                            class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground-2 hover:bg-muted hover:text-foreground border border-border transition"
                            title="Halaman Sebelumnya">
-                            &lt;
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                            </svg>
                         </a>
                     @endif
 
@@ -484,14 +495,18 @@
                     @endif
                     {{-- Next Link --}}
                     @if ($daftarBerita->hasMorePages())
-                        <a href="{{ $daftarBerita->nextPageUrl() }}" 
+                        <a href="{{ $daftarBerita->nextPageUrl() }}"
                            class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground-2 hover:bg-muted hover:text-foreground border border-border transition"
                            title="Halaman Selanjutnya">
-                            &gt;
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
                         </a>
                     @else
                         <span class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground cursor-not-allowed border border-border bg-muted">
-                            &gt;
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
                         </span>
                     @endif
                 </nav>

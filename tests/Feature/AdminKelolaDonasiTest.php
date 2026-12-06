@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Exports\KeuanganZisExport;
 use App\Models\Donasi;
 use App\Models\Kampanye;
 use App\Models\PengeluaranOperasional;
 use App\Models\PenyaluranDana;
 use App\Models\User;
+use App\Services\LaporanService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -33,6 +35,13 @@ class AdminKelolaDonasiTest extends TestCase
         $response->assertSee('OPERASIONAL HAK MILIK');
         $response->assertSee('SALDO KAS & CADANGAN', false);
         $response->assertSee('Alokasi Penyaluran Program per Klaster Asnaf');
+        $response->assertSee('hs-export-keuangan-dropdown', false);
+        $response->assertSee('Export Keuangan');
+        $response->assertSee(route('admin.kelola-donasi.export-keuangan.pdf'), false);
+        $response->assertSee(route('admin.kelola-donasi.export-keuangan.excel'), false);
+        $response->assertSee('Export Donasi');
+        $response->assertSee('aria-controls="modal-penyaluran"', false);
+        $response->assertSee('Catat Penyaluran');
     }
 
     public function test_can_search_and_sort_donasi(): void
@@ -341,6 +350,170 @@ class AdminKelolaDonasiTest extends TestCase
         $response = $this->get('/admin/kelola-donasi/export');
         $response->assertStatus(200);
         $response->assertHeader('content-disposition');
+    }
+
+    public function test_can_export_keuangan_zis_pdf(): void
+    {
+        $kampanye = Kampanye::create([
+            'judul' => 'Program Beasiswa Santri',
+            'slug' => 'program-beasiswa-santri',
+            'kategori' => 'Pendidikan',
+            'deskripsi' => 'Program bantuan pendidikan untuk santri binaan',
+            'target_dana' => 20000000,
+            'dana_terkumpul' => 10000000,
+            'status' => 'aktif',
+        ]);
+
+        Donasi::create([
+            'nama_donatur' => 'Donatur ZIS Terverifikasi',
+            'kampanye_id' => $kampanye->id,
+            'nominal' => 10000000,
+            'metode_pembayaran' => 'Transfer Bank (BSI)',
+            'status' => 'verified',
+            'diverifikasi_pada' => now(),
+        ]);
+
+        Donasi::create([
+            'nama_donatur' => 'Donatur Pending Diabaikan',
+            'nominal' => 5000000,
+            'metode_pembayaran' => 'QRIS Manual',
+            'status' => 'pending',
+        ]);
+
+        PenyaluranDana::create([
+            'klaster_asnaf' => 'pendidikan',
+            'keterangan' => 'SPP Sekolah Santri',
+            'nominal' => 4000000,
+            'tanggal_penyaluran' => '2026-12-01',
+            'penerima_manfaat' => '20 Santri',
+        ]);
+
+        PengeluaranOperasional::create([
+            'kategori' => 'Utilitas',
+            'keterangan' => 'Listrik & Air Asrama',
+            'nominal' => 1000000,
+            'tanggal_pengeluaran' => '2026-12-02',
+        ]);
+
+        $response = $this->get('/admin/kelola-donasi/export-keuangan/pdf');
+        $response->assertStatus(200);
+        $response->assertHeader('content-type', 'application/pdf');
+        $this->assertStringContainsString('.pdf', (string) $response->headers->get('content-disposition'));
+        $this->assertStringStartsWith('%PDF-', $response->getContent());
+
+        $previewResponse = $this->get('/admin/kelola-donasi/export-keuangan/pdf?preview=1');
+        $previewResponse->assertStatus(200);
+        $previewResponse->assertHeader('content-type', 'application/pdf');
+        $this->assertStringContainsString('inline', (string) $previewResponse->headers->get('content-disposition'));
+    }
+
+    public function test_can_export_keuangan_zis_excel(): void
+    {
+        $kampanye = Kampanye::create([
+            'judul' => 'Program Pangan Asrama',
+            'slug' => 'program-pangan-asrama',
+            'kategori' => 'Gizi & Sembako',
+            'deskripsi' => 'Program pemenuhan gizi harian santri',
+            'target_dana' => 15000000,
+            'dana_terkumpul' => 8000000,
+            'status' => 'aktif',
+        ]);
+
+        Donasi::create([
+            'nama_donatur' => 'Donatur Utama',
+            'kampanye_id' => $kampanye->id,
+            'nominal' => 8000000,
+            'metode_pembayaran' => 'Transfer Bank (BSI)',
+            'status' => 'verified',
+            'diverifikasi_pada' => now(),
+        ]);
+
+        Donasi::create([
+            'nama_donatur' => 'Donatur Umum',
+            'nominal' => 2000000,
+            'metode_pembayaran' => 'QRIS Manual',
+            'status' => 'verified',
+            'diverifikasi_pada' => now(),
+        ]);
+
+        PenyaluranDana::create([
+            'klaster_asnaf' => 'pendidikan',
+            'keterangan' => 'Bantuan Buku & Seragam',
+            'nominal' => 3000000,
+            'tanggal_penyaluran' => '2026-12-01',
+            'penerima_manfaat' => '15 Anak',
+        ]);
+
+        PenyaluranDana::create([
+            'klaster_asnaf' => 'nutrisi',
+            'keterangan' => 'Sembako & Gizi',
+            'nominal' => 1500000,
+            'tanggal_penyaluran' => '2026-12-02',
+            'penerima_manfaat' => '30 Anak',
+        ]);
+
+        PengeluaranOperasional::create([
+            'kategori' => 'Administrasi',
+            'keterangan' => 'ATK & Internet',
+            'nominal' => 500000,
+            'tanggal_pengeluaran' => '2026-12-03',
+        ]);
+
+        $response = $this->get('/admin/kelola-donasi/export-keuangan/excel');
+        $response->assertStatus(200);
+        $this->assertStringContainsString('.xlsx', (string) $response->headers->get('content-disposition'));
+
+        $keuangan = app(LaporanService::class)->getRingkasanKeuanganZis();
+        $export = new KeuanganZisExport($keuangan);
+        $sheets = $export->sheets();
+
+        $this->assertCount(4, $sheets);
+        $this->assertSame('Ringkasan Keuangan', $sheets[0]->title());
+        $this->assertSame('Penerimaan ZIS', $sheets[1]->title());
+        $this->assertSame('Penyaluran Program', $sheets[2]->title());
+        $this->assertSame('Pengeluaran Operasional', $sheets[3]->title());
+
+        $ringkasanRows = $sheets[0]->array();
+        $this->assertSame('Total Penerimaan ZIS', $ringkasanRows[5][0]);
+        $this->assertSame(10000000.0, $ringkasanRows[5][2]);
+        $this->assertSame('Penyaluran Program', $ringkasanRows[6][0]);
+        $this->assertSame(4500000.0, $ringkasanRows[6][2]);
+        $this->assertSame('Operasional Hak Milik', $ringkasanRows[7][0]);
+        $this->assertSame(500000.0, $ringkasanRows[7][2]);
+        $this->assertSame('Total Pengeluaran Keseluruhan', $ringkasanRows[8][0]);
+        $this->assertSame(5000000.0, $ringkasanRows[8][2]);
+        $this->assertSame('Saldo Kas & Cadangan', $ringkasanRows[9][0]);
+        $this->assertSame(5000000.0, $ringkasanRows[9][2]);
+
+        $this->assertSame('Pendidikan & Beasiswa', $ringkasanRows[13][0]);
+        $this->assertSame(1, $ringkasanRows[13][1]);
+        $this->assertSame(3000000.0, $ringkasanRows[13][2]);
+        $this->assertSame('Nutrisi & Permakanan', $ringkasanRows[14][0]);
+        $this->assertSame(1, $ringkasanRows[14][1]);
+        $this->assertSame(1500000.0, $ringkasanRows[14][2]);
+    }
+
+    public function test_can_export_keuangan_zis_when_empty(): void
+    {
+        $pdfResponse = $this->get('/admin/kelola-donasi/export-keuangan/pdf');
+        $pdfResponse->assertStatus(200);
+        $pdfResponse->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $pdfResponse->getContent());
+
+        $excelResponse = $this->get('/admin/kelola-donasi/export-keuangan/excel');
+        $excelResponse->assertStatus(200);
+        $this->assertStringContainsString('.xlsx', (string) $excelResponse->headers->get('content-disposition'));
+    }
+
+    public function test_guest_cannot_export_keuangan_zis(): void
+    {
+        $this->app['auth']->forgetGuards();
+
+        $this->get('/admin/kelola-donasi/export-keuangan/pdf')
+            ->assertRedirect('/admin/login');
+
+        $this->get('/admin/kelola-donasi/export-keuangan/excel')
+            ->assertRedirect('/admin/login');
     }
 
     public function test_can_crud_penyaluran_dana_and_operasional(): void
