@@ -216,7 +216,10 @@
 
                                         <!-- Tombol Tolak -->
                                         <button type="button"
-                                                @click="openTolak({{ Js::from($item) }})"
+                                                @click="openTolak({
+                                                    ...{{ Js::from($item) }},
+                                                    tanggal_label: '{{ $item->tanggal->translatedFormat('d F Y') }}'
+                                                })"
                                                 class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-danger/30 bg-danger-soft/70 text-danger hover:bg-danger hover:text-white active:scale-95 transition-all duration-150 cursor-pointer"
                                                 title="Tolak Pengajuan">
                                             <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
@@ -326,24 +329,42 @@
     <!-- MODAL TOLAK PENGAJUAN -->
     <div x-show="tolakModalOpen" x-cloak
          class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
-         @click.self="tolakModalOpen = false">
-        <div class="relative w-full max-w-md rounded-3xl bg-card border border-border p-6 shadow-2xl space-y-4">
-            <h3 class="text-lg font-extrabold text-foreground">Tolak Pengajuan Kegiatan</h3>
-            <p class="text-xs text-muted-foreground-1">
-                Sampaikan alasan penolakan untuk arsip internal atau penjelasan kepada pemohon <span class="font-bold text-foreground" x-text="selected.nama_pemohon"></span>.
-            </p>
+         @click.self="tolakModalOpen = false"
+         @keydown.escape.window="tolakModalOpen = false">
+        <div class="relative w-full max-w-md rounded-3xl bg-card border border-border p-6 sm:p-7 shadow-2xl space-y-5">
+            <div class="flex items-start gap-3.5">
+                <div class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-danger-soft text-danger">
+                    <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                    </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-lg font-extrabold text-foreground leading-snug">Tolak Pengajuan Kegiatan?</h3>
+                    <p class="mt-1 text-xs leading-relaxed text-muted-foreground-1">
+                        Pengajuan dari <strong class="text-foreground" x-text="selected.nama_pemohon"></strong> akan ditolak dan slot jadwal tersebut akan terbuka kembali di kalender publik.
+                    </p>
+                </div>
+            </div>
 
-            <form :action="'/admin/pengajuan-kegiatan/' + selected.id + '/tolak'" method="POST" class="space-y-4">
+            <div class="rounded-2xl border border-danger/20 bg-danger-soft/40 p-4 space-y-2 text-xs">
+                <div class="flex justify-between gap-3">
+                    <span class="text-muted-foreground-1">Pemohon</span>
+                    <span class="font-bold text-foreground text-right" x-text="selected.nama_pemohon"></span>
+                </div>
+                <div class="flex justify-between gap-3">
+                    <span class="text-muted-foreground-1">Kegiatan</span>
+                    <span class="font-bold text-foreground text-right" x-text="selected.jenis_kegiatan"></span>
+                </div>
+                <div class="flex justify-between gap-3">
+                    <span class="text-muted-foreground-1">Jadwal</span>
+                    <span class="font-bold text-foreground text-right" x-text="(selected.tanggal_label || selected.tanggal) + ' (' + selected.waktu + ')'"></span>
+                </div>
+            </div>
+
+            <form :action="'/admin/pengajuan-kegiatan/' + selected.id + '/tolak'" method="POST" class="flex items-center justify-end gap-2.5 pt-1">
                 @csrf
-                <div>
-                    <label class="form-label text-xs">Catatan / Alasan Penolakan</label>
-                    <textarea name="catatan_admin" rows="3" class="form-input text-xs" placeholder="Contoh: Jadwal berbenturan dengan agenda internal yayasan..."></textarea>
-                </div>
-
-                <div class="flex items-center justify-end gap-2">
-                    <button type="button" @click="tolakModalOpen = false" class="btn btn-secondary rounded-xl px-4 py-2 text-xs font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">Batal</button>
-                    <button type="submit" class="btn btn-danger rounded-xl px-4 py-2 text-xs font-semibold shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-150 cursor-pointer">Tolak Pengajuan</button>
-                </div>
+                <button type="button" @click="tolakModalOpen = false" class="btn btn-secondary rounded-xl px-4 py-2 text-xs font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">Batal</button>
+                <button type="submit" class="btn btn-danger rounded-xl px-4 py-2 text-xs font-semibold shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-150 cursor-pointer">Ya, Tolak Pengajuan</button>
             </form>
         </div>
     </div>
