@@ -142,15 +142,6 @@
                         @endforeach
                     @endif
                 </div>
-
-                <div class="mt-2.5 flex items-center justify-center">
-                    <p class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-slate-500">
-                        <svg class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>
-                        <span>Data donatur terbaru akan diperbarui secara berkala</strong></span>
-                    </p>
-                </div>
             </div>
         </div>
     </section>
