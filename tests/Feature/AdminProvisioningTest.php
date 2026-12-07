@@ -3,13 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\AdminInvitationNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 class AdminProvisioningTest extends TestCase
@@ -33,7 +31,6 @@ class AdminProvisioningTest extends TestCase
             'email' => 'ahmad@himmatunayat.org',
             'role' => 'admin',
             'email_verified_at' => null, // Must verify before accessing dashboard
-            'two_factor_confirmed_at' => null, // Must enroll TOTP
         ]);
     }
 
@@ -66,8 +63,6 @@ class AdminProvisioningTest extends TestCase
         $admin->forceFill([
             'role' => 'admin',
             'email_verified_at' => now(),
-            'two_factor_secret' => Crypt::encrypt('JBSWY3DPEHPK3PXP'),
-            'two_factor_confirmed_at' => now(),
         ])->save();
 
         $response = $this->actingAs($admin)->post(route('admin.users.store'), [
@@ -82,34 +77,33 @@ class AdminProvisioningTest extends TestCase
             'email' => 'baru@himmatunayat.org',
             'role' => 'admin',
             'email_verified_at' => null,
-            'two_factor_confirmed_at' => null,
         ]);
 
-        // Password reset link notification was sent
+        // Invitation notification was sent
         $newAdmin = User::where('email', 'baru@himmatunayat.org')->first();
         Notification::assertSentTo(
             $newAdmin,
-            ResetPassword::class
+            AdminInvitationNotification::class
         );
     }
 
     public function test_admin_can_resend_password_setup_invitation_to_unverified_admin(): void
     {
         Notification::fake();
-        $admin = User::factory()->withTwoFactor()->create();
+        $admin = User::factory()->create();
         $invitee = User::factory()->unverified()->create();
 
         $response = $this->actingAs($admin)->post(route('admin.users.resend-invitation', $invitee));
 
         $response->assertRedirect(route('admin.users.index'));
         $response->assertSessionHas('success', 'Undangan administrator berhasil dikirim ulang.');
-        Notification::assertSentTo($invitee, ResetPassword::class);
+        Notification::assertSentTo($invitee, AdminInvitationNotification::class);
     }
 
     public function test_resending_invitation_is_rate_limited(): void
     {
         Notification::fake();
-        $admin = User::factory()->withTwoFactor()->create();
+        $admin = User::factory()->create();
         $invitee = User::factory()->unverified()->create();
 
         $this->actingAs($admin)->post(route('admin.users.resend-invitation', $invitee))
@@ -117,13 +111,13 @@ class AdminProvisioningTest extends TestCase
         $secondResponse = $this->post(route('admin.users.resend-invitation', $invitee));
 
         $secondResponse->assertStatus(429);
-        Notification::assertSentToTimes($invitee, ResetPassword::class, 1);
+        Notification::assertSentToTimes($invitee, AdminInvitationNotification::class, 1);
     }
 
     public function test_admin_cannot_resend_invitation_after_email_verification(): void
     {
         Notification::fake();
-        $admin = User::factory()->withTwoFactor()->create();
+        $admin = User::factory()->create();
         $verifiedAdmin = User::factory()->create();
 
         $response = $this->actingAs($admin)->post(route('admin.users.resend-invitation', $verifiedAdmin));
@@ -136,7 +130,7 @@ class AdminProvisioningTest extends TestCase
     public function test_failed_invitation_delivery_does_not_report_success(): void
     {
         Notification::fake();
-        $admin = User::factory()->withTwoFactor()->create();
+        $admin = User::factory()->create();
         $invitee = User::factory()->unverified()->create();
         DB::table('password_reset_tokens')->insert([
             'email' => $invitee->email,
@@ -162,8 +156,8 @@ class AdminProvisioningTest extends TestCase
 
     public function test_admin_can_update_another_admin_and_reset_security_when_email_changes(): void
     {
-        $admin = User::factory()->withTwoFactor()->create();
-        $target = User::factory()->withTwoFactor()->create([
+        $admin = User::factory()->create();
+        $target = User::factory()->create([
             'email' => 'old-admin@example.com',
             'remember_token' => 'old-remember-token-123',
             'remember_token_issued_at' => now(),
@@ -188,8 +182,6 @@ class AdminProvisioningTest extends TestCase
             'name' => 'Updated Admin',
             'email' => 'new-admin@example.com',
             'email_verified_at' => null,
-            'two_factor_secret' => null,
-            'two_factor_confirmed_at' => null,
             'remember_token_issued_at' => null,
         ]);
         $this->assertNotSame('old-remember-token-123', $target->fresh()->remember_token);
@@ -198,7 +190,7 @@ class AdminProvisioningTest extends TestCase
 
     public function test_admin_email_change_invalidates_existing_password_setup_link(): void
     {
-        $admin = User::factory()->withTwoFactor()->create();
+        $admin = User::factory()->create();
         $target = User::factory()->unverified()->create(['email' => 'old-admin@example.com']);
         DB::table('password_reset_tokens')->insert([
             'email' => $target->email,
@@ -216,7 +208,7 @@ class AdminProvisioningTest extends TestCase
 
     public function test_admin_cannot_change_email_to_an_address_already_in_use(): void
     {
-        $admin = User::factory()->withTwoFactor()->create();
+        $admin = User::factory()->create();
         $target = User::factory()->create();
         $existing = User::factory()->create();
 
@@ -231,7 +223,7 @@ class AdminProvisioningTest extends TestCase
 
     public function test_admin_cannot_delete_their_own_account(): void
     {
-        $admin = User::factory()->withTwoFactor()->create();
+        $admin = User::factory()->create();
 
         $selfResponse = $this->actingAs($admin)->delete(route('admin.users.destroy', $admin));
         $selfResponse->assertSessionHas('error', 'Anda tidak dapat menghapus akun sendiri.');
@@ -240,7 +232,7 @@ class AdminProvisioningTest extends TestCase
 
     public function test_admin_can_delete_another_admin_account(): void
     {
-        $admin = User::factory()->withTwoFactor()->create();
+        $admin = User::factory()->create();
         $target = User::factory()->create();
 
         $response = $this->actingAs($admin)->delete(route('admin.users.destroy', $target));
@@ -251,7 +243,7 @@ class AdminProvisioningTest extends TestCase
 
     public function test_non_admin_user_cannot_be_edited_or_deleted_through_admin_management(): void
     {
-        $admin = User::factory()->withTwoFactor()->create();
+        $admin = User::factory()->create();
         $regularUser = User::factory()->create(['role' => 'user']);
 
         $editResponse = $this->actingAs($admin)->get(route('admin.users.edit', $regularUser));
@@ -310,7 +302,6 @@ class AdminProvisioningTest extends TestCase
         $unverifiedAdmin->forceFill([
             'role' => 'admin',
             'email_verified_at' => null,
-            'two_factor_confirmed_at' => now(),
         ])->save();
 
         $response = $this->actingAs($unverifiedAdmin)->get(route('admin.dashboard'));

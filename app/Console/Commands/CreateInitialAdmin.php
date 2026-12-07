@@ -108,9 +108,6 @@ class CreateInitialAdmin extends Command
                 'email' => strtolower(trim($email)),
                 'password' => Hash::make($password),
                 'email_verified_at' => null, // Must verify email before accessing dashboard
-                'two_factor_secret' => null,  // Must enroll TOTP
-                'two_factor_recovery_codes' => null,
-                'two_factor_confirmed_at' => null,
             ]);
         });
 
@@ -124,7 +121,7 @@ class CreateInitialAdmin extends Command
         info('Berhasil! Akun administrator utama telah dibuat.');
         $this->line('Catatan Keamanan:');
         $this->line('1. Anda wajib memverifikasi email saat pertama kali masuk.');
-        $this->line('2. Anda wajib mengaktifkan autentikasi dua faktor (TOTP) sebelum dapat mengakses dashboard admin.');
+        $this->line('2. Login dari perangkat baru akan dilindungi dengan kode OTP yang dikirim ke email Anda.');
 
         return self::SUCCESS;
     }

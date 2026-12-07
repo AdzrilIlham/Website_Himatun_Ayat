@@ -56,7 +56,6 @@ class DummyDataSeeder extends Seeder
         );
         $admin->forceFill([
             'role' => 'admin',
-            'two_factor_confirmed_at' => now(),
         ])->save();
     }
 

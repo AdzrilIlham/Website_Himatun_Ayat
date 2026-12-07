@@ -28,7 +28,6 @@ class DashboardDemoSeeder extends Seeder
         );
         $admin->forceFill([
             'role' => 'admin',
-            'two_factor_confirmed_at' => now(),
         ])->save();
 
         // 2. Buat 8 Kampanye Aktif (Sesuai Desain: 8 Program)

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\EmailOtpNotification;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -39,35 +40,51 @@ class AdminAuthTest extends TestCase
         $response->assertSee('Masuk ke Dashboard');
     }
 
-    public function test_admin_without_two_factor_is_redirected_to_mandatory_two_factor_setup(): void
+    public function test_verified_admin_on_untrusted_device_is_challenged_with_email_otp(): void
     {
+        Notification::fake();
+
+        $admin = User::firstOrFail();
+
         $response = $this->post('/admin/login', [
             'email' => 'admin@himmatunayat.org',
             'password' => 'password123',
         ]);
 
-        $this->assertAuthenticated();
-        // Since admin has not enrolled in TOTP yet, accessing dashboard redirects to 2FA setup
-        $dashboardResponse = $this->get(route('admin.dashboard'));
-        $dashboardResponse->assertRedirect(route('admin.two-factor-setup'));
+        $response->assertRedirect(route('admin.email-otp.show'));
+        $this->assertGuest();
+        $this->assertTrue(session('login.otp_required'));
+        $this->assertSame($admin->id, session('login.id'));
+        Notification::assertSentTo($admin, EmailOtpNotification::class);
     }
 
-    public function test_admin_with_two_factor_is_challenged_with_totp(): void
+    public function test_unverified_admin_can_login_and_is_redirected_to_email_verification(): void
     {
-        $admin = User::first();
-        $admin->forceFill([
-            'two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'),
-            'two_factor_confirmed_at' => now(),
-        ])->save();
+        $unverifiedAdmin = User::create([
+            'name' => 'Admin Belum Verifikasi',
+            'email' => 'unverified@himmatunayat.org',
+            'password' => Hash::make('password123'),
+        ]);
+        $unverifiedAdmin->forceFill(['role' => 'admin'])->save();
 
         $response = $this->post('/admin/login', [
-            'email' => 'admin@himmatunayat.org',
+            'email' => 'unverified@himmatunayat.org',
             'password' => 'password123',
         ]);
 
-        // Fortify redirects to two-factor-challenge before establishing authenticated session
-        $response->assertRedirect(route('two-factor.login'));
-        $this->assertGuest();
+        $response->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticatedAs($unverifiedAdmin);
+
+        $dashboardResponse = $this->get(route('admin.dashboard'));
+        $dashboardResponse->assertRedirect(route('verification.notice'));
+    }
+
+    public function test_totp_routes_are_disabled(): void
+    {
+        $admin = User::firstOrFail();
+
+        $this->actingAs($admin)->get('/admin/two-factor-setup')->assertStatus(404);
+        $this->get('/admin/two-factor-challenge')->assertStatus(404);
     }
 
     public function test_typo_domain_backdoor_is_prevented_and_fails_safely(): void

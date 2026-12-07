@@ -342,7 +342,9 @@
     <!-- KALENDER KEGIATAN & PENGAJUAN JADWAL INTERAKTIF (KEGIATAN MENDATANG V.2) -->
     <section id="kalender-kegiatan"
              class="border-y border-brand-100 bg-brand-50/70 pt-12 pb-10 sm:pt-16 sm:pb-14"
+             data-public-realtime='@json($realtimeKalenderConfig ?? [])'
              x-data="kalenderKegiatanSection({{ Js::from($calendarEvents ?? $events) }}, '{{ config('app.whatsapp_admin', '6285862033063') }}')"
+             @public:kalender-events-update.window="applyRealtimeEvents($event.detail)"
              @keydown.escape.window="closeModal()">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {{-- Header Section --}}
@@ -1633,6 +1635,31 @@
 
                 closeModal() {
                     this.modalState = null;
+                },
+
+                applyRealtimeEvents(freshEvents) {
+                    if (!Array.isArray(freshEvents)) {
+                        return;
+                    }
+
+                    this.events = freshEvents;
+
+                    if (this.selectedCell && this.selectedCell.dateIso) {
+                        this.selectedDateEvents = this.getEventsForDate(this.selectedCell.dateIso);
+                    } else if (this.selectedEvent && this.selectedEvent.date_iso) {
+                        this.selectedDateEvents = this.getEventsForDate(this.selectedEvent.date_iso);
+                    }
+
+                    if (this.modalState === 'form' && this.formData.tanggalIso && this.formData.waktuMulai && this.formData.waktuSelesai) {
+                        const mulaiHour = parseInt(this.formData.waktuMulai, 10);
+                        const selesaiHour = parseInt(this.formData.waktuSelesai, 10);
+                        if (!this.isTimeRangeValidForDate(mulaiHour, selesaiHour, this.formData.tanggalIso)) {
+                            this.formData.waktuMulai = '';
+                            this.formData.waktuSelesai = '';
+                            this.formData.waktuPelaksanaan = '';
+                            this.formErrors.server = 'Slot waktu yang Anda pilih baru saja dibooking pihak lain. Silakan pilih jam lain yang tersedia.';
+                        }
+                    }
                 }
             };
         }

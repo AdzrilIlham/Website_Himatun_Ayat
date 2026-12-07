@@ -9,7 +9,7 @@
     <div>
         <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-brand-900">Keamanan Akun & Sesi</h1>
         <p class="text-xs sm:text-sm text-muted-foreground-1 mt-0.5 font-medium">
-            Pantau autentikasi dua faktor, kendalikan sesi perangkat aktif, dan periksa riwayat aktivitas keamanan akun Anda.
+            Pantau verifikasi keamanan OTP email, kendalikan sesi perangkat aktif, dan periksa riwayat aktivitas keamanan akun Anda.
         </p>
     </div>
 
@@ -29,30 +29,30 @@
         </div>
     @endif
 
-    <!-- 1. Status Autentikasi Dua Faktor (TOTP) -->
+    <!-- 1. Status Verifikasi Keamanan Email OTP -->
     <div class="bg-card border border-border rounded-2xl p-5 sm:p-6 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-start gap-4">
                 <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 border border-brand-100">
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                     </svg>
                 </div>
                 <div>
-                    <h2 class="text-base font-bold text-foreground">Autentikasi Dua Faktor (TOTP)</h2>
+                    <h2 class="text-base font-bold text-foreground">Verifikasi Keamanan Email OTP</h2>
                     <p class="text-xs text-muted-foreground mt-0.5">
-                        Menambahkan lapisan keamanan kedua saat masuk menggunakan aplikasi seperti Google Authenticator.
+                        Menambahkan lapisan keamanan kedua saat masuk dari perangkat baru dengan mengirimkan kode OTP 6 digit ke alamat email terdaftar Anda.
                     </p>
                     <div class="mt-2">
-                        @if ($user->two_factor_confirmed_at)
+                        @if ($user->hasVerifiedEmail())
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                Aktif sejak {{ $user->two_factor_confirmed_at->format('d M Y, H:i') }}
+                                Aktif &mdash; {{ $user->email }}
                             </span>
                         @else
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                Belum Dikonfirmasi
+                                Email Belum Terverifikasi
                             </span>
                         @endif
                     </div>
@@ -60,11 +60,11 @@
             </div>
 
             <div>
-                @if (! $user->two_factor_confirmed_at)
-                    <a href="{{ route('admin.two-factor-setup') }}" class="btn btn-primary text-xs font-semibold">
-                        Aktivasi Sekarang
+                @unless ($user->hasVerifiedEmail())
+                    <a href="{{ route('verification.notice') }}" class="btn btn-primary text-xs font-semibold">
+                        Verifikasi Email
                     </a>
-                @endif
+                @endunless
             </div>
         </div>
     </div>
@@ -166,7 +166,7 @@
         <div class="p-5 sm:p-6 border-b border-border">
             <h2 class="text-base font-bold text-foreground">Perangkat Terpercaya</h2>
             <p class="text-xs text-muted-foreground mt-0.5">
-                Perangkat ini telah melalui verifikasi TOTP + Email OTP. Perangkat terpercaya tidak memerlukan Email OTP saat login, namun <strong>selalu wajib</strong> memasukkan password dan kode TOTP.
+                Perangkat ini telah melalui verifikasi Email OTP. Perangkat terpercaya tidak memerlukan Email OTP selama 30 hari, namun <strong>selalu wajib</strong> memasukkan password akun saat masuk.
             </p>
         </div>
 

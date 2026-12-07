@@ -8,7 +8,7 @@
     <div>
         <a href="{{ route('admin.users.index') }}" class="text-xs font-semibold text-brand-700 hover:underline">&larr; Kembali ke daftar administrator</a>
         <h1 class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-brand-900">Edit Administrator</h1>
-        <p class="mt-1 text-xs sm:text-sm text-muted-foreground-1">Perubahan email akan meminta verifikasi email dan aktivasi 2FA ulang.</p>
+        <p class="mt-1 text-xs sm:text-sm text-muted-foreground-1">Perubahan email akan meminta verifikasi email ulang dan mencabut perangkat terpercaya.</p>
     </div>
 
     @if ($errors->any())

@@ -267,7 +267,7 @@ class KampanyeDonasiTest extends TestCase
         $this->assertEquals(0.0, (float) $kampanye->fresh()->dana_terkumpul);
 
         // 2. Admin memverifikasi donasi -> dana_terkumpul naik tepat 1x (100.000)
-        $admin = User::factory()->withTwoFactor()->create();
+        $admin = User::factory()->create();
         $this->actingAs($admin);
 
         $this->post(route('admin.donasi.verifikasi', $donasi))->assertRedirect();

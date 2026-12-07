@@ -15,6 +15,30 @@
     } elseif (request()->routeIs('admin.security.*') || request()->is('admin/keamanan-akun*')) {
         $moduleBreadcrumb = 'Keamanan Akun';
     }
+
+    $notificationSummary = app(\App\Services\LaporanService::class)->getNotificationSummary(auth()->user());
+    $realtimeVersionService = app(\App\Services\RealtimeVersionService::class);
+    $realtimePageScope = 'global';
+    if (request()->routeIs('admin.dashboard*')) {
+        $realtimePageScope = 'dashboard';
+    } elseif (request()->routeIs('admin.kelola-donasi.*')) {
+        $realtimePageScope = 'kelola-donasi';
+    } elseif (request()->routeIs('admin.pengajuan-kegiatan.*')) {
+        $realtimePageScope = 'pengajuan-kegiatan';
+    }
+
+    $realtimeScopes = \App\Services\RealtimeVersionService::SCOPES;
+    $realtimeConfig = [
+        'pulseUrl' => route('admin.realtime.pulse'),
+        'readUrl' => route('admin.realtime.notifications.read'),
+        'dashboardUrl' => route('admin.realtime.dashboard'),
+        'version' => '',
+        'scopes' => $realtimeVersionService->scopedRevisions($realtimeScopes),
+        'latestDonasiId' => (int) ($notificationSummary['latest_donasi_id'] ?? 0),
+        'latestPengajuanId' => (int) ($notificationSummary['latest_pengajuan_id'] ?? 0),
+        'pageScope' => $realtimePageScope,
+        'intervalMs' => 1500,
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -37,15 +61,17 @@
     </style>
 </head>
 <body class="h-screen overflow-hidden bg-background font-sans antialiased text-foreground">
-    <div class="flex h-screen overflow-hidden" x-data="{ isSidebarMinimized: false }">
+    <div class="flex h-screen overflow-hidden"
+         x-data="{ isSidebarMinimized: false }"
+         data-admin-realtime='@json($realtimeConfig)'>
         <!-- Sidebar Admin: Preline Offcanvas di mobile/tablet, static di desktop -->
         <aside id="admin-sidebar"
                :class="isSidebarMinimized ? 'lg:w-20' : 'lg:w-64'"
-               class="hs-overlay [--auto-close:lg] hs-overlay-open:translate-x-0 -translate-x-full transition-all duration-300 transform fixed top-0 inset-s-0 bottom-0 z-80 w-64 border-e border-sidebar-line bg-sidebar flex flex-col shrink-0 justify-between h-screen overflow-y-auto lg:static lg:translate-x-0 lg:transform-none shadow-lg lg:shadow-none hidden lg:flex"
+               class="hs-overlay [--auto-close:lg] hs-overlay-open:translate-x-0 -translate-x-full transition-all duration-300 transform fixed top-0 inset-s-0 bottom-0 z-80 w-64 border-e border-sidebar-line bg-sidebar flex flex-col shrink-0 justify-between h-dvh overflow-hidden lg:static lg:translate-x-0 lg:transform-none shadow-lg lg:shadow-none hidden lg:flex"
                tabindex="-1"
                role="dialog"
                aria-labelledby="admin-sidebar-title">
-            <div>
+            <div class="flex-1 min-h-0 overflow-y-auto">
                 <!-- Brand / Header -->
                 <div class="border-b border-border-line-1 flex items-center transition-all p-5 sm:p-6"
                      :class="isSidebarMinimized ? 'lg:justify-center lg:p-3' : 'justify-between'">
@@ -54,7 +80,7 @@
                         <img src="{{ asset('images/logo-himmatun-ayat.avif') }}" 
                              alt="Logo Himmatun Ayat" 
                              class="w-10 h-10 object-contain shrink-0 cursor-pointer transition hover:opacity-80"
-                             @click="isSidebarMinimized = !isSidebarMinimized"
+                             @click="if (window.innerWidth >= 1024) isSidebarMinimized = !isSidebarMinimized"
                              title="Klik logo untuk minimize / expand sidebar">
                         <div x-show="!isSidebarMinimized" class="min-w-0">
                             <h1 id="admin-sidebar-title" class="text-base font-bold text-foreground leading-tight">Admin Panel</h1>
@@ -116,14 +142,24 @@
                     </a>
 
                     <!-- Kelola Donasi -->
+                    @php
+                        $pendingDonasiCount = (int) ($notificationSummary['pending_donasi_count'] ?? 0);
+                    @endphp
                     <a href="{{ route('admin.kelola-donasi.index') }}"
                        title="Kelola Donasi"
                        class="flex items-center px-3.5 py-2.5 rounded-xl transition font-semibold {{ request()->routeIs('admin.kelola-donasi.*') ? 'bg-brand-700 text-white shadow-xs' : 'text-muted-foreground-2 hover:bg-muted hover:text-foreground' }}"
-                       :class="isSidebarMinimized ? 'justify-center' : 'gap-3'">
-                        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-                        </svg>
-                        <span x-show="!isSidebarMinimized" class="truncate">Kelola Donasi</span>
+                       :class="isSidebarMinimized ? 'justify-center' : 'justify-between'">
+                        <div class="flex items-center min-w-0" :class="isSidebarMinimized ? 'justify-center' : 'gap-3'">
+                            <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                            </svg>
+                            <span x-show="!isSidebarMinimized" class="truncate">Kelola Donasi</span>
+                        </div>
+                        <span data-realtime-sidebar-badge="donasi"
+                              x-show="!isSidebarMinimized"
+                              class="inline-flex items-center justify-center px-2 py-0.5 text-2xs font-bold rounded-full {{ request()->routeIs('admin.kelola-donasi.*') ? 'bg-white text-brand-900' : 'bg-amber-100 text-amber-800' }} {{ $pendingDonasiCount > 0 ? '' : 'hidden' }}">
+                            {{ $pendingDonasiCount > 99 ? '99+' : $pendingDonasiCount }}
+                        </span>
                     </a>
 
                     <!-- Kelola Kampanye -->
@@ -160,15 +196,13 @@
                             <span x-show="!isSidebarMinimized" class="truncate">Pengajuan Kegiatan</span>
                         </div>
                         @php
-                            $pendingKegiatanCount = \Illuminate\Support\Facades\Schema::hasTable('pengajuan_kegiatans') 
-                                ? \App\Models\PengajuanKegiatan::where('status', 'menunggu')->count() 
-                                : 0;
+                            $pendingKegiatanCount = (int) ($notificationSummary['pending_pengajuan_count'] ?? 0);
                         @endphp
-                        @if($pendingKegiatanCount > 0)
-                            <span x-show="!isSidebarMinimized" class="inline-flex items-center justify-center px-2 py-0.5 text-2xs font-bold rounded-full {{ request()->is('admin/pengajuan-kegiatan*') ? 'bg-white text-brand-900' : 'bg-brand-100 text-brand-800' }}">
-                                {{ $pendingKegiatanCount }}
-                            </span>
-                        @endif
+                        <span data-realtime-sidebar-badge="pengajuan"
+                              x-show="!isSidebarMinimized"
+                              class="inline-flex items-center justify-center px-2 py-0.5 text-2xs font-bold rounded-full {{ request()->is('admin/pengajuan-kegiatan*') ? 'bg-white text-brand-900' : 'bg-brand-100 text-brand-800' }} {{ $pendingKegiatanCount > 0 ? '' : 'hidden' }}">
+                            {{ $pendingKegiatanCount > 99 ? '99+' : $pendingKegiatanCount }}
+                        </span>
                     </a>
 
                     <!-- Laporan & Ekspor -->
@@ -207,8 +241,8 @@
             </div>
 
             <!-- User Footer (Admin Yayasan / Admin) -->
-            <div class="p-4 border-t border-border-line-1 flex items-center gap-2"
-                 :class="isSidebarMinimized ? 'flex-col justify-center' : 'justify-between'">
+            <div class="shrink-0 p-4 border-t border-border-line-1 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-2"
+                 :class="isSidebarMinimized ? 'lg:flex-col lg:justify-center' : 'lg:justify-between'">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-brand-700 flex items-center justify-center font-bold text-xs text-white shrink-0">
                         {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 2)) }}
@@ -218,7 +252,7 @@
                         <p class="text-muted-foreground font-medium truncate">{{ auth()->user()->email ?? 'Administrator' }}</p>
                     </div>
                 </div>
-                <form method="POST" action="{{ route('logout') }}" class="inline">
+                <form method="POST" action="{{ route('logout') }}" class="hidden lg:inline shrink-0">
                     @csrf
                     <button type="submit"
                             data-confirm="Apakah Anda yakin ingin keluar dari sesi Admin Panel?"
@@ -226,28 +260,76 @@
                             data-confirm-type="warning"
                             data-confirm-button="Ya, Keluar"
                             title="Keluar"
+                            aria-label="Keluar"
                             class="p-1.5 text-danger hover:text-danger/80 hover:bg-danger-soft rounded-lg transition cursor-pointer">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
                         </svg>
                     </button>
                 </form>
+                <form method="POST" action="{{ route('logout') }}" class="w-full lg:hidden">
+                    @csrf
+                    <button type="submit"
+                            data-confirm="Apakah Anda yakin ingin keluar dari sesi Admin Panel?"
+                            data-confirm-title="Konfirmasi Keluar"
+                            data-confirm-type="warning"
+                            data-confirm-button="Ya, Keluar"
+                            class="w-full py-2.5 px-3.5 rounded-xl bg-danger-soft text-danger hover:bg-danger/15 font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                        </svg>
+                        <span>Keluar</span>
+                    </button>
+                </form>
             </div>
         </aside>
 
         <!-- Main Workspace (Hanya main yang scroll secara mandiri) -->
-        <div class="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
-            @php
-                $notifications = $notifications ?? app(\App\Services\LaporanService::class)->getNotifications(6);
-            @endphp
+        <div class="flex-1 flex flex-col h-dvh overflow-hidden min-w-0">
             <!-- Global Topbar (Mobile, Tablet & Desktop) -->
             <header class="h-16 border-b border-border bg-card px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0 z-30"
-                    x-data="{ 
-                        unreadCount: {{ (int) ($notifications['unread_count'] ?? 0) }},
-                        markAllRead() {
+                    x-data="{
+                        unreadCount: {{ (int) ($notificationSummary['unread_count'] ?? 0) }},
+                        items: [],
+                        itemsLoaded: false,
+                        isMarkingRead: false,
+                        badgeClass(color) {
+                            if (color === 'amber') return 'bg-amber-50 text-amber-600 border border-amber-200';
+                            if (color === 'emerald') return 'bg-emerald-50 text-emerald-600 border border-emerald-200';
+                            if (color === 'blue') return 'bg-blue-50 text-blue-600 border border-blue-200';
+                            return 'bg-purple-50 text-purple-600 border border-purple-200';
+                        },
+                        async markAllRead() {
+                            if (this.isMarkingRead) return;
+                            this.isMarkingRead = true;
+                            const prevCount = this.unreadCount;
                             this.unreadCount = 0;
+                            this.items = (this.items || []).map(item => ({ ...item, is_unread: false }));
+                            try {
+                                const token = document.querySelector('meta[name=&quot;csrf-token&quot;]')?.getAttribute('content') || '';
+                                const res = await fetch('{{ route('admin.realtime.notifications.read') }}', {
+                                    method: 'POST',
+                                    credentials: 'same-origin',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'X-Requested-With': 'XMLHttpRequest',
+                                        'X-CSRF-TOKEN': token
+                                    }
+                                });
+                                if (res.ok) {
+                                    const data = await res.json();
+                                    window.dispatchEvent(new CustomEvent('admin:realtime-version-update', { detail: data }));
+                                } else {
+                                    this.unreadCount = prevCount;
+                                }
+                            } catch (e) {
+                                this.unreadCount = prevCount;
+                            } finally {
+                                this.isMarkingRead = false;
+                            }
                         }
-                    }">
+                    }"
+                    @admin:realtime-notifications.window="unreadCount = Number($event.detail.unread_count || 0); items = Array.isArray($event.detail.items) ? $event.detail.items : []; itemsLoaded = true;">
                 <!-- Left: Hamburger (Mobile) + Breadcrumb / Title (Desktop) -->
                 <div class="flex items-center gap-3">
                     <button type="button" 
@@ -297,7 +379,7 @@
                             <span x-show="unreadCount > 0" 
                                   x-text="unreadCount > 99 ? '99+' : unreadCount"
                                   class="absolute top-1 right-1 flex items-center justify-center min-w-4.5 h-4.5 px-1 text-[10px] font-extrabold text-white bg-danger rounded-full ring-2 ring-card shadow-xs animate-pulse">
-                                {{ $notifications['unread_count'] ?? 0 }}
+                                {{ $notificationSummary['unread_count'] ?? 0 }}
                             </span>
                         </button>
 
@@ -324,47 +406,62 @@
                                 </button>
                             </div>
 
-                            <!-- List of Notifications -->
+                            <!-- List of Notifications (Live Reactive) -->
                             <div class="max-h-80 overflow-y-auto divide-y divide-border-line-1">
-                                @forelse($notifications['items'] ?? [] as $notif)
-                                    <a href="{{ $notif['url'] ?? '#' }}" 
-                                       class="p-3 sm:p-3.5 flex items-start gap-3 hover:bg-muted/70 transition block text-left">
-                                        <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5
-                                            @if(($notif['badge_color'] ?? '') === 'amber') bg-amber-50 text-amber-600 border border-amber-200
-                                            @elseif(($notif['badge_color'] ?? '') === 'emerald') bg-emerald-50 text-emerald-600 border border-emerald-200
-                                            @elseif(($notif['badge_color'] ?? '') === 'blue') bg-blue-50 text-blue-600 border border-blue-200
-                                            @else bg-purple-50 text-purple-600 border border-purple-200 @endif">
-                                            @if(($notif['icon'] ?? '') === 'wallet')
+                                <template x-for="notif in items" :key="notif.id">
+                                    <a :href="notif.url || '#'"
+                                       class="p-3 sm:p-3.5 flex items-start gap-3 hover:bg-muted/70 transition block text-left"
+                                       :class="notif.is_unread ? 'bg-amber-50/35' : ''">
+                                        <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
+                                             :class="badgeClass(notif.badge_color)">
+                                            <template x-if="notif.icon === 'wallet'">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" />
                                                 </svg>
-                                            @elseif(($notif['icon'] ?? '') === 'heart')
+                                            </template>
+                                            <template x-if="notif.icon === 'heart'">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
                                                 </svg>
-                                            @elseif(($notif['icon'] ?? '') === 'user')
+                                            </template>
+                                            <template x-if="notif.icon === 'user'">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                                                 </svg>
-                                            @else
+                                            </template>
+                                            <template x-if="notif.icon === 'calendar'">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                                                </svg>
+                                            </template>
+                                            <template x-if="notif.icon !== 'wallet' && notif.icon !== 'heart' && notif.icon !== 'user' && notif.icon !== 'calendar'">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z" />
                                                 </svg>
-                                            @endif
+                                            </template>
                                         </div>
                                         <div class="flex-1 min-w-0">
                                             <div class="flex items-center justify-between gap-1.5">
-                                                <p class="text-xs font-bold text-foreground truncate">{{ $notif['title'] }}</p>
-                                                <span class="text-[10px] text-muted-foreground shrink-0 font-medium">{{ $notif['time_ago'] }}</span>
+                                                <div class="flex items-center gap-1.5 min-w-0">
+                                                    <span x-show="notif.is_unread" class="w-1.5 h-1.5 rounded-full bg-danger shrink-0"></span>
+                                                    <p class="text-xs font-bold text-foreground truncate" x-text="notif.title"></p>
+                                                </div>
+                                                <span class="text-[10px] text-muted-foreground shrink-0 font-medium" x-text="notif.time_ago"></span>
                                             </div>
-                                            <p class="text-xs text-muted-foreground-1 mt-0.5 line-clamp-2 leading-relaxed">{{ $notif['desc'] }}</p>
+                                            <p class="text-xs text-muted-foreground-1 mt-0.5 line-clamp-2 leading-relaxed" x-text="notif.desc"></p>
                                         </div>
                                     </a>
-                                @empty
+                                </template>
+                                <template x-if="!itemsLoaded">
+                                    <div class="p-6 text-center text-xs text-muted-foreground">
+                                        Memuat notifikasi...
+                                    </div>
+                                </template>
+                                <template x-if="itemsLoaded && (!items || items.length === 0)">
                                     <div class="p-6 text-center text-xs text-muted-foreground">
                                         Tidak ada notifikasi baru saat ini.
                                     </div>
-                                @endforelse
+                                </template>
                             </div>
 
                             <!-- Footer Dropdown -->
@@ -373,6 +470,52 @@
                                     Lihat Semua di Dashboard &rarr;
                                 </a>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Account Dropdown (Khusus Layar Kecil/Tablet) -->
+                    <div class="hs-dropdown relative inline-flex lg:hidden [--placement:bottom-right]">
+                        <button id="hs-header-mobile-account-dropdown"
+                                type="button"
+                                class="hs-dropdown-toggle inline-flex items-center justify-center w-9 h-9 rounded-full bg-brand-700 text-white font-bold text-xs ring-2 ring-brand-100 hover:bg-brand-800 transition cursor-pointer focus:outline-hidden"
+                                aria-haspopup="menu"
+                                aria-expanded="false"
+                                aria-controls="hs-header-mobile-account-menu"
+                                aria-label="Menu akun admin">
+                            {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 2)) }}
+                        </button>
+
+                        <div id="hs-header-mobile-account-menu"
+                             class="hs-dropdown-menu hs-dropdown-open:opacity-100 hidden mt-2 w-60 max-w-[85vw] rounded-2xl border border-border bg-card p-1.5 opacity-0 shadow-xl transition-[opacity,margin] duration z-50"
+                             role="menu"
+                             aria-labelledby="hs-header-mobile-account-dropdown">
+                            <div class="px-3 py-2.5 border-b border-border-line-1 mb-1">
+                                <p class="font-bold text-xs text-foreground truncate">{{ auth()->user()->name ?? 'Admin Yayasan' }}</p>
+                                <p class="text-2xs text-muted-foreground truncate">{{ auth()->user()->email ?? 'Administrator' }}</p>
+                            </div>
+
+                            <a href="{{ route('admin.security.index') }}"
+                               class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-muted-foreground-2 hover:bg-muted hover:text-foreground transition">
+                                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                                </svg>
+                                <span>Keamanan Akun</span>
+                            </a>
+
+                            <form method="POST" action="{{ route('logout') }}" class="mt-1 pt-1 border-t border-border-line-1">
+                                @csrf
+                                <button type="submit"
+                                        data-confirm="Apakah Anda yakin ingin keluar dari sesi Admin Panel?"
+                                        data-confirm-title="Konfirmasi Keluar"
+                                        data-confirm-type="warning"
+                                        data-confirm-button="Ya, Keluar"
+                                        class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-danger hover:bg-danger-soft transition cursor-pointer">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                                    </svg>
+                                    <span>Keluar</span>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -435,11 +578,31 @@
             });
 
             let activeAbortController = null;
+            let pendingRealtimeRefreshScope = null;
+            let pendingRealtimeTimer = null;
 
-            async function loadAdminFilteredUrl(scopeEl, targetUrl, pushHistory) {
+            function isAdminUiBusy() {
+                if (document.querySelector('.hs-overlay.open, [data-realtime-modal-open="true"]')) {
+                    return true;
+                }
+                const activeEl = document.activeElement;
+                if (activeEl && (activeEl.matches('input:not([type="hidden"]), textarea, select') || activeEl.isContentEditable)) {
+                    return true;
+                }
+                if (document.querySelector('.hs-dropdown.open')) {
+                    return true;
+                }
+                return false;
+            }
+
+            async function loadAdminFilteredUrl(scopeEl, targetUrl, pushHistory, options) {
+                const opts = options || {};
+                const silent = !!opts.silent;
                 const resultsEl = scopeEl.querySelector('[data-admin-filter-results]');
                 if (!resultsEl) {
-                    window.location.href = targetUrl;
+                    if (!silent) {
+                        window.location.href = targetUrl;
+                    }
                     return;
                 }
 
@@ -448,8 +611,10 @@
                 }
                 activeAbortController = new AbortController();
 
-                resultsEl.style.transition = 'opacity 150ms ease-out';
-                resultsEl.style.opacity = '0.6';
+                if (!silent) {
+                    resultsEl.style.transition = 'opacity 150ms ease-out';
+                    resultsEl.style.opacity = '0.6';
+                }
 
                 try {
                     const response = await fetch(targetUrl, {
@@ -462,7 +627,9 @@
                     });
 
                     if (!response.ok) {
-                        window.location.href = targetUrl;
+                        if (!silent) {
+                            window.location.href = targetUrl;
+                        }
                         return;
                     }
 
@@ -472,7 +639,9 @@
                     const newScope = doc.querySelector('[data-admin-filter-scope="' + scopeName + '"]');
 
                     if (!newScope) {
-                        window.location.href = targetUrl;
+                        if (!silent) {
+                            window.location.href = targetUrl;
+                        }
                         return;
                     }
 
@@ -516,6 +685,15 @@
                         }
                     });
 
+                    // Sinkronkan juga kartu ringkasan di luar filter scope jika ada [data-admin-realtime-sync]
+                    document.querySelectorAll('[data-admin-realtime-sync]').forEach(function (targetSync) {
+                        const key = targetSync.getAttribute('data-admin-realtime-sync');
+                        const freshSync = doc.querySelector('[data-admin-realtime-sync="' + key + '"]');
+                        if (freshSync) {
+                            targetSync.innerHTML = freshSync.innerHTML;
+                        }
+                    });
+
                     if (pushHistory) {
                         window.history.pushState({ adminFilterScope: scopeName, url: targetUrl }, '', targetUrl);
                     }
@@ -525,12 +703,41 @@
                     if (window.HSStaticMethods && typeof window.HSStaticMethods.autoInit === 'function') {
                         window.HSStaticMethods.autoInit();
                     }
+                    initSlidingPills(scopeEl, false);
                 } catch (err) {
-                    if (err.name !== 'AbortError') {
+                    if (err.name !== 'AbortError' && !silent) {
                         window.location.href = targetUrl;
                     }
                 }
             }
+
+            window.refreshAdminFilterScope = function (scopeName) {
+                const scopeEl = document.querySelector('[data-admin-filter-scope="' + scopeName + '"]');
+                if (!scopeEl) return;
+
+                if (isAdminUiBusy()) {
+                    pendingRealtimeRefreshScope = scopeName;
+                    if (!pendingRealtimeTimer) {
+                        pendingRealtimeTimer = setInterval(function () {
+                            if (!pendingRealtimeRefreshScope) {
+                                clearInterval(pendingRealtimeTimer);
+                                pendingRealtimeTimer = null;
+                                return;
+                            }
+                            if (!isAdminUiBusy()) {
+                                const nextScope = pendingRealtimeRefreshScope;
+                                pendingRealtimeRefreshScope = null;
+                                clearInterval(pendingRealtimeTimer);
+                                pendingRealtimeTimer = null;
+                                window.refreshAdminFilterScope(nextScope);
+                            }
+                        }, 800);
+                    }
+                    return;
+                }
+
+                loadAdminFilteredUrl(scopeEl, window.location.href, false, { silent: true });
+            };
 
             // Delegated click handler untuk pill filter, reset link, dan pagination tanpa reload
             document.addEventListener('click', function (e) {

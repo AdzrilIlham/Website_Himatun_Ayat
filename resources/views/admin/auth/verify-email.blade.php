@@ -33,7 +33,7 @@
                 <div>
                     <h1 class="text-[22px] font-bold text-slate-800 tracking-tight">Verifikasi Email Anda</h1>
                     <p class="text-[13px] text-slate-500 font-normal mt-1">
-                        Terima kasih telah bergabung. Sebelum memulai, silakan klik tautan verifikasi yang baru saja kami kirimkan ke alamat email Anda.
+                        Terima kasih telah bergabung. Sebelum memulai, silakan klik tombol verifikasi untuk mendapat tautan verifikasi alamat email Anda.
                     </p>
                 </div>
             </div>
@@ -55,7 +55,7 @@
                     type="submit"
                     class="w-full bg-[#2D6A4F] hover:bg-[#245840] active:bg-[#1e4733] text-white font-semibold py-3 px-4 rounded-xl text-sm transition duration-150 flex items-center justify-center gap-2 shadow-sm shadow-[#2D6A4F]/20 cursor-pointer"
                 >
-                    <span>Kirim Ulang Email Verifikasi</span>
+                    <span>Kirim Email Verifikasi</span>
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
                     </svg>

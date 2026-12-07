@@ -4,16 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Exports\DonasiExport;
 use App\Http\Controllers\Controller;
-use App\Models\BeritaKegiatan;
 use App\Models\Donasi;
 use App\Models\Kampanye;
-use App\Models\PengajuanKegiatan;
 use App\Services\LaporanService;
+use App\Services\RealtimeVersionService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Facades\Excel;
 
 class DashboardController extends Controller
@@ -35,52 +33,12 @@ class DashboardController extends Controller
         $chartData = $this->laporanService->getDonasiChartData();
         $distribusiData = $this->laporanService->getDonasiDistribusiData();
         $recentActivities = $this->laporanService->getRecentActivities(6);
-        $notifications = $this->laporanService->getNotifications(6);
+        $notifications = $this->laporanService->getNotifications(8, $request->user());
 
-        $pengajuanMenunggu = collect();
-        $tanggalTerjadwal = [];
-        $bentrokPengajuanIds = [];
-        PengajuanKegiatan::ensureTableExists();
-        if (Schema::hasTable('pengajuan_kegiatans')) {
-            $pengajuanMenunggu = PengajuanKegiatan::query()
-                ->where('status', 'menunggu')
-                ->orderByDesc('created_at')
-                ->orderByDesc('id')
-                ->take(5)
-                ->get();
-
-            $semuaTerjadwal = BeritaKegiatan::query()
-                ->where('terjadwal_di_kalender', true)
-                ->get(['id', 'tanggal', 'waktu_teks']);
-
-            $tanggalTerjadwal = $semuaTerjadwal
-                ->pluck('tanggal')
-                ->map(fn ($t) => is_string($t) ? $t : $t->toDateString())
-                ->unique()
-                ->toArray();
-
-            foreach ($pengajuanMenunggu as $item) {
-                $tglIso = $item->tanggal->toDateString();
-                $eventsOnDate = $semuaTerjadwal->filter(fn ($ev) => (is_string($ev->tanggal) ? substr($ev->tanggal, 0, 10) : $ev->tanggal->toDateString()) === $tglIso);
-                if ($eventsOnDate->isEmpty()) {
-                    continue;
-                }
-                $newRange = PengajuanKegiatanController::parseTimeRange((string) $item->waktu);
-                foreach ($eventsOnDate as $ev) {
-                    $evRange = PengajuanKegiatanController::parseTimeRange($ev->waktu_teks);
-                    if (! $newRange || ! $evRange) {
-                        $bentrokPengajuanIds[] = $item->id;
-                        break;
-                    }
-                    $finishesBefore = $newRange['end'] <= ($evRange['start'] - 1);
-                    $startsAfter = $newRange['start'] >= ($evRange['end'] + 1);
-                    if (! $finishesBefore && ! $startsAfter) {
-                        $bentrokPengajuanIds[] = $item->id;
-                        break;
-                    }
-                }
-            }
-        }
+        $pengajuanData = $this->laporanService->getDashboardPengajuanMenunggu();
+        $pengajuanMenunggu = $pengajuanData['items'];
+        $tanggalTerjadwal = $pengajuanData['tanggal_terjadwal'];
+        $bentrokPengajuanIds = $pengajuanData['bentrok_ids'];
 
         return view('admin.dashboard', compact(
             'summary',
@@ -119,6 +77,8 @@ class DashboardController extends Controller
             }
         });
 
+        app(RealtimeVersionService::class)->bump('donasi', 'kampanye');
+
         return back()->with('success', "Donasi #{$donasi->id} atas nama {$donasi->nama_donatur} berhasil diverifikasi.");
     }
 
@@ -144,6 +104,8 @@ class DashboardController extends Controller
                 'diverifikasi_pada' => now(),
             ]);
         });
+
+        app(RealtimeVersionService::class)->bump('donasi', 'kampanye');
 
         return back()->with('warning', "Donasi #{$donasi->id} atas nama {$donasi->nama_donatur} telah ditolak.");
     }

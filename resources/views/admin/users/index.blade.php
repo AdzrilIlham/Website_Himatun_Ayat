@@ -10,7 +10,7 @@
         <div>
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-brand-900">Manajemen Administrator</h1>
             <p class="text-xs sm:text-sm text-muted-foreground-1 mt-0.5">
-                Kelola akun pengelola sistem yayasan. Seluruh akun memiliki satu peran seragam (<span class="font-semibold text-brand-700">admin</span>) dengan kewajiban 2FA dan verifikasi email.
+                Kelola akun pengelola sistem yayasan. Seluruh akun memiliki satu peran seragam (<span class="font-semibold text-brand-700">admin</span>) dengan kewajiban verifikasi email dan perlindungan OTP email.
             </p>
         </div>
     </div>
@@ -58,7 +58,7 @@
                     <p class="font-semibold text-foreground mb-0.5">Kebijakan Keamanan:</p>
                     <ul class="list-disc list-inside space-y-0.5">
                         <li>Peran otomatis ditetapkan sebagai <strong>admin</strong> di sisi server.</li>
-                        <li>Admin baru wajib verifikasi email & aktivasi 2FA sebelum dashboard dapat dibuka.</li>
+                        <li>Admin baru wajib verifikasi email &amp; melewati verifikasi OTP email saat masuk dari perangkat baru.</li>
                     </ul>
                 </div>
 
@@ -88,7 +88,6 @@
                         <tr>
                             <th class="py-3 px-4">Administrator</th>
                             <th class="py-3 px-4">Status Email</th>
-                            <th class="py-3 px-4">Status 2FA (TOTP)</th>
                             <th class="py-3 px-4">Terdaftar</th>
                             <th class="py-3 px-4 text-right">Aksi</th>
                         </tr>
@@ -105,19 +104,6 @@
                                         <span class="badge badge-success text-[11px]">Terverifikasi</span>
                                     @else
                                         <span class="badge badge-warning text-[11px]">Belum Verifikasi</span>
-                                    @endif
-                                </td>
-                                <td class="py-3.5 px-4">
-                                    @if ($admin->two_factor_confirmed_at)
-                                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700">
-                                            <span class="w-2 h-2 rounded-full bg-brand-600"></span>
-                                            Aktif
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700">
-                                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                            Belum Aktif
-                                        </span>
                                     @endif
                                 </td>
                                 <td class="py-3.5 px-4 text-xs text-muted-foreground">

@@ -12,13 +12,19 @@ use App\Http\Controllers\Admin\LaporanEksporController;
 use App\Http\Controllers\Admin\PengajuanKegiatanController;
 use App\Http\Controllers\Admin\PengeluaranOperasionalController;
 use App\Http\Controllers\Admin\PenyaluranDanaController;
-use App\Http\Controllers\Admin\TwoFactorSetupController;
+use App\Http\Controllers\Admin\RealtimeController;
 use App\Http\Controllers\BeritaKegiatanController;
 use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\User\LandingPageController;
+use App\Http\Controllers\User\PublicRealtimeController;
 use App\Http\Controllers\User\TentangKamiController;
 use App\Livewire\User\KampanyeDonasi;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 // ─── Halaman Publik Website Yayasan ──────────────────────────────────────────
 Route::get('/', [LandingPageController::class, 'index'])->name('home');
@@ -34,6 +40,23 @@ Route::post('/pengajuan-kegiatan/ajukan', [BeritaKegiatanController::class, 'sto
     ->middleware('throttle:5,1')->name('pengajuan-kegiatan.store');
 Route::get('/laporan-keuangan/pdf', [LandingPageController::class, 'downloadLaporanPdf'])->name('laporan-keuangan.pdf');
 
+// ─── Endpoint Real-Time Publik (Stateless, Zero Session DB Hit) ────────────────
+Route::prefix('realtime/public')
+    ->name('realtime.public.')
+    ->middleware('throttle:180,1')
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        PreventRequestForgery::class,
+    ])
+    ->group(function () {
+        Route::get('/landing', [PublicRealtimeController::class, 'landing'])->name('landing');
+        Route::get('/kampanye', [PublicRealtimeController::class, 'kampanye'])->name('kampanye');
+        Route::get('/kalender', [PublicRealtimeController::class, 'kalender'])->name('kalender');
+    });
+
 // Halaman preview design system (hanya lokal)
 if (app()->environment('local')) {
     Route::view('/design-system', 'design-system')->name('design-system');
@@ -43,30 +66,37 @@ if (app()->environment('local')) {
 Route::redirect('/login', '/admin/login');
 Route::redirect('/admin/auth/login', '/admin/login')->name('admin.login');
 
-// ─── Alur Pre-Auth & Setup Keamanan Akun ──────────────────────────────────────
+// ─── Alur Pre-Auth & Keamanan Email OTP ──────────────────────────────────────
 Route::prefix('admin')->name('admin.')->group(function () {
     // Verifikasi Email OTP saat login dari perangkat baru / tidak dikenal
     Route::get('/email-otp', [EmailOtpController::class, 'show'])->name('email-otp.show');
     Route::post('/email-otp', [EmailOtpController::class, 'verify'])->name('email-otp.verify');
     Route::post('/email-otp/resend', [EmailOtpController::class, 'resend'])->name('email-otp.resend');
+});
 
-    // Setup Wajib Autentikasi Dua Faktor (hanya untuk user yang terautentikasi dan belum enroll)
-    Route::middleware(['auth', 'admin', 'verified', 'idle.timeout', 'remember.challenge'])->group(function () {
-        Route::get('/two-factor-setup', [TwoFactorSetupController::class, 'show'])->name('two-factor-setup');
-        Route::post('/two-factor-setup', [TwoFactorSetupController::class, 'confirm'])->name('two-factor-setup.confirm');
-    });
+// ─── Endpoint Real-Time Admin (Passive Idle Timeout: tidak mereset 30m idle) ─
+Route::prefix('admin/realtime')->name('admin.realtime.')->middleware([
+    'auth',
+    'admin',
+    'verified',
+    'idle.timeout:passive',
+    'remember.challenge',
+    'throttle:240,1',
+])->group(function () {
+    Route::get('/pulse', [RealtimeController::class, 'pulse'])->name('pulse');
+    Route::get('/dashboard', [RealtimeController::class, 'dashboard'])->name('dashboard');
 });
 
 // ─── Area Administrasi Terproteksi Penuh ─────────────────────────────────────
-// Seluruh rute dilindungi verifikasi berlapis: auth, role admin, verified email, MFA enrollment, 30m idle timeout, dan 7-day remember check.
+// Seluruh rute dilindungi verifikasi berlapis: auth, role admin, verified email, 30m idle timeout, dan 7-day remember check.
 Route::prefix('admin')->name('admin.')->middleware([
     'auth',
     'admin',
     'verified',
-    'mfa.enrolled',
     'idle.timeout',
     'remember.challenge',
 ])->group(function () {
+    Route::post('/realtime/notifications/read', [RealtimeController::class, 'markNotificationsRead'])->name('realtime.notifications.read');
     Route::post('/image-uploads', [ImageUploadController::class, 'admin'])->middleware('throttle:30,1')->name('image-uploads.store');
     Route::get('/donasi/{donasi}/bukti-transfer', [ImageUploadController::class, 'receipt'])->name('donasi.bukti-transfer.show');
 
@@ -91,6 +121,8 @@ Route::prefix('admin')->name('admin.')->middleware([
     Route::post('/kelola-donasi/{donasi}/terima', [KelolaDonasiController::class, 'terima'])->name('kelola-donasi.terima');
     Route::delete('/kelola-donasi/{donasi}', [KelolaDonasiController::class, 'destroy'])->name('kelola-donasi.destroy');
     Route::get('/kelola-donasi/export', [KelolaDonasiController::class, 'export'])->name('kelola-donasi.export');
+    Route::get('/kelola-donasi/export-keuangan/pdf', [KelolaDonasiController::class, 'exportKeuanganPdf'])->name('kelola-donasi.export-keuangan.pdf');
+    Route::get('/kelola-donasi/export-keuangan/excel', [KelolaDonasiController::class, 'exportKeuanganExcel'])->name('kelola-donasi.export-keuangan.excel');
 
     // Penyaluran Dana (CRUD)
     Route::post('/penyaluran-dana', [PenyaluranDanaController::class, 'store'])->name('penyaluran-dana.store');

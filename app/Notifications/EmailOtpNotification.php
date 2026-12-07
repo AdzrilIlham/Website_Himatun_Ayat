@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Services\EmailOtpService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -35,13 +36,17 @@ class EmailOtpNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Kode Keamanan OTP — Yayasan Himmatun Ayat')
-            ->greeting('Assalamu’alaikum, '.$notifiable->name)
-            ->line('Anda menerima email ini karena ada permintaan '.$this->purposeDescription.' pada akun Administrator Anda.')
-            ->line('Gunakan kode 6-digit berikut untuk melanjutkan proses:')
-            ->line('# '.$this->otpCode)
-            ->line('Kode ini hanya berlaku selama 5 menit dan memiliki batas 5 kali percobaan.')
-            ->line('Jika Anda tidak melakukan permintaan ini, segera amankan akun Anda.')
-            ->salutation('Wassalamu’alaikum, Yayasan Himmatun Ayat Bandung');
+            ->subject('Kode Keamanan OTP — Yayasan Himmatun Ayat Bandung')
+            ->view([
+                'html' => 'emails.auth.email-otp',
+                'text' => 'emails.auth.email-otp-text',
+            ], [
+                'user' => $notifiable,
+                'otpCode' => $this->otpCode,
+                'purposeDescription' => $this->purposeDescription,
+                'expireMinutes' => EmailOtpService::EXPIRY_MINUTES,
+                'maxAttempts' => EmailOtpService::MAX_ATTEMPTS,
+                'whatsappAdmin' => (string) config('app.whatsapp_admin', '6285862033063'),
+            ]);
     }
 }

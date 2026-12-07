@@ -3,18 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Exports\DonasiExport;
+use App\Exports\KeuanganZisExport;
 use App\Http\Controllers\Controller;
 use App\Models\Donasi;
 use App\Models\Kampanye;
-use App\Models\PengeluaranOperasional;
-use App\Models\PenyaluranDana;
+use App\Services\LaporanService;
+use App\Services\RealtimeVersionService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class KelolaDonasiController extends Controller
 {
+    public function __construct(protected LaporanService $laporanService) {}
+
     /**
      * Display the Kelola Donasi page with metrics, filters, and list.
      */
@@ -101,90 +107,15 @@ class KelolaDonasiController extends Controller
             'rejected' => Donasi::where('status', 'rejected')->count(),
         ];
 
-        // --- 4 Top Metrics (dari DB) ---
-        $totalZis = (float) Donasi::where('status', 'verified')->sum('nominal');
-
-        $totalPenyaluranProgram = (float) PenyaluranDana::sum('nominal');
-
-        $totalOperasional = (float) PengeluaranOperasional::sum('nominal');
-
-        $saldoKas = max(0, $totalZis - $totalPenyaluranProgram - $totalOperasional);
-
-        // Rasio penyaluran (%) terhadap total ZIS
-        $rasioEfektivitas = $totalZis > 0
-            ? round(($totalPenyaluranProgram / $totalZis) * 100, 1)
-            : 0;
-
-        // Rasio operasional (%) terhadap total ZIS
-        $rasioOperasional = $totalZis > 0
-            ? round(($totalOperasional / $totalZis) * 100, 1)
-            : 0;
-
-        // Persentase bulan lalu dibanding bulan sebelumnya
-        $nominalBulanIni = (float) Donasi::where('status', 'verified')
-            ->whereMonth('diverifikasi_pada', now()->month)
-            ->whereYear('diverifikasi_pada', now()->year)
-            ->sum('nominal');
-
-        $nominalBulanLalu = (float) Donasi::where('status', 'verified')
-            ->whereMonth('diverifikasi_pada', now()->subMonth()->month)
-            ->whereYear('diverifikasi_pada', now()->subMonth()->year)
-            ->sum('nominal');
-
-        $persenBulanLalu = $nominalBulanLalu > 0
-            ? round((($nominalBulanIni - $nominalBulanLalu) / $nominalBulanLalu) * 100, 1)
-            : 0;
-
-        $metrics = [
-            'total_zis' => $totalZis,
-            'persen_bulan_lalu' => $persenBulanLalu,
-            'penyaluran_program' => $totalPenyaluranProgram,
-            'rasio_efektivitas' => $rasioEfektivitas,
-            'operasional_hak_milik' => $totalOperasional,
-            'rasio_operasional' => $rasioOperasional,
-            'saldo_kas' => $saldoKas,
-        ];
-
-        // --- Klaster Asnaf Breakdown (dari DB) ---
-        $klasterLabels = PenyaluranDana::klasterLabels();
-
-        $klasterRows = PenyaluranDana::select('klaster_asnaf', DB::raw('SUM(nominal) as total'))
-            ->groupBy('klaster_asnaf')
-            ->get()
-            ->keyBy('klaster_asnaf');
-
-        $totalRealisasi = $klasterRows->sum('total');
-
-        $klasterColors = [
-            'pendidikan' => ['bg' => 'bg-brand-700',       'dot' => 'bg-brand-700'],
-            'nutrisi' => ['bg' => 'bg-brand-400',        'dot' => 'bg-brand-400'],
-            'kesehatan' => ['bg' => 'bg-warning',          'dot' => 'bg-warning'],
-            'asrama' => ['bg' => 'bg-muted-foreground', 'dot' => 'bg-muted-foreground'],
-            'lainnya' => ['bg' => 'bg-slate-400',        'dot' => 'bg-slate-400'],
-        ];
-
-        $asnafBreakdown = [];
-        foreach ($klasterLabels as $key => $label) {
-            $nominal = isset($klasterRows[$key]) ? (float) $klasterRows[$key]->total : 0;
-            $persen = $totalRealisasi > 0 ? round(($nominal / $totalRealisasi) * 100) : 0;
-            $asnafBreakdown[$key] = [
-                'nama' => $label,
-                'nominal' => $nominal,
-                'persen' => $persen,
-                'bg' => $klasterColors[$key]['bg'] ?? 'bg-slate-400',
-                'dot' => $klasterColors[$key]['dot'] ?? 'bg-slate-400',
-            ];
-        }
-
-        $asnaf = [
-            'total_realisasi' => $totalRealisasi,
-            ...$asnafBreakdown,
-        ];
+        $keuangan = $this->laporanService->getRingkasanKeuanganZis();
+        $metrics = $keuangan['metrics'];
+        $asnaf = $keuangan['asnaf'];
+        $klasterLabels = $keuangan['klaster_labels'];
+        $penyaluranList = $keuangan['penyaluran_list'];
+        $operasionalList = $keuangan['operasional_list'];
 
         $kampanyeList = Kampanye::where('status', 'aktif')->get();
         $totalDonaturTerkini = Donasi::distinct('nama_donatur')->count('nama_donatur');
-        $penyaluranList = PenyaluranDana::latest('tanggal_penyaluran')->latest('id')->get();
-        $operasionalList = PengeluaranOperasional::latest('tanggal_pengeluaran')->latest('id')->get();
 
         return view('admin.kelola-donasi.index', compact(
             'donasiList',
@@ -240,6 +171,8 @@ class KelolaDonasiController extends Controller
             }
         });
 
+        app(RealtimeVersionService::class)->bump('donasi', 'kampanye');
+
         return back()->with('success', "Data donatur {$validated['nama_donatur']} berhasil ditambahkan.");
     }
 
@@ -291,6 +224,8 @@ class KelolaDonasiController extends Controller
             }
         });
 
+        app(RealtimeVersionService::class)->bump('donasi', 'kampanye');
+
         return back()->with('success', "Data donasi {$validated['nama_donatur']} berhasil diperbarui.");
     }
 
@@ -324,6 +259,8 @@ class KelolaDonasiController extends Controller
             }
         });
 
+        app(RealtimeVersionService::class)->bump('donasi', 'kampanye');
+
         $kode = $donasi->kode_donasi ?: 'DNS-'.str_pad((string) $donasi->id, 4, '0', STR_PAD_LEFT);
 
         return back()->with('success', "Donasi #{$kode} dari {$donasi->nama_donatur} telah diverifikasi.");
@@ -355,6 +292,8 @@ class KelolaDonasiController extends Controller
             ]);
         });
 
+        app(RealtimeVersionService::class)->bump('donasi', 'kampanye');
+
         $kode = $donasi->kode_donasi ?: 'DNS-'.str_pad((string) $donasi->id, 4, '0', STR_PAD_LEFT);
 
         return back()->with('warning', "Donasi #{$kode} dari {$donasi->nama_donatur} telah ditolak.");
@@ -381,16 +320,45 @@ class KelolaDonasiController extends Controller
             $locked->delete();
         });
 
+        app(RealtimeVersionService::class)->bump('donasi', 'kampanye');
+
         return back()->with('success', "Data donasi {$nama} berhasil dihapus.");
     }
 
     /**
      * Export donasi data to Excel.
      */
-    public function export(Request $request)
+    public function export(Request $request): BinaryFileResponse
     {
         $filename = 'data-kelola-donasi-himmatun-ayat-'.now()->format('Ymd-His').'.xlsx';
 
         return Excel::download(new DonasiExport, $filename);
+    }
+
+    /**
+     * Export ringkasan keuangan ZIS, penyaluran klaster asnaf, operasional, dan saldo kas ke PDF.
+     */
+    public function exportKeuanganPdf(Request $request): Response
+    {
+        $keuangan = $this->laporanService->getRingkasanKeuanganZis();
+        $isInline = $request->boolean('preview') || $request->boolean('inline');
+
+        $pdf = Pdf::loadView('admin.laporan.pdf-keuangan-zis', $keuangan);
+        $pdf->setPaper('a4', 'portrait');
+
+        $filename = 'laporan-keuangan-zis-himmatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.pdf';
+
+        return $isInline ? $pdf->stream($filename) : $pdf->download($filename);
+    }
+
+    /**
+     * Export ringkasan keuangan ZIS, penyaluran klaster asnaf, operasional, dan saldo kas ke Excel.
+     */
+    public function exportKeuanganExcel(): BinaryFileResponse
+    {
+        $keuangan = $this->laporanService->getRingkasanKeuanganZis();
+        $filename = 'laporan-keuangan-zis-himmatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.xlsx';
+
+        return Excel::download(new KeuanganZisExport($keuangan), $filename);
     }
 }

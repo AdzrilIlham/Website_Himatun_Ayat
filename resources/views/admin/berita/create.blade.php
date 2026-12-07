@@ -259,8 +259,11 @@
             <p class="text-xs sm:text-sm text-muted-foreground-1 mt-0.5 font-medium">Buat berita atau pengumuman terbaru untuk yayasan</p>
         </div>
         <div>
-            <a href="{{ route('admin.berita.index') }}" 
-               class="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition cursor-pointer">
+            <a href="{{ route('admin.berita.index') }}"
+               class="btn btn-secondary rounded-xl px-3.5 py-2 text-xs font-semibold shadow-2xs hover:border-brand-200 hover:bg-brand-50/50 active:scale-[0.98] transition-all duration-150 cursor-pointer">
+                <svg class="w-4 h-4 text-brand-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
                 <span>Kembali ke Daftar</span>
             </a>
         </div>
@@ -840,18 +843,18 @@
 
         <!-- Tombol Aksi Bawah: Batal & Simpan Berita -->
         <div class="flex items-center justify-end gap-3 pt-2">
-            <a href="{{ route('admin.berita.index') }}" 
-               class="px-6 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/50 hover:bg-red-100/80 text-red-600 dark:text-red-400 text-sm font-semibold transition shadow-2xs">
+            <a href="{{ route('admin.berita.index') }}"
+               class="btn btn-secondary rounded-xl px-5 py-2.5 text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">
                 Batal
             </a>
 
-            <button type="submit" 
+            <button type="submit"
                     data-confirm="Apakah Anda yakin ingin menyimpan dan memproses berita ini?"
                     data-confirm-title="Konfirmasi Simpan Berita"
                     data-confirm-type="success"
                     data-confirm-button="Ya, Simpan"
-                    class="px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold flex items-center gap-2 shadow-xs transition hover:shadow-md cursor-pointer">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    class="btn btn-primary rounded-xl px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md ring-1 ring-brand-900/10 active:scale-[0.98] transition-all duration-150 cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
                 </svg>
                 <span>Simpan Berita</span>

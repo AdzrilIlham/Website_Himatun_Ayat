@@ -7,12 +7,13 @@ use App\Http\Middleware\ConvertRememberToChallenge;
 use App\Http\Middleware\EnforceIdleTimeout;
 use App\Models\TrustedDevice;
 use App\Models\User;
+use App\Notifications\EmailOtpNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class SessionSecurityTest extends TestCase
@@ -34,8 +35,6 @@ class SessionSecurityTest extends TestCase
         $this->admin->forceFill([
             'role' => 'admin',
             'email_verified_at' => now(),
-            'two_factor_secret' => Crypt::encrypt('JBSWY3DPEHPK3PXP'),
-            'two_factor_confirmed_at' => now(),
             'remember_token_issued_at' => now(),
         ])->save();
     }
@@ -86,8 +85,10 @@ class SessionSecurityTest extends TestCase
         $this->assertGreaterThanOrEqual(time() - 2, session('last_activity_timestamp'));
     }
 
-    public function test_remember_me_within_7_days_restores_identity_but_strictly_enforces_totp(): void
+    public function test_remember_me_within_7_days_restores_identity_but_strictly_enforces_email_otp(): void
     {
+        Notification::fake();
+
         $this->admin->forceFill([
             'remember_token_issued_at' => now()->subDays(3),
         ])->save();
@@ -99,7 +100,7 @@ class SessionSecurityTest extends TestCase
         $ref = new \ReflectionProperty($guard, 'viaRemember');
         $ref->setValue($guard, true);
 
-        $middleware = new ConvertRememberToChallenge;
+        $middleware = app(ConvertRememberToChallenge::class);
         $request = Request::create('/admin/dashboard', 'GET');
         $request->setLaravelSession(session()->driver());
 
@@ -107,9 +108,12 @@ class SessionSecurityTest extends TestCase
             return response('OK');
         });
 
-        // Must redirect to TOTP challenge; full authenticated session is dropped
-        $this->assertEquals(route('two-factor.login'), $response->headers->get('Location'));
+        // Must redirect to Email OTP challenge; full authenticated session is dropped
+        $this->assertEquals(route('admin.email-otp.show'), $response->headers->get('Location'));
+        $this->assertTrue(session('login.otp_required'));
         $this->assertEquals($this->admin->id, session('login.id'));
+        $this->assertFalse($guard->check());
+        Notification::assertSentTo($this->admin, EmailOtpNotification::class);
     }
 
     public function test_remember_token_older_than_7_days_is_completely_invalidated(): void
@@ -125,7 +129,7 @@ class SessionSecurityTest extends TestCase
         $ref = new \ReflectionProperty($guard, 'viaRemember');
         $ref->setValue($guard, true);
 
-        $middleware = new ConvertRememberToChallenge;
+        $middleware = app(ConvertRememberToChallenge::class);
         $request = Request::create('/admin/dashboard', 'GET');
         $request->setLaravelSession(session()->driver());
 
@@ -198,7 +202,7 @@ class SessionSecurityTest extends TestCase
         $ref = new \ReflectionProperty($guard, 'viaRemember');
         $ref->setValue($guard, true);
 
-        $middleware = new ConvertRememberToChallenge;
+        $middleware = app(ConvertRememberToChallenge::class);
         $request = Request::create('/admin/dashboard', 'GET');
         $request->setLaravelSession(session()->driver());
 
@@ -235,23 +239,5 @@ class SessionSecurityTest extends TestCase
         $this->assertDatabaseMissing('sessions', ['id' => 'active-session-before-reset']);
         $this->assertNotNull($device->fresh()->revoked_at);
         $this->assertNull($this->admin->fresh()->remember_token_issued_at);
-    }
-
-    public function test_two_factor_setup_enforces_verified_email_and_idle_timeout(): void
-    {
-        $unverified = User::factory()->unverified()->create();
-
-        $this->actingAs($unverified)
-            ->get(route('admin.two-factor-setup'))
-            ->assertRedirect(route('verification.notice'));
-
-        $expiredTime = time() - (EnforceIdleTimeout::TIMEOUT_SECONDS + 60);
-
-        $this->actingAs($this->admin)
-            ->withSession(['last_activity_timestamp' => $expiredTime])
-            ->get(route('admin.two-factor-setup'))
-            ->assertRedirect(route('login'));
-
-        $this->assertGuest();
     }
 }
