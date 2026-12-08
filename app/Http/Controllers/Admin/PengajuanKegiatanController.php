@@ -251,7 +251,7 @@ class PengajuanKegiatanController extends Controller
 
             $pengajuan->update([
                 'status' => 'ditolak',
-                'catatan_admin' => $request->input('catatan_admin', 'Jadwal berbenturan atau fasilitas tidak mencukupi.'),
+                'catatan_admin' => $request->input('catatan_admin'),
                 'berita_kegiatan_id' => null,
             ]);
         });

@@ -348,24 +348,35 @@
              @keydown.escape.window="closeModal()">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {{-- Header Section --}}
-            <div class="max-w-3xl"
-                 data-animate-group="fade-up"
-                 data-animate-distance="20"
-                 data-animate-duration="0.75"
-                 data-animate-stagger="0.08">
-                <div class="inline-flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-brand-800">
-                    <svg class="size-3.5 text-brand-700" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
-                    </svg>
-                    <span>AGENDA KEBAIKAN</span>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div class="max-w-3xl"
+                     data-animate-group="fade-up"
+                     data-animate-distance="20"
+                     data-animate-duration="0.75"
+                     data-animate-stagger="0.08">
+                    <div class="inline-flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-brand-800">
+                        <svg class="size-3.5 text-brand-700" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+                        </svg>
+                        <span>AGENDA KEBAIKAN</span>
+                    </div>
+
+                    <h2 class="mt-1.5 text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-brand-900">
+                        Kalender Kegiatan &amp; Pengajuan Jadwal
+                    </h2>
+                    <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted-foreground-1">
+                        Mari hadir, berbagi, dan menjadi bagian dari kebahagiaan adik-adik asuh.
+                    </p>
                 </div>
 
-                <h2 class="mt-1.5 text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-brand-900">
-                    Kalender Kegiatan &amp; Pengajuan Jadwal
-                </h2>
-                <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted-foreground-1">
-                    Mari hadir, berbagi, dan menjadi bagian dari kebahagiaan adik-adik asuh.
-                </p>
+                <div class="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-brand-200 bg-white px-3.5 py-1.5 text-2xs sm:text-xs font-bold text-brand-800 shadow-2xs"
+                     data-animate="fade-in"
+                     data-animate-duration="0.6">
+                    <svg class="size-3.5 text-brand-700" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944zM13.707 8.707a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Pelayanan &amp; Respon Cepat 1x24 Jam</span>
+                </div>
             </div>
 
             {{-- Layout Grid: Sisi Kiri (Kalender Utama) & Sisi Kanan (Panel Informasi & Panduan) --}}
@@ -548,13 +559,6 @@
                                 <span class="size-2.5 rounded-full border border-slate-300 bg-white"></span>
                                 <span>Slot Tersedia / Jadwal Terbuka (Klik untuk ajukan)</span>
                             </span>
-                        </div>
-
-                        <div class="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-2xs font-bold text-brand-800">
-                            <svg class="size-3.5 text-brand-700" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944zM13.707 8.707a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                            </svg>
-                            <span>Pelayanan &amp; Respon Cepat 1x24 Jam</span>
                         </div>
                     </div>
                 </div>

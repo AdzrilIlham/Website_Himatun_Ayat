@@ -8,6 +8,8 @@
         $moduleBreadcrumb = 'Kelola Kampanye';
     } elseif (request()->routeIs('admin.berita.*') || request()->is('admin/cms-berita*')) {
         $moduleBreadcrumb = 'CMS Berita';
+    } elseif (request()->routeIs('admin.sertifikat.*') || request()->is('admin/sertifikat*')) {
+        $moduleBreadcrumb = 'Sertifikat & Legalitas';
     } elseif (request()->routeIs('admin.laporan-ekspor.*') || request()->is('admin/laporan-ekspor*') || request()->is('admin/laporan*')) {
         $moduleBreadcrumb = 'Laporan & Ekspor';
     } elseif (request()->routeIs('admin.users.*') || request()->is('admin/kelola-admin*')) {
@@ -183,6 +185,17 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z" />
                         </svg>
                         <span x-show="!isSidebarMinimized" class="truncate">CMS Berita</span>
+                    </a>
+
+                    <!-- Sertifikat & Legalitas -->
+                    <a href="{{ route('admin.sertifikat.index') }}"
+                       title="Sertifikat & Legalitas"
+                       class="flex items-center px-3.5 py-2.5 rounded-xl transition font-semibold {{ request()->routeIs('admin.sertifikat.*') ? 'bg-brand-700 text-white shadow-xs' : 'text-muted-foreground-2 hover:bg-muted hover:text-foreground' }}"
+                       :class="isSidebarMinimized ? 'justify-center' : 'gap-3'">
+                        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" />
+                        </svg>
+                        <span x-show="!isSidebarMinimized" class="truncate">Sertifikat & Legalitas</span>
                     </a>
 
                     <!-- Pengajuan Kegiatan -->

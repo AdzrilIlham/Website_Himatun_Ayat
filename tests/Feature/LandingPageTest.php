@@ -174,6 +174,7 @@ class LandingPageTest extends TestCase
             ->assertOk()
             ->assertSee('Donatur Terverifikasi')
             ->assertSee('Rp50.000')
+            ->assertSee('Informasi donasi diperbarui secara berkala setelah proses verifikasi')
             ->assertDontSee('Donatur Pending');
     }
 

@@ -99,27 +99,40 @@
     <section data-landing-donors-section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-1 sm:-mt-2 relative z-20 {{ $recentDonors->isEmpty() ? 'hidden' : '' }}">
         <div class="relative py-2"
              data-animate="fade-up"
-             data-animate-distance="8"
-             data-animate-duration="0.5"
+             data-animate-distance="10"
+             data-animate-duration="0.55"
              data-animate-start="top 88%">
 
+            <div class="inline-flex max-w-full items-center gap-2.5 rounded-xl bg-brand-100/60 border border-brand-200/70 px-3.5 py-2 text-xs sm:text-[13px] font-medium text-brand-900">
+                <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white" aria-hidden="true">
+                    <svg class="size-3" viewBox="0 0 16 16" fill="currentColor">
+                        <circle cx="8" cy="4.25" r="1.25" />
+                        <rect x="6.9" y="6.75" width="2.2" height="5.5" rx="1.1" />
+                    </svg>
+                </span>
+                <p class="leading-snug">
+                    Informasi donasi diperbarui secara berkala setelah proses verifikasi.
+                </p>
+            </div>
+
             <!-- Ticker berjalan: dua set badge identik agar loop tidak terlihat putus -->
-            <div class="donor-marquee-viewport no-scrollbar [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
+            <div class="mt-3.5 sm:mt-4 py-1 donor-marquee-viewport no-scrollbar [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
                 <div data-landing-donors-track
-                     data-avatar-src="{{ asset('images/User/profil.png') }}"
                      class="donor-marquee-track flex w-max items-center">
                     @if ($recentDonors->isNotEmpty())
                         @foreach ([0, 1] as $pass)
-                            <div class="flex items-center gap-2.5 pr-2.5 sm:gap-3 sm:pr-3"
+                            <div class="flex items-center gap-3 pr-3 sm:gap-3.5 sm:pr-3.5"
                                  @if ($pass === 1) aria-hidden="true" @endif>
                                 @foreach ($recentDonors as $donor)
-                                    <div class="shrink-0 bg-white border border-slate-200/80 rounded-xl py-1.5 px-3 flex items-center gap-2 shadow-2xs hover:shadow-xs transition">
-                                        <div class="w-7 h-7 rounded-full bg-[#E4F1EB] flex items-center justify-center shrink-0 overflow-hidden">
-                                            <img src="{{ asset('images/User/profil.png') }}" alt="Avatar" loading="lazy" decoding="async" class="w-3.5 h-3.5 object-contain">
+                                    <div class="shrink-0 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3 shadow-xs hover:shadow-sm transition">
+                                        <div class="flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+                                            <svg class="size-4 sm:size-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                <path d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" />
+                                            </svg>
                                         </div>
                                         <div>
-                                            <p class="font-bold text-[11px] sm:text-xs text-slate-800 leading-tight whitespace-nowrap">{{ $donor['name'] }}</p>
-                                            <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium whitespace-nowrap">
+                                            <p class="font-bold text-xs sm:text-sm text-foreground leading-tight whitespace-nowrap">{{ $donor['name'] }}</p>
+                                            <p class="mt-0.5 text-2xs sm:text-xs text-slate-500 font-medium whitespace-nowrap tabular">
                                                 Donasi {{ $donor['amount'] }} • {{ $donor['time'] }}
                                             </p>
                                         </div>

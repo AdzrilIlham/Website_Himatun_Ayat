@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class TentangKamiTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_tentang_kami_page_renders_successfully_with_complete_organization_structure(): void
     {
         $response = $this->get(route('tentang-kami'));

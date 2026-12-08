@@ -354,6 +354,37 @@ class PengajuanKegiatanTest extends TestCase
     }
 
     /**
+     * Admin dapat menolak pengajuan secara langsung tanpa harus mengisi alasan penolakan.
+     */
+    public function test_admin_can_reject_pengajuan_without_reason(): void
+    {
+        $this->actingAs($this->admin);
+
+        $this->get(route('admin.pengajuan-kegiatan.index'))
+            ->assertStatus(200)
+            ->assertDontSee('name="catatan_admin"', false);
+
+        $pengajuan = PengajuanKegiatan::create([
+            'nama_pemohon' => 'Pemohon Tanpa Alasan',
+            'nomor_whatsapp' => '081277778888',
+            'tanggal' => now()->addDays(11)->toDateString(),
+            'waktu' => '13.00 - 15.00 WIB',
+            'jenis_kegiatan' => 'Santunan & Bakti Sosial',
+            'rencana_kegiatan' => 'Rencana santunan tanpa alasan tolak.',
+            'status' => 'menunggu',
+        ]);
+
+        $response = $this->post(route('admin.pengajuan-kegiatan.tolak', $pengajuan));
+
+        $response->assertRedirect();
+        $response->assertSessionHas('warning');
+
+        $pengajuan->refresh();
+        $this->assertSame('ditolak', $pengajuan->status);
+        $this->assertNull($pengajuan->catatan_admin);
+    }
+
+    /**
      * Admin dapat memperbarui pengajuan yang sudah disetujui dan otomatis menyinkronkan ke kalender.
      */
     public function test_admin_can_update_approved_pengajuan_and_sync_calendar(): void

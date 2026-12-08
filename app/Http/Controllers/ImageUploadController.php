@@ -6,6 +6,7 @@ use App\Models\AnakAsuh;
 use App\Models\BeritaKegiatan;
 use App\Models\Donasi;
 use App\Models\Kampanye;
+use App\Models\Sertifikat;
 use App\Services\CloudinaryImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -28,6 +29,7 @@ class ImageUploadController extends Controller
                 'banner' => Kampanye::whereKey($recordId)->exists(),
                 'foto' => AnakAsuh::whereKey($recordId)->exists(),
                 'gambar', 'gambar_konten' => BeritaKegiatan::whereKey($recordId)->where('terjadwal_di_kalender', false)->exists(),
+                'sertifikat' => Sertifikat::whereKey($recordId)->exists(),
             };
             abort_unless($exists, 404);
         }

@@ -740,20 +740,126 @@
 
                 </div>
 
-                <!-- Single Showcase Card: SK Kemenkumham RI -->
-                <div class="max-w-2xl mx-auto" data-animate="fade-up" data-animate-distance="24"
-                    data-animate-duration="0.75" data-animate-start="top 82%">
+                <!-- Dynamic Legalitas & Sertifikat Cards -->
+                @if($sertifikats->isNotEmpty())
+                    @if($sertifikats->count() <= 5)
+                        <div class="{{ $sertifikats->count() === 1 ? 'max-w-2xl mx-auto' : 'grid grid-cols-1 md:grid-cols-2 gap-6' }}"
+                            data-animate="fade-up" data-animate-distance="24"
+                            data-animate-duration="0.75" data-animate-start="top 82%">
 
-                    <x-tentang-kami.dokumen-hukum-card icon="notary" badgeText="Kemenkumham RI Sah"
-                        badgeVariant="success"
-                        title="Keputusan Menteri Hukum dan HAM RI tentang Pengesahan Badan Hukum Yayasan"
-                        nomor="Nomor: AHU-0012596.AH.01.04.Tahun 2022"
-                        deskripsi="Pengesahan Pendirian Badan Hukum Yayasan Himatun Ayat Bandung berkedudukan di Kabupaten Bandung, sesuai Akta Notaris Ginar Mayangsoka, S.H., M.Kn. Nomor 01 tanggal 07 Juni 2022."
-                        :image="asset('images/Asset/surat.jpeg')"
-                        imageAlt="Surat Keputusan Menteri Hukum dan HAM RI Pengesahan Badan Hukum Yayasan Himatun Ayat Bandung"
-                        footerText="Ditetapkan di Jakarta, 14 Juni 2022 • Daftar Yayasan No. AHU-0018990.AH.01.12.Tahun 2022" />
+                            @foreach($sertifikats as $sertifikat)
+                                <x-tentang-kami.dokumen-hukum-card
+                                    :modalId="'modal-sertifikat-' . $sertifikat->id"
+                                    :icon="$sertifikat->icon"
+                                    :badgeText="$sertifikat->badge_text"
+                                    :badgeVariant="$sertifikat->badge_variant"
+                                    :title="$sertifikat->judul"
+                                    :nomor="$sertifikat->nomor ?? ''"
+                                    :deskripsi="$sertifikat->deskripsi ?? ''"
+                                    :image="$sertifikat->gambar_url"
+                                    :imageAlt="$sertifikat->judul"
+                                    :footerText="$sertifikat->footer_text ?? ''" />
+                            @endforeach
 
-                </div>
+                        </div>
+                    @else
+                        @php
+                            $sertifikatSlides = $sertifikats->chunk(5)->values();
+                            $totalSlides = $sertifikatSlides->count();
+                        @endphp
+                        <div x-data="{
+                                currentSlide: 0,
+                                totalSlides: {{ $totalSlides }},
+                                touchStartX: 0,
+                                prev() {
+                                    this.currentSlide = this.currentSlide > 0 ? this.currentSlide - 1 : this.totalSlides - 1;
+                                },
+                                next() {
+                                    this.currentSlide = this.currentSlide < this.totalSlides - 1 ? this.currentSlide + 1 : 0;
+                                },
+                                handleTouchStart(e) {
+                                    this.touchStartX = e.changedTouches[0].screenX;
+                                },
+                                handleTouchEnd(e) {
+                                    const diff = e.changedTouches[0].screenX - this.touchStartX;
+                                    if (diff < -50) this.next();
+                                    if (diff > 50) this.prev();
+                                }
+                            }"
+                            @touchstart.passive="handleTouchStart($event)"
+                            @touchend.passive="handleTouchEnd($event)"
+                            data-animate="fade-up" data-animate-distance="24"
+                            data-animate-duration="0.75" data-animate-start="top 82%">
+
+                            <!-- Slider Controls Header -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                                <p class="text-xs font-semibold text-slate-600">
+                                    Menampilkan maksimal 5 dokumen per slide •
+                                    <span class="text-brand-800" x-text="'Slide ' + (currentSlide + 1) + ' dari ' + totalSlides"></span>
+                                    <span class="text-slate-400">({{ $sertifikats->count() }} total dokumen)</span>
+                                </p>
+                                <div class="flex items-center gap-2">
+                                    <button type="button"
+                                            @click="prev()"
+                                            aria-label="Slide sertifikat sebelumnya"
+                                            class="size-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:text-brand-700 flex items-center justify-center transition cursor-pointer shadow-2xs">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                                        </svg>
+                                    </button>
+                                    <button type="button"
+                                            @click="next()"
+                                            aria-label="Slide sertifikat berikutnya"
+                                            class="size-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:text-brand-700 flex items-center justify-center transition cursor-pointer shadow-2xs">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Slider Track -->
+                            <div class="overflow-hidden">
+                                <div class="flex transition-transform duration-500 ease-out"
+                                     :style="'transform: translateX(-' + (currentSlide * 100) + '%)'">
+                                    @foreach($sertifikatSlides as $slideItems)
+                                        <div class="w-full shrink-0 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                                            @foreach($slideItems as $sertifikat)
+                                                <x-tentang-kami.dokumen-hukum-card
+                                                    :modalId="'modal-sertifikat-' . $sertifikat->id"
+                                                    :icon="$sertifikat->icon"
+                                                    :badgeText="$sertifikat->badge_text"
+                                                    :badgeVariant="$sertifikat->badge_variant"
+                                                    :title="$sertifikat->judul"
+                                                    :nomor="$sertifikat->nomor ?? ''"
+                                                    :deskripsi="$sertifikat->deskripsi ?? ''"
+                                                    :image="$sertifikat->gambar_url"
+                                                    :imageAlt="$sertifikat->judul"
+                                                    :footerText="$sertifikat->footer_text ?? ''" />
+                                            @endforeach
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            <!-- Dot Indicators -->
+                            <div class="flex items-center justify-center gap-2 mt-6">
+                                @for($i = 0; $i < $totalSlides; $i++)
+                                    <button type="button"
+                                            @click="currentSlide = {{ $i }}"
+                                            aria-label="Pilih slide {{ $i + 1 }}"
+                                            :class="currentSlide === {{ $i }} ? 'w-7 bg-brand-700' : 'w-2.5 bg-slate-300 hover:bg-slate-400'"
+                                            class="h-2.5 rounded-full transition-all duration-300 cursor-pointer"></button>
+                                @endfor
+                            </div>
+                        </div>
+                    @endif
+                @else
+                    <div class="max-w-2xl mx-auto rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center">
+                        <p class="text-sm font-semibold text-slate-700">Dokumen legalitas &amp; sertifikat sedang dalam proses pembaruan.</p>
+                        <p class="text-xs text-slate-500 mt-1">Silakan hubungi pengurus yayasan apabila membutuhkan salinan dokumen resmi.</p>
+                    </div>
+                @endif
 
             </div>
         </section>
