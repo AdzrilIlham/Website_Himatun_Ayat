@@ -16,13 +16,14 @@ use Illuminate\Validation\ValidationException;
 
 class CloudinaryImageService
 {
-    public const ADMIN_PURPOSES = ['banner', 'gambar', 'foto', 'gambar_konten'];
+    public const ADMIN_PURPOSES = ['banner', 'gambar', 'foto', 'gambar_konten', 'sertifikat'];
 
     private const POLICY = [
         'banner' => ['kampanye', 5 * 1024 * 1024, 'upload'],
         'gambar' => ['berita', 2 * 1024 * 1024, 'upload'],
         'foto' => ['anak-asuh', 2 * 1024 * 1024, 'upload'],
         'gambar_konten' => ['berita-konten', 2 * 1024 * 1024, 'upload'],
+        'sertifikat' => ['sertifikat', 5 * 1024 * 1024, 'upload'],
         'buktiTransfer' => ['bukti-transfer', 5 * 1024 * 1024, 'authenticated'],
     ];
 
@@ -33,6 +34,7 @@ class CloudinaryImageService
         'gambar' => 'HimatunAyat/news',
         'gambar_konten' => 'HimatunAyat/news',
         'foto' => 'HimatunAyat/anak-asuh',
+        'sertifikat' => 'HimatunAyat/certificates',
         'buktiTransfer' => 'HimatunAyat/transactions',
     ];
 

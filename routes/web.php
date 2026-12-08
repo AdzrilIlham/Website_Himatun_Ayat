@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\PengajuanKegiatanController;
 use App\Http\Controllers\Admin\PengeluaranOperasionalController;
 use App\Http\Controllers\Admin\PenyaluranDanaController;
 use App\Http\Controllers\Admin\RealtimeController;
+use App\Http\Controllers\Admin\SertifikatController;
 use App\Http\Controllers\BeritaKegiatanController;
 use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\User\LandingPageController;
@@ -146,6 +147,9 @@ Route::prefix('admin')->name('admin.')->middleware([
     Route::get('/cms-berita/{berita}/edit', [BeritaController::class, 'edit'])->name('berita.edit');
     Route::put('/cms-berita/{berita}', [BeritaController::class, 'update'])->name('berita.update');
     Route::delete('/cms-berita/{berita}', [BeritaController::class, 'destroy'])->name('berita.destroy');
+
+    // Sertifikat & Legalitas Lembaga
+    Route::resource('/sertifikat', SertifikatController::class)->except(['create', 'show', 'edit']);
 
     // Pengajuan Kegiatan
     Route::get('/pengajuan-kegiatan', [PengajuanKegiatanController::class, 'index'])->name('pengajuan-kegiatan.index');
