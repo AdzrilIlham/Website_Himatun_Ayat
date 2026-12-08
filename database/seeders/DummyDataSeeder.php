@@ -47,7 +47,7 @@ class DummyDataSeeder extends Seeder
     private function seedAdmin(): void
     {
         $admin = User::updateOrCreate(
-            ['email' => 'admin@himmatunayat.org'],
+            ['email' => 'himatunproject@gmail.com'],
             [
                 'name' => 'Admin Yayasan',
                 'password' => 'password123',
