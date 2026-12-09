@@ -32,19 +32,19 @@ Route::get('/', [LandingPageController::class, 'index'])->name('home');
 Route::get('/kampanye', KampanyeDonasi::class)->name('kampanye.index');
 Route::get('/donasi', KampanyeDonasi::class)->name('donasi.index');
 Route::post('/donasi/{donasi}/bukti-transfer/upload', [ImageUploadController::class, 'donation'])
-    ->middleware('throttle:10,1')->name('donasi.bukti-transfer.upload');
+    ->middleware('throttle:10,1,donasi-bukti-upload')->name('donasi.bukti-transfer.upload');
 Route::get('/tentang-kami', [TentangKamiController::class, 'index'])->name('tentang-kami');
 Route::get('/profile', [TentangKamiController::class, 'index'])->name('profile');
 Route::get('/berita-kegiatan', [BeritaKegiatanController::class, 'index'])->name('berita-kegiatan.index');
 Route::get('/berita-kegiatan/{beritaKegiatan:slug}', [BeritaKegiatanController::class, 'show'])->name('berita-kegiatan.show');
 Route::post('/pengajuan-kegiatan/ajukan', [BeritaKegiatanController::class, 'storePengajuan'])
-    ->middleware('throttle:5,1')->name('pengajuan-kegiatan.store');
+    ->middleware('throttle:5,1,pengajuan-kegiatan')->name('pengajuan-kegiatan.store');
 Route::get('/laporan-keuangan/pdf', [LandingPageController::class, 'downloadLaporanPdf'])->name('laporan-keuangan.pdf');
 
 // ─── Endpoint Real-Time Publik (Stateless, Zero Session DB Hit) ────────────────
 Route::prefix('realtime/public')
     ->name('realtime.public.')
-    ->middleware('throttle:180,1')
+    ->middleware('throttle:180,1,realtime-public')
     ->withoutMiddleware([
         EncryptCookies::class,
         AddQueuedCookiesToResponse::class,
@@ -82,7 +82,7 @@ Route::prefix('admin/realtime')->name('admin.realtime.')->middleware([
     'verified',
     'idle.timeout:passive',
     'remember.challenge',
-    'throttle:240,1',
+    'throttle:240,1,realtime-admin',
 ])->group(function () {
     Route::get('/pulse', [RealtimeController::class, 'pulse'])->name('pulse');
     Route::get('/dashboard', [RealtimeController::class, 'dashboard'])->name('dashboard');
@@ -98,7 +98,7 @@ Route::prefix('admin')->name('admin.')->middleware([
     'remember.challenge',
 ])->group(function () {
     Route::post('/realtime/notifications/read', [RealtimeController::class, 'markNotificationsRead'])->name('realtime.notifications.read');
-    Route::post('/image-uploads', [ImageUploadController::class, 'admin'])->middleware('throttle:30,1')->name('image-uploads.store');
+    Route::post('/image-uploads', [ImageUploadController::class, 'admin'])->middleware('throttle:30,1,admin-image-upload')->name('image-uploads.store');
     Route::get('/donasi/{donasi}/bukti-transfer', [ImageUploadController::class, 'receipt'])->name('donasi.bukti-transfer.show');
 
     // Dashboard Admin
@@ -169,7 +169,7 @@ Route::prefix('admin')->name('admin.')->middleware([
     Route::get('/kelola-admin/{admin}/edit', [AdminUserController::class, 'edit'])->name('users.edit');
     Route::put('/kelola-admin/{admin}', [AdminUserController::class, 'update'])->name('users.update');
     Route::delete('/kelola-admin/{admin}', [AdminUserController::class, 'destroy'])->name('users.destroy');
-    Route::post('/kelola-admin/{admin}/resend-invitation', [AdminUserController::class, 'resendInvitation'])->middleware('throttle:1,1')->name('users.resend-invitation');
+    Route::post('/kelola-admin/{admin}/resend-invitation', [AdminUserController::class, 'resendInvitation'])->middleware('throttle:1,1,admin-resend-invitation')->name('users.resend-invitation');
 
     // Keamanan Akun, Manajemen Sesi, dan Perangkat Terpercaya
     Route::get('/keamanan-akun', [AccountSecurityController::class, 'index'])->name('security.index');
