@@ -39,6 +39,7 @@ class LandingPageController extends Controller
         $alokasiDana = $this->alokasiDana();
 
         return [
+            'heroSlides' => $this->heroSlides(),
             'impactStats' => $this->impactStats(),
             'recentDonors' => $this->recentDonors(),
             'programUtama' => $programUtama ? $this->formatKampanye($programUtama, 260) : null,
@@ -210,6 +211,79 @@ class LandingPageController extends Controller
                 'amount' => 'Rp'.number_format((float) $donasi->nominal, 0, ',', '.'),
                 'time' => $donasi->created_at?->locale('id')->diffForHumans() ?? '-',
             ]);
+    }
+
+    /**
+     * Slide hero landing page dari foto sampul berita tayang (unggulan diprioritaskan), maks. 4 slide.
+     *
+     * @return Collection<int, array{image: string, alt: string, eyebrow: string, caption: string}>
+     */
+    private function heroSlides(): Collection
+    {
+        $beritaSlides = BeritaKegiatan::query()
+            ->dipublikasikan()
+            ->where('terjadwal_di_kalender', false)
+            ->whereNotNull('gambar')
+            ->whereRaw("TRIM(gambar) != ''")
+            ->orderByDesc('unggulan')
+            ->terbaru()
+            ->take(4)
+            ->get();
+
+        if ($beritaSlides->isEmpty()) {
+            return $this->defaultHeroSlides();
+        }
+
+        return $beritaSlides->map(function (BeritaKegiatan $berita): array {
+            $eyebrow = collect([$berita->kategori, $berita->lokasi])
+                ->filter(fn (?string $part): bool => filled($part))
+                ->implode(' • ');
+
+            return [
+                'image' => $berita->gambar_url,
+                'alt' => $berita->judul,
+                'eyebrow' => $eyebrow !== '' ? $eyebrow : 'Kabar Yayasan • Bandung',
+                'caption' => $berita->judul,
+            ];
+        });
+    }
+
+    /**
+     * Slide hero default bawaan saat belum ada berita berfoto yang tayang.
+     *
+     * @return Collection<int, array{image: string, alt: string, eyebrow: string, caption: string}>
+     */
+    private function defaultHeroSlides(): Collection
+    {
+        $eyebrow = 'RUANG BELAJAR CERIA • ASRAMA BANDUNG';
+        $caption = '"Menumbuhkan tunas generasi cerdas, mandiri, dan berakhlakul karimah."';
+
+        return collect([
+            [
+                'image' => asset('images/User/WisudaKhotmilQuran.png'),
+                'alt' => 'Santri belajar bersama di ruang kelas',
+                'eyebrow' => $eyebrow,
+                'caption' => $caption,
+            ],
+            [
+                'image' => asset('images/User/Paket SedekahKilat.png'),
+                'alt' => 'Kegiatan makan bersama anak asuh',
+                'eyebrow' => $eyebrow,
+                'caption' => $caption,
+            ],
+            [
+                'image' => asset('images/User/Lomba Balap Makan Kerupuk.png'),
+                'alt' => 'Anak asuh mengikuti lomba makan kerupuk',
+                'eyebrow' => $eyebrow,
+                'caption' => $caption,
+            ],
+            [
+                'image' => asset('images/User/Renovasi Ruang Belajar.png'),
+                'alt' => 'Pembangunan ruang belajar asrama',
+                'eyebrow' => $eyebrow,
+                'caption' => $caption,
+            ],
+        ]);
     }
 
     /**

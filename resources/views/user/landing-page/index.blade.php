@@ -1,14 +1,6 @@
 @extends('layouts.user')
 
 @section('content')
-@php
-    $heroSlides = [
-        ['image' => 'images/User/WisudaKhotmilQuran.png', 'alt' => 'Santri belajar bersama di ruang kelas'],
-        ['image' => 'images/User/Paket SedekahKilat.png', 'alt' => 'Kegiatan makan bersama anak asuh'],
-        ['image' => 'images/User/Lomba Balap Makan Kerupuk.png', 'alt' => 'Anak asuh mengikuti lomba makan kerupuk'],
-        ['image' => 'images/User/Renovasi Ruang Belajar.png', 'alt' => 'Pembangunan ruang belajar asrama'],
-    ];
-@endphp
 <div class="overflow-x-hidden" data-landing-animations data-public-realtime='@json($realtimeLandingConfig ?? [])'>
 
     <!-- ========================================== -->
@@ -37,7 +29,7 @@
                                         @foreach ($heroSlides as $slide)
                                             <div class="swiper-slide overflow-hidden rounded-2xl sm:rounded-3xl border-4 sm:border-[5px] border-white bg-white">
                                                 <div class="relative w-full h-full">
-                                                    <img src="{{ asset($slide['image']) }}"
+                                                    <img src="{{ $slide['image'] }}"
                                                          alt="{{ $slide['alt'] }}"
                                                          class="w-full h-full object-cover"
                                                          decoding="async"
@@ -45,11 +37,11 @@
 
                                                     <!-- Gradient Fade Overlay + Caption, ikut berputar bersama foto -->
                                                     <div class="absolute inset-x-0 bottom-0 pointer-events-none bg-gradient-to-t from-[#143D2B]/95 via-[#1E4D3B]/75 to-transparent p-3.5 sm:p-5 pt-10 sm:pt-12 text-white opacity-0 transition-opacity duration-200 [.swiper-slide-active_&]:opacity-100">
-                                                        <p class="text-[10px] sm:text-[11px] font-bold tracking-wider text-[#FCD34D] uppercase">
-                                                            RUANG BELAJAR CERIA • ASRAMA BANDUNG
+                                                        <p class="text-[10px] sm:text-[11px] font-bold tracking-wider text-[#FCD34D] uppercase truncate">
+                                                            {{ $slide['eyebrow'] }}
                                                         </p>
-                                                        <p class="text-xs sm:text-[13px] font-medium text-white/95 mt-1 leading-snug">
-                                                            "Menumbuhkan tunas generasi cerdas, mandiri, dan berakhlakul karimah."
+                                                        <p class="text-xs sm:text-[13px] font-medium text-white/95 mt-1 leading-snug line-clamp-2">
+                                                            {{ $slide['caption'] }}
                                                         </p>
                                                     </div>
                                                 </div>

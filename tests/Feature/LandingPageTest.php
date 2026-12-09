@@ -18,9 +18,9 @@ class LandingPageTest extends TestCase
     {
         $this->travelTo('2026-11-23 09:00:00');
 
-        $aktifCampaigns = collect(range(1, 5))->map(fn (int $index): Kampanye => $this->createKampanye([
-            'judul' => 'Program Aktif '.$index,
-            'slug' => 'program-aktif-'.$index,
+        $aktifCampaigns = collect(range(1, 5))->map(fn(int $index): Kampanye => $this->createKampanye([
+            'judul' => 'Program Aktif ' . $index,
+            'slug' => 'program-aktif-' . $index,
             'status' => 'aktif',
         ]));
 
@@ -70,7 +70,7 @@ class LandingPageTest extends TestCase
 
         foreach (range(1, 3) as $index) {
             AnakAsuh::create([
-                'nama_lengkap' => 'Santri Aktif '.$index,
+                'nama_lengkap' => 'Santri Aktif ' . $index,
                 'jenis_kelamin' => $index % 2 === 0 ? 'P' : 'L',
                 'status_asuhan' => 'Aktif',
             ]);
@@ -214,8 +214,8 @@ class LandingPageTest extends TestCase
 
     public function test_landing_page_shows_latest_four_published_news_with_their_own_links(): void
     {
-        $terbaru = collect(range(0, 4))->map(fn (int $index): BeritaKegiatan => BeritaKegiatan::factory()->create([
-            'judul' => 'Kabar Nomor '.$index,
+        $terbaru = collect(range(0, 4))->map(fn(int $index): BeritaKegiatan => BeritaKegiatan::factory()->create([
+            'judul' => 'Kabar Nomor ' . $index,
             'tanggal' => today()->subDays($index),
         ]));
 
@@ -240,6 +240,192 @@ class LandingPageTest extends TestCase
             ->assertDontSee($terbaru->last()->judul)
             ->assertDontSee($draft->judul)
             ->assertDontSee($mendatang->judul);
+    }
+
+    public function test_landing_page_hero_slides_prioritize_featured_and_latest_published_news_with_cover_images(): void
+    {
+        $unggulan = BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Unggulan Hero',
+            'kategori' => 'Pendidikan',
+            'lokasi' => 'Cibiru, Bandung',
+            'gambar' => 'https://res.cloudinary.com/demo/image/upload/v1/unggulan.jpg',
+            'tanggal' => today()->subDays(10),
+            'unggulan' => true,
+        ]);
+
+        $terbaru1 = BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Hero Terbaru Satu',
+            'kategori' => 'Gizi & Sembako',
+            'lokasi' => 'Bandung',
+            'gambar' => 'WisudaKhotmilQuran.png',
+            'tanggal' => today(),
+            'unggulan' => false,
+        ]);
+
+        $terbaru2 = BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Hero Terbaru Dua',
+            'kategori' => 'Kesehatan',
+            'lokasi' => 'Cikutra',
+            'gambar' => 'Paket SedekahKilat.png',
+            'tanggal' => today()->subDay(),
+            'unggulan' => false,
+        ]);
+
+        $terbaru3 = BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Hero Terbaru Tiga',
+            'kategori' => 'Sosial & Kemanusiaan',
+            'lokasi' => 'Bandung',
+            'gambar' => 'Lomba Balap Makan Kerupuk.png',
+            'tanggal' => today()->subDays(2),
+            'unggulan' => false,
+        ]);
+
+        $terlempar = BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Hero Keempat Terlempar',
+            'gambar' => 'Renovasi Ruang Belajar.png',
+            'tanggal' => today()->subDays(3),
+            'unggulan' => false,
+        ]);
+
+        $tanpaGambar = BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Tanpa Gambar',
+            'gambar' => null,
+            'tanggal' => today(),
+            'unggulan' => true,
+        ]);
+
+        $gambarSpasi = BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Gambar Spasi',
+            'gambar' => '   ',
+            'tanggal' => today(),
+            'unggulan' => true,
+        ]);
+
+        $draft = BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Draft Hero',
+            'gambar' => 'WisudaKhotmilQuran.png',
+            'status' => 'draft',
+            'tanggal' => today(),
+            'unggulan' => true,
+        ]);
+
+        $masaDepan = BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Masa Depan Hero',
+            'gambar' => 'WisudaKhotmilQuran.png',
+            'tanggal' => today()->addDay(),
+            'unggulan' => true,
+        ]);
+
+        $kalender = BeritaKegiatan::factory()->create([
+            'judul' => 'Agenda Kalender Hero',
+            'tipe' => 'kegiatan',
+            'gambar' => 'WisudaKhotmilQuran.png',
+            'tanggal' => today(),
+            'unggulan' => true,
+            'terjadwal_di_kalender' => true,
+        ]);
+
+        $response = $this->get(route('home'))->assertOk();
+
+        $heroSlides = $response->viewData('heroSlides');
+        $this->assertCount(4, $heroSlides);
+
+        $this->assertSame([
+            [
+                'image' => 'https://res.cloudinary.com/demo/image/upload/v1/unggulan.jpg',
+                'alt' => $unggulan->judul,
+                'eyebrow' => 'Pendidikan • Cibiru, Bandung',
+                'caption' => $unggulan->judul,
+            ],
+            [
+                'image' => asset('images/User/WisudaKhotmilQuran.png'),
+                'alt' => $terbaru1->judul,
+                'eyebrow' => 'Gizi & Sembako • Bandung',
+                'caption' => $terbaru1->judul,
+            ],
+            [
+                'image' => asset('images/User/Paket SedekahKilat.png'),
+                'alt' => $terbaru2->judul,
+                'eyebrow' => 'Kesehatan • Cikutra',
+                'caption' => $terbaru2->judul,
+            ],
+            [
+                'image' => asset('images/User/Lomba Balap Makan Kerupuk.png'),
+                'alt' => $terbaru3->judul,
+                'eyebrow' => 'Sosial & Kemanusiaan • Bandung',
+                'caption' => $terbaru3->judul,
+            ],
+        ], $heroSlides->values()->all());
+
+        $captions = $heroSlides->pluck('caption')->all();
+        foreach ([$terlempar, $tanpaGambar, $gambarSpasi, $draft, $masaDepan, $kalender] as $excluded) {
+            $this->assertNotContains($excluded->judul, $captions);
+        }
+
+        $html = $response->getContent();
+        $this->assertStringContainsString('src="https://res.cloudinary.com/demo/image/upload/v1/unggulan.jpg"', $html);
+        $this->assertStringContainsString('Pendidikan • Cibiru, Bandung', $html);
+        $this->assertStringContainsString($unggulan->judul, $html);
+
+        $this->assertMatchesRegularExpression(
+            '/<div class="hero-image-swiper[^>]*>.*?<div class="swiper-wrapper">(.*?)<\/div>\s*<\/div>\s*<\/div>\s*<\/div>/s',
+            $html
+        );
+        preg_match('/<div class="hero-image-swiper[^>]*>(.*?)<!-- Soft subtle sunlit/s', $html, $heroMatch);
+        $this->assertNotEmpty($heroMatch);
+        $this->assertStringNotContainsString('<a ', $heroMatch[1]);
+    }
+
+    public function test_landing_page_hero_slides_render_exact_count_when_fewer_than_four_news_have_images(): void
+    {
+        BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Berfoto Pertama',
+            'gambar' => 'WisudaKhotmilQuran.png',
+            'tanggal' => today(),
+        ]);
+
+        BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Berfoto Kedua',
+            'gambar' => 'Paket SedekahKilat.png',
+            'tanggal' => today()->subDay(),
+        ]);
+
+        $response = $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('RUANG BELAJAR CERIA • ASRAMA BANDUNG');
+
+        $heroSlides = $response->viewData('heroSlides');
+        $this->assertCount(2, $heroSlides);
+        $this->assertSame(['Berita Berfoto Pertama', 'Berita Berfoto Kedua'], $heroSlides->pluck('caption')->all());
+    }
+
+    public function test_landing_page_hero_slides_fallback_to_default_images_when_no_published_news_has_image(): void
+    {
+        BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Tayang Tanpa Foto',
+            'gambar' => null,
+            'tanggal' => today(),
+        ]);
+
+        BeritaKegiatan::factory()->create([
+            'judul' => 'Berita Draft Berfoto',
+            'gambar' => 'WisudaKhotmilQuran.png',
+            'status' => 'draft',
+            'tanggal' => today(),
+        ]);
+
+        $response = $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('RUANG BELAJAR CERIA • ASRAMA BANDUNG');
+
+        $heroSlides = $response->viewData('heroSlides');
+        $this->assertCount(4, $heroSlides);
+        $this->assertSame([
+            asset('images/User/WisudaKhotmilQuran.png'),
+            asset('images/User/Paket SedekahKilat.png'),
+            asset('images/User/Lomba Balap Makan Kerupuk.png'),
+            asset('images/User/Renovasi Ruang Belajar.png'),
+        ], $heroSlides->pluck('image')->all());
     }
 
     public function test_landing_page_handles_empty_data_without_errors(): void

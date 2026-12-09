@@ -39,7 +39,18 @@ function initHeroSwipers() {
         // Cegah instance ganda saat init dijalankan lebih dari sekali.
         if (el.swiper) return;
 
-        new Swiper(el, heroSwiperConfig);
+        const slideCount = el.querySelectorAll('.swiper-slide').length;
+        const canSlide = slideCount > 1;
+        const canLoop = slideCount >= 4;
+
+        new Swiper(el, {
+            ...heroSwiperConfig,
+            loop: canLoop,
+            rewind: canSlide && !canLoop,
+            grabCursor: canSlide,
+            allowTouchMove: canSlide,
+            autoplay: canSlide ? heroSwiperConfig.autoplay : false,
+        });
     });
 }
 
