@@ -586,4 +586,24 @@ class PengajuanKegiatanTest extends TestCase
 
         $this->postJson(route('pengajuan-kegiatan.store'), $payload)->assertStatus(429);
     }
+
+    public function test_public_realtime_polling_does_not_exhaust_pengajuan_kegiatan_rate_limit(): void
+    {
+        for ($i = 0; $i < 6; $i++) {
+            $this->getJson(route('realtime.public.kalender'))->assertStatus(200);
+        }
+
+        $payload = [
+            'nama_pemohon' => 'Komunitas Peduli',
+            'nomor_whatsapp' => '085220249688',
+            'tanggal' => now()->addDays(14)->toDateString(),
+            'waktu' => '09.00 - 11.00 WIB',
+            'jenis_kegiatan' => 'Buka Puasa Bersama (Bukber)',
+            'rencana_kegiatan' => 'Ayo main bersama.',
+        ];
+
+        $this->postJson(route('pengajuan-kegiatan.store'), $payload)
+            ->assertStatus(200)
+            ->assertJson(['success' => true]);
+    }
 }
