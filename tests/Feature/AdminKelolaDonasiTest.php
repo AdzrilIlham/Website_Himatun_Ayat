@@ -162,25 +162,6 @@ class AdminKelolaDonasiTest extends TestCase
         ]);
     }
 
-    public function test_can_terima_donasi(): void
-    {
-        $donasi = Donasi::create([
-            'nama_donatur' => 'Donatur Pending',
-            'nominal' => 200000,
-            'metode_pembayaran' => 'QRIS Manual',
-            'bukti_transfer_path' => 'images/receipt-placeholder.svg',
-            'status' => 'pending',
-        ]);
-
-        $response = $this->post("/admin/kelola-donasi/{$donasi->id}/terima");
-        $response->assertRedirect();
-
-        $this->assertDatabaseHas('donasi', [
-            'id' => $donasi->id,
-            'status' => 'verified',
-        ]);
-    }
-
     public function test_can_verifikasi_and_tolak_donasi_without_double_counting(): void
     {
         $kampanye = Kampanye::create([

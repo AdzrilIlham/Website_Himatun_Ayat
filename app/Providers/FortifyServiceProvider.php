@@ -5,8 +5,6 @@ namespace App\Providers;
 use App\Actions\Fortify\RecordAuthenticatedLogin;
 use App\Actions\Fortify\RedirectIfEmailOtpRequired;
 use App\Actions\Fortify\ResetUserPassword;
-use App\Actions\Fortify\UpdateUserPassword;
-use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Responses\GenericFailedPasswordResetLinkRequestResponse;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -44,8 +42,6 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
-        Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
         // Configure default password policy (minimum 8 characters)

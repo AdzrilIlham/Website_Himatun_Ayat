@@ -119,7 +119,6 @@ Route::prefix('admin')->name('admin.')->middleware([
     Route::put('/kelola-donasi/{donasi}', [KelolaDonasiController::class, 'update'])->name('kelola-donasi.update');
     Route::post('/kelola-donasi/{donasi}/verifikasi', [KelolaDonasiController::class, 'verifikasi'])->name('kelola-donasi.verifikasi');
     Route::post('/kelola-donasi/{donasi}/tolak', [KelolaDonasiController::class, 'tolak'])->name('kelola-donasi.tolak');
-    Route::post('/kelola-donasi/{donasi}/terima', [KelolaDonasiController::class, 'terima'])->name('kelola-donasi.terima');
     Route::delete('/kelola-donasi/{donasi}', [KelolaDonasiController::class, 'destroy'])->name('kelola-donasi.destroy');
     Route::get('/kelola-donasi/export', [KelolaDonasiController::class, 'export'])->name('kelola-donasi.export');
     Route::get('/kelola-donasi/export-keuangan/pdf', [KelolaDonasiController::class, 'exportKeuanganPdf'])->name('kelola-donasi.export-keuangan.pdf');

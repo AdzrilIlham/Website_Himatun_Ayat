@@ -7,7 +7,6 @@ use App\Models\AnakAsuh;
 use App\Models\BeritaKegiatan;
 use App\Models\Donasi;
 use App\Models\Kampanye;
-use App\Services\LaporanService;
 use App\Services\RealtimeVersionService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
@@ -73,7 +72,7 @@ class LandingPageController extends Controller
     /**
      * Tampilkan / unduh laporan keuangan PDF secara publik tanpa perlu login admin.
      */
-    public function downloadLaporanPdf(Request $request, LaporanService $laporanService)
+    public function downloadLaporanPdf(Request $request)
     {
         $startDate = $request->query('tanggal_awal');
         $endDate = $request->query('tanggal_akhir');

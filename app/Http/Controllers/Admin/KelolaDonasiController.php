@@ -230,17 +230,9 @@ class KelolaDonasiController extends Controller
     }
 
     /**
-     * Verify a donation (alias for terima).
+     * Verify / accept a donation.
      */
     public function verifikasi(Donasi $donasi): RedirectResponse
-    {
-        return $this->terima($donasi);
-    }
-
-    /**
-     * Accept / Verify a donation.
-     */
-    public function terima(Donasi $donasi): RedirectResponse
     {
         DB::transaction(function () use ($donasi) {
             $locked = Donasi::lockForUpdate()->findOrFail($donasi->id);
