@@ -65,7 +65,7 @@ class LandingPageController extends Controller
                 'page' => 'landing',
                 'intervalMs' => 2000,
             ],
-            'title' => 'Yayasan Himatun Ayat Bandung - Mengukir Senyum dan Masa Depan Anak Yatim',
+            'title' => 'Yayasan Himatun Ayat Bandung | Donasi & Pembinaan Anak Yatim',
         ]);
     }
 
