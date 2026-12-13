@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Sertifikat & Legalitas - Admin Panel Himmatun Ayat')
+@section('title', 'Sertifikat & Legalitas - Admin Panel Himatun Ayat')
 @section('breadcrumb', 'Sertifikat & Legalitas')
 
 @section('content')

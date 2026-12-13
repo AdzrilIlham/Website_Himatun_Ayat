@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Laporan Data Kampanye - Yayasan Himmatun Ayat Bandung</title>
+    <title>Laporan Data Kampanye - Yayasan Himatun Ayat Bandung</title>
     <style>
         body {
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -129,9 +129,9 @@
 </head>
 <body>
     <div class="header">
-        <h1>Yayasan Himmatun Ayat Bandung</h1>
+        <h1>Yayasan Himatun Ayat Bandung</h1>
         <p>Jl. Cibiru Indah 7 RT/RW 04/14 Des. Cibiru Wetan Kec. Cileunyi Kab. Bandung</p>
-        <p>Telepon / WhatsApp: +62 812-2334-455 &bull; Email: admin@himmatunayat.org</p>
+        <p>Telepon / WhatsApp: +62 812-2334-455 &bull; Email: admin@himatunayat.org</p>
     </div>
 
     <div class="title-block">

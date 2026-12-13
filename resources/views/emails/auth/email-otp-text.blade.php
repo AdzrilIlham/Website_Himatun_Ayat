@@ -1,4 +1,4 @@
-YAYASAN HIMMATUN AYAT BANDUNG
+YAYASAN HIMATUN AYAT BANDUNG
 Verifikasi Keamanan Perangkat
 ========================================
 
@@ -16,7 +16,7 @@ PERINGATAN KEAMANAN
 Jangan pernah membagikan kode OTP ini kepada siapa pun, termasuk pihak yang mengaku sebagai pengurus atau staf IT. Jika Anda tidak melakukan permintaan ini, segera ganti password Anda dan cabut sesi aktif di halaman Keamanan Akun.
 
 Wassalamu'alaikum Warahmatullahi Wabarakatuh,
-Pengurus Yayasan Himmatun Ayat Bandung
+Pengurus Yayasan Himatun Ayat Bandung
 
 ----------------------------------------
 Sistem Informasi Pengelolaan Yayasan Terpadu

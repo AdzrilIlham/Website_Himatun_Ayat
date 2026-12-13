@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'CMS Berita - Admin Panel Himmatun Ayat')
+@section('title', 'CMS Berita - Admin Panel Himatun Ayat')
 @section('breadcrumb', 'CMS Berita')
 
 @section('content')

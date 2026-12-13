@@ -36,7 +36,7 @@ class EmailOtpNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Kode Keamanan OTP — Yayasan Himmatun Ayat Bandung')
+            ->subject('Kode Keamanan OTP — Yayasan Himatun Ayat Bandung')
             ->view([
                 'html' => 'emails.auth.email-otp',
                 'text' => 'emails.auth.email-otp-text',

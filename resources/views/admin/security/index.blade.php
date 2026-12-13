@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Keamanan Akun & Manajemen Sesi — Yayasan Himmatun Ayat')
+@section('title', 'Keamanan Akun & Manajemen Sesi — Yayasan Himatun Ayat')
 @section('breadcrumb', 'Keamanan Akun')
 
 @section('content')

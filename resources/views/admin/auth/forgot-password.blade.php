@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Lupa Password: Yayasan Himmatun Ayat Bandung</title>
+    <title>Lupa Password: Yayasan Himatun Ayat Bandung</title>
     <x-favicon />
 
     <!-- Fonts: Plus Jakarta Sans sesuai DESIGN_SYSTEM.md -->
@@ -21,14 +21,14 @@
     <header class="mx-auto w-full max-w-[440px] flex items-center justify-center gap-2.5">
         <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card p-1.5 shadow-2xs">
             <img src="{{ asset('images/logo-himmatun-ayat.avif') }}"
-                 alt="Logo Yayasan Himmatun Ayat"
+                 alt="Logo Yayasan Himatun Ayat"
                  width="32"
                  height="32"
                  fetchpriority="high"
                  class="h-7 w-7 object-contain">
         </div>
         <div>
-            <p class="text-xs font-bold text-brand-900 leading-tight">Yayasan Himmatun Ayat</p>
+            <p class="text-xs font-bold text-brand-900 leading-tight">Yayasan Himatun Ayat</p>
             <p class="text-2xs text-muted-foreground-1">Keamanan Administrator</p>
         </div>
     </header>
@@ -99,7 +99,7 @@
                             required
                             autofocus
                             autocomplete="email"
-                            placeholder="admin@himmatunayat.org"
+                            placeholder="admin@himatunayat.org"
                             class="form-input pl-10 pr-3.5 py-2.5 text-xs sm:text-sm {{ $errors->has('email') ? 'border-danger focus:border-danger focus:ring-danger/20' : '' }}"
                         >
                     </div>
@@ -130,7 +130,7 @@
 
     <!-- Footer -->
     <footer class="mx-auto w-full max-w-[440px] text-center text-xs text-muted-foreground-1 space-y-0.5">
-        <p>&copy; {{ date('Y') }} Yayasan Himmatun Ayat Bandung.</p>
+        <p>&copy; {{ date('Y') }} Yayasan Himatun Ayat Bandung.</p>
         <p class="text-2xs text-muted-foreground-1">Sistem Informasi Pengelolaan Yayasan Terpadu</p>
     </footer>
 

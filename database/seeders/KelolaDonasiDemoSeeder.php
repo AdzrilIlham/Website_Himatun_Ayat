@@ -14,7 +14,7 @@ class KelolaDonasiDemoSeeder extends Seeder
     {
         // User Admin Yayasan
         $admin = User::firstOrCreate(
-            ['email' => 'admin@himmatunayat.org'],
+            ['email' => 'admin@himatunayat.org'],
             [
                 'name' => 'Admin Yayasan',
                 'password' => 'password123',

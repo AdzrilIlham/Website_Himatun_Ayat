@@ -19,7 +19,7 @@ class TentangKamiController extends Controller
             : collect();
 
         return view('user.tentang-kami.index', [
-            'title' => 'Tentang Kami & Legalitas Resmi - Yayasan Himmatun Ayat Bandung',
+            'title' => 'Tentang Kami & Legalitas Resmi - Yayasan Himatun Ayat Bandung',
             'sertifikats' => $sertifikats,
         ]);
     }

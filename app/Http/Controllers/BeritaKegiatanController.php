@@ -219,7 +219,7 @@ class BeritaKegiatanController extends Controller
             'badge_title' => 'Dibooking (Menunggu ACC)',
             'organizer' => 'Sudah Dibooking (Menunggu ACC Admin)',
             'time' => $pengajuan->waktu ?: '08.00 - 12.00 WIB',
-            'location' => 'Asrama Yayasan Himmatun Ayat Bandung',
+            'location' => 'Asrama Yayasan Himatun Ayat Bandung',
             'description' => 'Slot waktu ini sudah dibooking oleh pemohon lain dan sedang menunggu persetujuan (ACC) Admin.',
             'category' => $pengajuan->jenis_kegiatan,
             'is_pending' => true,
@@ -264,7 +264,7 @@ class BeritaKegiatanController extends Controller
             'content_html' => $this->renderContent($berita),
             'tags' => $this->resolveTags($berita),
             'image_caption' => $berita->keterangan_gambar
-                ?: 'Dokumentasi Yayasan Himmatun Ayat Bandung',
+                ?: 'Dokumentasi Yayasan Himatun Ayat Bandung',
         ];
     }
 
@@ -283,7 +283,7 @@ class BeritaKegiatanController extends Controller
 
         return <<<HTML
             <p class="lead">{$excerpt}</p>
-            <p>Catatan ini menjadi bagian dari dokumentasi kegiatan {$category} Yayasan Himmatun Ayat Bandung bersama anak asuh dan keluarga binaan. Setiap langkah kecil yang dijalani bersama diharapkan membawa manfaat nyata bagi keseharian mereka.</p>
+            <p>Catatan ini menjadi bagian dari dokumentasi kegiatan {$category} Yayasan Himatun Ayat Bandung bersama anak asuh dan keluarga binaan. Setiap langkah kecil yang dijalani bersama diharapkan membawa manfaat nyata bagi keseharian mereka.</p>
             <h2>Bersama merawat amanah</h2>
             <p>Dukungan para donatur dan mitra menjadi bagian penting dari keberlangsungan program ini. Amanah yang dititipkan tidak hanya memenuhi kebutuhan sesaat, tetapi juga menemani proses tumbuh dan belajar adik-adik asuh.</p>
             <div class="callout">
@@ -339,7 +339,7 @@ class BeritaKegiatanController extends Controller
             'date_formatted' => $kegiatan->tanggal->locale('id')->translatedFormat('l, j F Y'),
             'title' => $kegiatan->judul,
             'badge_title' => $badgeTitle,
-            'organizer' => $kegiatan->penyelenggara ?: 'Pengurus Yayasan Himmatun Ayat Bandung',
+            'organizer' => $kegiatan->penyelenggara ?: 'Pengurus Yayasan Himatun Ayat Bandung',
             'time' => $waktu ?: '09.00–12.00 WIB',
             'location' => $kegiatan->lokasi ?: 'Asrama Cibiru, Bandung',
             'description' => $deskripsi,
@@ -425,7 +425,7 @@ class BeritaKegiatanController extends Controller
         return view('user.berita-kegiatan.show', [
             'article' => $article,
             'related' => $related,
-            'title' => $beritaKegiatan->judul.' — Yayasan Himmatun Ayat Bandung',
+            'title' => $beritaKegiatan->judul.' — Yayasan Himatun Ayat Bandung',
         ]);
     }
 }

@@ -1,6 +1,6 @@
-# Design System — Himmatun Ayat
+# Design System — Himatun Ayat
 
-Fondasi tampilan untuk website & admin panel Himmatun Ayat. Semua warna, tipografi, dan
+Fondasi tampilan untuk website & admin panel Himatun Ayat. Semua warna, tipografi, dan
 komponen dasar bersumber dari dua file:
 
 | File | Isi |
@@ -254,7 +254,7 @@ Modal memakai overlay Preline, bukan `x-show`:
 
 ## 6. Mode Gelap (Tidak Digunakan)
 
-Aplikasi diputuskan menggunakan **Light Mode secara eksklusif** untuk menjaga konsistensi identitas brand institusi Yayasan Himmatun Ayat Bandung. Fitur toggle mode gelap tidak disediakan di antarmuka publik maupun panel admin.
+Aplikasi diputuskan menggunakan **Light Mode secara eksklusif** untuk menjaga konsistensi identitas brand institusi Yayasan Himatun Ayat Bandung. Fitur toggle mode gelap tidak disediakan di antarmuka publik maupun panel admin.
 
 ---
 

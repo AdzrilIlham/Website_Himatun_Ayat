@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Administrator — Yayasan Himmatun Ayat')
+@section('title', 'Edit Administrator — Yayasan Himatun Ayat')
 @section('breadcrumb', 'Kelola Admin')
 
 @section('content')

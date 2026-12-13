@@ -174,7 +174,7 @@ class AnakAsuhController extends Controller
     {
         $search = $request->query('search');
         $status = $request->query('status');
-        $filename = 'data-anak-asuh-himmatun-ayat-'.now()->format('Ymd-His').'.xlsx';
+        $filename = 'data-anak-asuh-himatun-ayat-'.now()->format('Ymd-His').'.xlsx';
 
         return Excel::download(new AnakAsuhExport($search, $status), $filename);
     }
@@ -203,7 +203,7 @@ class AnakAsuhController extends Controller
         }
 
         $anakAsuh = $query->latest('id')->get();
-        $filename = 'data-anak-asuh-himmatun-ayat-'.now()->format('Ymd-His').'.pdf';
+        $filename = 'data-anak-asuh-himatun-ayat-'.now()->format('Ymd-His').'.pdf';
 
         $pdf = Pdf::loadView('admin.anak-asuh.pdf', compact('anakAsuh', 'search', 'status'));
         $pdf->setPaper('a4', 'landscape');

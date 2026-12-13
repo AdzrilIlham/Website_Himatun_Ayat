@@ -50,7 +50,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', ($title ?? ($moduleBreadcrumb . ' - Admin Panel Himmatun Ayat')))</title>
+    <title>@yield('title', ($title ?? ($moduleBreadcrumb . ' - Admin Panel Himatun Ayat')))</title>
     <x-favicon />
 
     <!-- Fonts -->
@@ -81,13 +81,13 @@
                     <div class="flex items-center gap-3 min-w-0"
                          :class="isSidebarMinimized ? 'lg:justify-center lg:w-full' : ''">
                         <img src="{{ asset('images/logo-himmatun-ayat.avif') }}" 
-                             alt="Logo Himmatun Ayat" 
+                             alt="Logo Himatun Ayat" 
                              class="w-10 h-10 object-contain shrink-0 cursor-pointer transition hover:opacity-80"
                              @click="if (window.innerWidth >= 1024) isSidebarMinimized = !isSidebarMinimized"
                              title="Klik logo untuk minimize / expand sidebar">
                         <div x-show="!isSidebarMinimized" class="min-w-0">
                             <h1 id="admin-sidebar-title" class="text-base font-bold text-foreground leading-tight">Admin Panel</h1>
-                            <p class="text-xs text-muted-foreground-1 font-medium">Himmatun Ayat Bandung</p>
+                            <p class="text-xs text-muted-foreground-1 font-medium">Himatun Ayat Bandung</p>
                         </div>
                     </div>
 
@@ -369,14 +369,14 @@
 
                     <div class="flex items-center gap-2 lg:hidden">
                         <img src="{{ asset('images/logo-himmatun-ayat.avif') }}" 
-                             alt="Logo Himmatun Ayat" 
+                             alt="Logo Himatun Ayat" 
                              class="w-8 h-8 object-contain shrink-0">
                         <span class="font-bold text-sm text-foreground">@yield('page-title', $breadcrumb ?? $moduleBreadcrumb)</span>
                     </div>
 
                     <!-- Desktop Breadcrumb Context -->
                     <div class="hidden lg:flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                        <span class="text-brand-800 font-semibold">Yayasan Himmatun Ayat</span>
+                        <span class="text-brand-800 font-semibold">Yayasan Himatun Ayat</span>
                         <svg class="w-3.5 h-3.5 text-muted-foreground/60" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                         </svg>

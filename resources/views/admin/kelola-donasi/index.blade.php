@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Kelola Donasi - Admin Panel Himmatun Ayat')
+@section('title', 'Kelola Donasi - Admin Panel Himatun Ayat')
 @section('breadcrumb', 'Kelola Donasi')
 
 @section('content')

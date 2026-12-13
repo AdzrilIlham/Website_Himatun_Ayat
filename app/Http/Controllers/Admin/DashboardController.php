@@ -114,7 +114,7 @@ class DashboardController extends Controller
     {
         $startDate = $request->query('tanggal_awal');
         $endDate = $request->query('tanggal_akhir');
-        $filename = 'rekap-donasi-himmatun-ayat-'.now()->format('Ymd-His').'.xlsx';
+        $filename = 'rekap-donasi-himatun-ayat-'.now()->format('Ymd-His').'.xlsx';
 
         return Excel::download(new DonasiExport($startDate, $endDate), $filename);
     }
@@ -132,6 +132,6 @@ class DashboardController extends Controller
         $pdf = Pdf::loadView('admin.laporan.pdf', compact('donasi', 'summary', 'startDate', 'endDate'));
         $pdf->setPaper('a4', 'portrait');
 
-        return $pdf->download('laporan-donasi-himmatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.pdf');
+        return $pdf->download('laporan-donasi-himatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.pdf');
     }
 }

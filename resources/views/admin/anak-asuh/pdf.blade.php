@@ -93,7 +93,7 @@
 </head>
 <body>
     <div class="header">
-        <h1>Yayasan Himmatun Ayat Bandung</h1>
+        <h1>Yayasan Himatun Ayat Bandung</h1>
         <p>Jl. Cibiru Indah 7 RT/RW 04/14 Des. Cibiru Wetan Kec. Cileunyi Kab. Bandung</p>
     </div>
 

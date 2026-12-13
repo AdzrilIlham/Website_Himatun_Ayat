@@ -1,4 +1,4 @@
-YAYASAN HIMMATUN AYAT BANDUNG
+YAYASAN HIMATUN AYAT BANDUNG
 Verifikasi Alamat Email
 ========================================
 
@@ -6,7 +6,7 @@ Status: Verifikasi Email
 
 Assalamu'alaikum Warahmatullahi Wabarakatuh, {{ $user->name }}
 
-Terima kasih telah mengakses panel Administrator Yayasan Himmatun Ayat Bandung. Silakan konfirmasi kepemilikan alamat email Anda ({{ $user->email }}) melalui tautan berikut:
+Terima kasih telah mengakses panel Administrator Yayasan Himatun Ayat Bandung. Silakan konfirmasi kepemilikan alamat email Anda ({{ $user->email }}) melalui tautan berikut:
 
 {!! $actionUrl !!}
 
@@ -15,7 +15,7 @@ INFORMASI VERIFIKASI
 Tautan verifikasi ini berlaku selama {{ $expireMinutes }} menit. Setelah alamat email terverifikasi, Anda dapat langsung mengakses dashboard administrator dengan perlindungan kode OTP email pada perangkat baru. Jika Anda tidak membuat akun atau tidak merasa meminta verifikasi ini, tidak ada tindakan lanjutan yang diperlukan.
 
 Wassalamu'alaikum Warahmatullahi Wabarakatuh,
-Pengurus Yayasan Himmatun Ayat Bandung
+Pengurus Yayasan Himatun Ayat Bandung
 
 ----------------------------------------
 Sistem Informasi Pengelolaan Yayasan Terpadu

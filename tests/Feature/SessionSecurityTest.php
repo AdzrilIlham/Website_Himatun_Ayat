@@ -28,7 +28,7 @@ class SessionSecurityTest extends TestCase
 
         $this->admin = User::create([
             'name' => 'Admin Yayasan',
-            'email' => 'admin@himmatunayat.org',
+            'email' => 'admin@himatunayat.org',
             'password' => Hash::make('password123'),
         ]);
 
@@ -46,7 +46,7 @@ class SessionSecurityTest extends TestCase
 
         $loginResponse = $this->withSession(['_token' => csrf_token()])
             ->post('/admin/login', [
-                'email' => 'admin@himmatunayat.org',
+                'email' => 'admin@himatunayat.org',
                 'password' => 'password123',
             ]);
 

@@ -65,7 +65,7 @@ class LandingPageController extends Controller
                 'page' => 'landing',
                 'intervalMs' => 2000,
             ],
-            'title' => 'Yayasan Himmatun Ayat Bandung - Mengukir Senyum dan Masa Depan Anak Yatim',
+            'title' => 'Yayasan Himatun Ayat Bandung - Mengukir Senyum dan Masa Depan Anak Yatim',
         ]);
     }
 
@@ -118,7 +118,7 @@ class LandingPageController extends Controller
         $pdf = Pdf::loadView('user.landing-page.laporan-pdf', compact('donasiPerKampanye', 'summary', 'startDate', 'endDate'));
         $pdf->setPaper('a4', 'portrait');
 
-        $filename = 'laporan-donasi-himmatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.pdf';
+        $filename = 'laporan-donasi-himatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.pdf';
 
         return $pdf->download($filename);
     }
@@ -366,7 +366,7 @@ class LandingPageController extends Controller
                     'judul' => $kegiatan->judul,
                     'waktu' => $hari.', '.$waktu,
                     'lokasi' => $kegiatan->lokasi ?: 'Asrama Cibiru, Bandung',
-                    'penyelenggara' => $kegiatan->penyelenggara ?: 'Yayasan Himmatun Ayat Bandung',
+                    'penyelenggara' => $kegiatan->penyelenggara ?: 'Yayasan Himatun Ayat Bandung',
                     'url' => route('berita-kegiatan.index').'#kalender-kegiatan',
                 ];
             });
@@ -385,7 +385,7 @@ class LandingPageController extends Controller
                 'judul' => 'Doa Bersama & Santunan Anak Yatim',
                 'waktu' => $d1->locale('id')->translatedFormat('l').', 09.00–11.30 WIB',
                 'lokasi' => 'Asrama Cibiru, Bandung',
-                'penyelenggara' => 'Yayasan Himmatun Ayat Bandung',
+                'penyelenggara' => 'Yayasan Himatun Ayat Bandung',
                 'url' => route('berita-kegiatan.index').'#kalender-kegiatan',
             ],
             [

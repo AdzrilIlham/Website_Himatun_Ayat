@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Data Anak Asuh - Admin Panel Himmatun Ayat')
+@section('title', 'Data Anak Asuh - Admin Panel Himatun Ayat')
 @section('breadcrumb', 'Data Anak Asuh')
 
 @section('content')
@@ -87,7 +87,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-brand-900">Data Anak Asuh</h1>
-            <p class="text-xs text-muted-foreground-1 mt-0.5">Kelola data dan informasi anak asuh Panti Asuhan Himmatun Ayat Bandung.</p>
+            <p class="text-xs text-muted-foreground-1 mt-0.5">Kelola data dan informasi anak asuh Panti Asuhan Himatun Ayat Bandung.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <!-- Ekspor PDF -->
