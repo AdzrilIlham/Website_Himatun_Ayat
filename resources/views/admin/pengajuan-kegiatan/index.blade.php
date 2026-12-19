@@ -361,7 +361,7 @@
                 </div>
             </div>
 
-            <form :action="'/admin/pengajuan-kegiatan/' + selected.id + '/tolak'" method="POST" class="flex items-center justify-end gap-2.5 pt-1">
+            <form :action="'{{ route('admin.pengajuan-kegiatan.index') }}/' + selected.id + '/tolak'" method="POST" class="flex items-center justify-end gap-2.5 pt-1">
                 @csrf
                 <button type="button" @click="tolakModalOpen = false" class="btn btn-secondary rounded-xl px-4 py-2 text-xs font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">Batal</button>
                 <button type="submit" class="btn btn-danger rounded-xl px-4 py-2 text-xs font-semibold shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-150 cursor-pointer">Ya, Tolak Pengajuan</button>
@@ -406,7 +406,7 @@
                 </div>
             </template>
 
-            <form :action="'/admin/pengajuan-kegiatan/' + selected.id" method="POST" class="space-y-4">
+            <form :action="'{{ route('admin.pengajuan-kegiatan.index') }}/' + selected.id" method="POST" class="space-y-4">
                 @csrf
                 @method('PUT')
 
@@ -516,7 +516,7 @@
                 </div>
             </div>
 
-            <form :action="'/admin/pengajuan-kegiatan/' + selected.id + '/setujui'" method="POST" class="flex items-center justify-end gap-2.5 pt-1">
+            <form :action="'{{ route('admin.pengajuan-kegiatan.index') }}/' + selected.id + '/setujui'" method="POST" class="flex items-center justify-end gap-2.5 pt-1">
                 @csrf
                 <button type="button" @click="setujuiModalOpen = false" class="btn btn-secondary rounded-xl px-4 py-2 text-xs font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">Batal</button>
                 <button type="submit" class="btn btn-primary rounded-xl px-4 py-2 text-xs font-semibold shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-150 cursor-pointer">
@@ -549,7 +549,7 @@
                 </div>
             </div>
 
-            <form :action="'/admin/pengajuan-kegiatan/' + selected.id" method="POST" class="flex items-center justify-end gap-2.5 pt-1">
+            <form :action="'{{ route('admin.pengajuan-kegiatan.index') }}/' + selected.id" method="POST" class="flex items-center justify-end gap-2.5 pt-1">
                 @csrf
                 @method('DELETE')
                 <button type="button" @click="hapusModalOpen = false" class="btn btn-secondary rounded-xl px-4 py-2 text-xs font-semibold active:scale-[0.98] transition-all duration-150 cursor-pointer">Batal</button>

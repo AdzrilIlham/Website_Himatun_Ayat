@@ -77,7 +77,7 @@ const initAdminRealtime = () => {
                 const payload = await response.json().catch(() => ({}));
                 stopped = true;
                 clearTimeout(timerId);
-                window.location.href = payload.redirect || '/admin/login';
+                window.location.href = payload.redirect || config.loginUrl || '/login';
                 return;
             }
 
@@ -184,7 +184,7 @@ const initAdminRealtime = () => {
                 const payload = await response.json().catch(() => ({}));
                 stopped = true;
                 clearTimeout(timerId);
-                window.location.href = payload.redirect || '/admin/login';
+                window.location.href = payload.redirect || config.loginUrl || '/login';
                 return;
             }
 

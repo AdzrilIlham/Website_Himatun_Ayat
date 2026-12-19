@@ -2,6 +2,8 @@
 
 use Laravel\Fortify\Features;
 
+$adminDomain = env('ADMIN_DOMAIN') ?: null;
+
 return [
 
     /*
@@ -73,10 +75,10 @@ return [
     |
     */
 
-    'home' => '/admin/dashboard',
+    'home' => $adminDomain ? '/dashboard' : '/admin/dashboard',
 
     'redirects' => [
-        'logout' => '/admin/login',
+        'logout' => $adminDomain ? '/login' : '/admin/login',
     ],
 
     /*
@@ -90,9 +92,9 @@ return [
     |
     */
 
-    'prefix' => 'admin',
+    'prefix' => $adminDomain ? '' : 'admin',
 
-    'domain' => null,
+    'domain' => $adminDomain,
 
     /*
     |--------------------------------------------------------------------------

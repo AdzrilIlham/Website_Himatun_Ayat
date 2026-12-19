@@ -52,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        if (app()->environment('production', 'staging') && filled(config('app.url'))) {
+        if (app()->environment('production', 'staging') && filled(config('app.url')) && blank(config('fortify.domain'))) {
             URL::forceRootUrl((string) config('app.url'));
         }
 

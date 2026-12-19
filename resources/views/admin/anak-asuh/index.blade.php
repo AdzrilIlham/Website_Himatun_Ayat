@@ -651,7 +651,7 @@
                         </svg>
                     </button>
                 </div>
-                <form id="edit-anak-form" :action="'/admin/anak-asuh/' + editData.id" method="POST" data-image-authorization="{{ route('admin.image-uploads.store') }}" :data-image-record="editData.id" class="overflow-y-auto p-5 space-y-4">
+                <form id="edit-anak-form" :action="'{{ route('admin.anak-asuh.index') }}/' + editData.id" method="POST" data-image-authorization="{{ route('admin.image-uploads.store') }}" :data-image-record="editData.id" class="overflow-y-auto p-5 space-y-4">
                     @csrf
                     @method('PUT')
                     <div>

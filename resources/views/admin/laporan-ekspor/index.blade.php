@@ -976,7 +976,7 @@ function laporanEksporApp() {
                     page: page
                 });
 
-                const targetUrl = (this.routes.index || '/admin/laporan-ekspor') + '?' + params.toString();
+                const targetUrl = (this.routes.index || '{{ route('admin.laporan-ekspor.index') }}') + '?' + params.toString();
                 const res = await fetch(targetUrl, {
                     signal: this.previewAbortController.signal,
                     headers: {
@@ -1018,7 +1018,7 @@ function laporanEksporApp() {
                 tahun: this.tahun,
                 kategori: this.kategori
             });
-            return (this.routes.excel || '/admin/laporan-ekspor/export/excel') + '?' + params.toString();
+            return (this.routes.excel || '{{ route('admin.laporan-ekspor.export.excel') }}') + '?' + params.toString();
         },
 
         getExportPdfUrl() {
@@ -1028,7 +1028,7 @@ function laporanEksporApp() {
                 tahun: this.tahun,
                 kategori: this.kategori
             });
-            return (this.routes.pdf || '/admin/laporan-ekspor/export/pdf') + '?' + params.toString();
+            return (this.routes.pdf || '{{ route('admin.laporan-ekspor.export.pdf') }}') + '?' + params.toString();
         },
 
         getPreviewPdfUrl() {
@@ -1039,7 +1039,7 @@ function laporanEksporApp() {
                 tahun: this.tahun,
                 kategori: this.kategori
             });
-            return (this.routes.pdf || '/admin/laporan-ekspor/export/pdf') + '?' + params.toString();
+            return (this.routes.pdf || '{{ route('admin.laporan-ekspor.export.pdf') }}') + '?' + params.toString();
         },
 
         recordExport(format) {

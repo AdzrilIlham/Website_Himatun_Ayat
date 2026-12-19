@@ -1557,7 +1557,7 @@
 
     function editPenyaluran(id, klaster, keterangan, nominal, tanggal, penerima) {
         clearPenyaluranErrors();
-        document.getElementById('form-penyaluran').action = '/admin/penyaluran-dana/' + id;
+        document.getElementById('form-penyaluran').action = '{{ route('admin.penyaluran-dana.store') }}/' + id;
         document.getElementById('penyaluran-method').value = 'PUT';
         document.getElementById('penyaluran-form-label').textContent = 'Edit Penyaluran Dana';
         document.getElementById('penyaluran-submit-btn').textContent = 'Perbarui Penyaluran';
@@ -1600,7 +1600,7 @@
 
     function editOperasional(id, kategori, keterangan, nominal, tanggal) {
         clearOperasionalErrors();
-        document.getElementById('form-operasional').action = '/admin/pengeluaran-operasional/' + id;
+        document.getElementById('form-operasional').action = '{{ route('admin.pengeluaran-operasional.store') }}/' + id;
         document.getElementById('operasional-method').value = 'PUT';
         document.getElementById('operasional-form-label').textContent = 'Edit Pengeluaran Operasional';
         document.getElementById('operasional-submit-btn').textContent = 'Perbarui Operasional';

@@ -442,7 +442,7 @@
 
                 <form id="edit-sertifikat-form"
                       method="POST"
-                      :action="'/admin/sertifikat/' + editData.id"
+                      :action="'{{ route('admin.sertifikat.index') }}/' + editData.id"
                       data-image-authorization="{{ route('admin.image-uploads.store') }}"
                       :data-image-record="editData.id"
                       class="overflow-y-auto p-5 space-y-4">
