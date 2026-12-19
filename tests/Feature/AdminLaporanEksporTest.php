@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AnakAsuh;
 use App\Models\Donasi;
 use App\Models\Kampanye;
 use App\Models\User;
@@ -50,8 +51,30 @@ class AdminLaporanEksporTest extends TestCase
         $response->assertSee('Ekspor Laporan');
         $response->assertSee('Ekspor Excel');
         $response->assertSee('Ekspor PDF');
-        $response->assertSee('AA-0021');
-        $response->assertSee('Nur Aisyah');
+        $response->assertDontSee('AA-0021');
+        $response->assertDontSee('Nur Aisyah');
+    }
+
+    /**
+     * Test preview AJAX Data Anak Asuh menampilkan data riil dari database.
+     */
+    public function test_ajax_preview_anak_asuh_returns_real_database_records(): void
+    {
+        $anak = AnakAsuh::create([
+            'nama_lengkap' => 'Santri Riil Pertama',
+            'nama_panggilan' => 'Riil',
+            'jenis_kelamin' => 'L',
+            'pendidikan_terakhir' => 'SMP',
+            'status_asuhan' => 'Aktif',
+        ]);
+
+        $response = $this->getJson('/admin/laporan-ekspor?json=1&jenis_laporan=Data+Anak+Asuh');
+
+        $response->assertOk()
+            ->assertJsonPath('stats.total', '1')
+            ->assertJsonPath('pagination.total', 1)
+            ->assertJsonPath('previewData.0.id_anak', 'AA-'.str_pad((string) $anak->id, 4, '0', STR_PAD_LEFT))
+            ->assertJsonPath('previewData.0.nama', 'Santri Riil Pertama');
     }
 
     /**

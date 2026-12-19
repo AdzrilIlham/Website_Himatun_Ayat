@@ -46,7 +46,7 @@ class LegacyModelsAndStorageCleanupTest extends TestCase
         $response = $this->get(route('admin.kelola-kampanye.index'));
         $response->assertOk();
         $metrics = $response->viewData('metrics');
-        $this->assertGreaterThanOrEqual(24, $metrics['kabar_penyaluran']);
+        $this->assertSame(1, $metrics['kabar_penyaluran']);
 
         // 3. LaporanService mengambil aktivitas terbaru dari BeritaKegiatan
         $laporanService = app(LaporanService::class);

@@ -632,6 +632,20 @@
                                 </div>
                             </div>
                         </template>
+                        <div x-show="agendas.length === 0"
+                             class="rounded-2xl bg-white border border-[#DCEEE3] px-5 py-8 text-center shadow-2xs">
+                            <p class="text-sm font-bold text-[#143D2B]">Belum ada agenda kegiatan terjadwal</p>
+                            <p class="mt-1 text-xs text-slate-600 leading-relaxed">
+                                Jadwal kegiatan yayasan akan tampil di sini. Anda juga dapat mengajukan jadwal kolaborasi melalui kalender kegiatan.
+                            </p>
+                            <a href="{{ route('berita-kegiatan.index') }}#kalender-kegiatan"
+                               class="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#E4F1EB] px-4 py-2 text-xs font-bold text-[#1E4D3B] hover:bg-[#D4EAE0] transition">
+                                <span>Ajukan via Kalender</span>
+                                <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                                </svg>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -700,7 +714,7 @@
                      data-animate-distance="20"
                      data-animate-duration="0.65">
                     @php
-                        $centerTargetNum = (int) preg_replace('/[^0-9]/', '', (string) ($alokasiDana['center_label'] ?? '69'));
+                        $centerTargetNum = (int) preg_replace('/[^0-9]/', '', (string) ($alokasiDana['center_label'] ?? '0'));
                     @endphp
                     <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 text-slate-900 shadow-xl"
                          x-data="{
@@ -783,7 +797,7 @@
                                 Alokasi Penyaluran Dana
                             </h3>
                             <span data-landing-alokasi-badge class="inline-flex items-center rounded-full bg-[#F5F1E6] px-3 py-1 text-[11px] font-bold text-[#6E6248]">
-                                {{ $alokasiDana['badge'] ?? 'Contoh data' }}
+                                {{ $alokasiDana['badge'] ?? 'Belum Ada Data' }}
                             </span>
                         </div>
 
@@ -799,27 +813,29 @@
                                                 stroke="#E7EFEA"
                                                 stroke-width="5.5"></circle>
 
-                                        <!-- 4 Segmen Warna Sesuai Detail di Kanan (Animated Draw + Hover Highlight) -->
-                                        @foreach ($alokasiDana['items'] ?? [] as $idx => $slice)
-                                            @if ($slice['percentage'] > 0)
-                                                <circle cx="21" cy="21" r="15.91549430918954"
-                                                        fill="transparent"
-                                                        stroke="{{ $slice['color'] }}"
-                                                        :stroke="slices[{{ $idx }}]?.color || '{{ $slice['color'] }}'"
-                                                        stroke-width="5.5"
-                                                        :stroke-width="activeIndex === {{ $idx }} ? '6.8' : '5.5'"
-                                                        stroke-dasharray="0 100"
-                                                        :stroke-dasharray="sliceDasharray({{ $idx }})"
-                                                        stroke-dashoffset="{{ $slice['dashoffset'] }}"
-                                                        :stroke-dashoffset="slices[{{ $idx }}]?.dashoffset ?? {{ $slice['dashoffset'] }}"
-                                                        @mouseenter="activeIndex = {{ $idx }}"
-                                                        @mouseleave="activeIndex = null"
-                                                        @click="activeIndex = (activeIndex === {{ $idx }} ? null : {{ $idx }})"
-                                                        :class="activeIndex !== null && activeIndex !== {{ $idx }} ? 'opacity-30' : 'opacity-100'"
-                                                        class="cursor-pointer transition-[stroke-width,opacity,filter] duration-300 ease-out"
-                                                        :style="activeIndex === {{ $idx }} ? 'filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.18));' : ''"></circle>
-                                            @endif
-                                        @endforeach
+                                        <!-- Hingga 4 Segmen Warna Sesuai Detail di Kanan (Animated Draw + Hover Highlight) -->
+                                        @for ($idx = 0; $idx < 4; $idx++)
+                                            @php
+                                                $initialSlice = $alokasiDana['items'][$idx] ?? null;
+                                            @endphp
+                                            <circle cx="21" cy="21" r="15.91549430918954"
+                                                    fill="transparent"
+                                                    stroke="{{ $initialSlice['color'] ?? '#235843' }}"
+                                                    :stroke="slices[{{ $idx }}]?.color || '{{ $initialSlice['color'] ?? '#235843' }}'"
+                                                    stroke-width="5.5"
+                                                    :stroke-width="activeIndex === {{ $idx }} ? '6.8' : '5.5'"
+                                                    stroke-dasharray="0 100"
+                                                    :stroke-dasharray="sliceDasharray({{ $idx }})"
+                                                    stroke-dashoffset="{{ $initialSlice['dashoffset'] ?? 25 }}"
+                                                    :stroke-dashoffset="slices[{{ $idx }}]?.dashoffset ?? {{ $initialSlice['dashoffset'] ?? 25 }}"
+                                                    x-show="slices[{{ $idx }}] && parseFloat(slices[{{ $idx }}].percentage) > 0"
+                                                    @mouseenter="activeIndex = {{ $idx }}"
+                                                    @mouseleave="activeIndex = null"
+                                                    @click="activeIndex = (activeIndex === {{ $idx }} ? null : {{ $idx }})"
+                                                    :class="activeIndex !== null && activeIndex !== {{ $idx }} ? 'opacity-30' : 'opacity-100'"
+                                                    class="cursor-pointer transition-[stroke-width,opacity,filter] duration-300 ease-out"
+                                                    :style="activeIndex === {{ $idx }} ? 'filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.18));' : ''"></circle>
+                                        @endfor
                                     </svg>
 
                                     <!-- Persentase Tengah (Ikut Berubah Saat Hover & Count-Up Saat Scroll) -->
@@ -827,7 +843,7 @@
                                         <span class="text-2xl sm:text-3xl font-extrabold tabular leading-none transition-colors duration-200"
                                               :style="'color: ' + centerColor"
                                               x-text="centerValueText">
-                                            {{ $alokasiDana['center_label'] ?? '69%' }}
+                                            {{ $alokasiDana['center_label'] ?? '0%' }}
                                         </span>
                                         <span x-show="centerSubLabel !== ''"
                                               x-transition.opacity.duration.200ms
@@ -837,35 +853,38 @@
                                 </div>
                             </div>
 
-                            <!-- 4 Detail Kategori (3 Teratas + 1 Lainnya) -->
-                            <div class="sm:col-span-7 grid grid-cols-2 sm:grid-cols-2 gap-x-3 gap-y-2.5">
-                                @foreach ($alokasiDana['items'] ?? [] as $idx => $item)
-                                    <div @mouseenter="activeIndex = {{ $idx }}"
-                                         @mouseleave="activeIndex = null"
-                                         @click="activeIndex = (activeIndex === {{ $idx }} ? null : {{ $idx }})"
-                                         :class="activeIndex === {{ $idx }}
-                                             ? 'bg-slate-50 ring-1 ring-slate-200/90 -translate-y-0.5 shadow-2xs'
-                                             : (activeIndex !== null ? 'opacity-45' : 'hover:bg-slate-50/70')"
-                                         class="space-y-1 rounded-xl p-2 -m-2 cursor-pointer transition-all duration-200">
-                                        <div class="flex items-center gap-2">
-                                            <span class="w-3 h-3 rounded-[4px] shrink-0 transition-transform duration-200"
-                                                  :class="activeIndex === {{ $idx }} ? 'scale-125' : ''"
-                                                  style="background-color: {{ $item['color'] }};"
-                                                  :style="'background-color: ' + (slices[{{ $idx }}]?.color || '{{ $item['color'] }}')"></span>
-                                            <span class="text-xs font-semibold text-slate-600 truncate transition-colors duration-200"
-                                                  :class="activeIndex === {{ $idx }} ? 'text-slate-900 font-bold' : ''"
-                                                  :title="slices[{{ $idx }}]?.label || '{{ $item['label'] }}'"
-                                                  x-text="slices[{{ $idx }}]?.label || '{{ $item['label'] }}'"
-                                                  title="{{ $item['label'] }}">
-                                                {{ $item['label'] }}
-                                            </span>
+                            <!-- Detail Kategori (Maks. 4 Segmen) atau Empty State -->
+                            <div class="sm:col-span-7">
+                                <div x-show="slices.length === 0"
+                                     class="rounded-2xl border border-slate-200/80 bg-slate-50/80 px-5 py-6 text-center sm:text-left">
+                                    <p class="text-sm font-bold text-slate-700">Belum ada data alokasi penyaluran dana terverifikasi.</p>
+                                    <p class="mt-1 text-xs text-slate-500 leading-relaxed">
+                                        Rincian persentase per kategori program akan tampil otomatis setelah donasi pertama terverifikasi.
+                                    </p>
+                                </div>
+                                <div x-show="slices.length > 0" class="grid grid-cols-2 sm:grid-cols-2 gap-x-3 gap-y-2.5">
+                                    <template x-for="(item, idx) in slices" :key="idx + '-' + item.label">
+                                        <div @mouseenter="activeIndex = idx"
+                                             @mouseleave="activeIndex = null"
+                                             @click="activeIndex = (activeIndex === idx ? null : idx)"
+                                             :class="activeIndex === idx
+                                                 ? 'bg-slate-50 ring-1 ring-slate-200/90 -translate-y-0.5 shadow-2xs'
+                                                 : (activeIndex !== null ? 'opacity-45' : 'hover:bg-slate-50/70')"
+                                             class="space-y-1 rounded-xl p-2 -m-2 cursor-pointer transition-all duration-200">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-3 h-3 rounded-[4px] shrink-0 transition-transform duration-200"
+                                                      :class="activeIndex === idx ? 'scale-125' : ''"
+                                                      :style="'background-color: ' + (item.color || '#235843')"></span>
+                                                <span class="text-xs font-semibold text-slate-600 truncate transition-colors duration-200"
+                                                      :class="activeIndex === idx ? 'text-slate-900 font-bold' : ''"
+                                                      :title="item.label"
+                                                      x-text="item.label"></span>
+                                            </div>
+                                            <p class="text-2xl sm:text-[1.75rem] font-extrabold text-slate-900 tabular leading-tight"
+                                               x-text="formattedItemPct(idx)"></p>
                                         </div>
-                                        <p class="text-2xl sm:text-[1.75rem] font-extrabold text-slate-900 tabular leading-tight"
-                                           x-text="formattedItemPct({{ $idx }})">
-                                            {{ $item['percentage_label'] }}
-                                        </p>
-                                    </div>
-                                @endforeach
+                                    </template>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1045,7 +1064,7 @@
                     <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                     </svg>
-                    <span>@himatunayatbandung</span>
+                    <span>@himatunayatbilyatimibandung</span>
                 </a>
             </div>
 

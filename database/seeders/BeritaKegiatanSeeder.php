@@ -16,6 +16,10 @@ class BeritaKegiatanSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            return;
+        }
+
         $currentMonth = now()->startOfMonth();
 
         // Hapus data kegiatan kalender yang berada di bulan-bulan sebelumnya

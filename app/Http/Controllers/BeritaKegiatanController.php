@@ -53,11 +53,7 @@ class BeritaKegiatanController extends Controller
                 ->values();
         }
 
-        if ($calendarEvents->isEmpty() && $pendingEvents->isEmpty()) {
-            $calendarEvents = collect($this->defaultKalenderKegiatan());
-        } else {
-            $calendarEvents = $calendarEvents->concat($pendingEvents)->values();
-        }
+        $calendarEvents = $calendarEvents->concat($pendingEvents)->values();
 
         return $calendarEvents->all();
     }
@@ -344,67 +340,6 @@ class BeritaKegiatanController extends Controller
             'location' => $kegiatan->lokasi ?: 'Asrama Cibiru, Bandung',
             'description' => $deskripsi,
             'category' => $kegiatan->kategori,
-        ];
-    }
-
-    /**
-     * Fallback data kalender pada bulan berjalan jika migrasi/seeder terbaru belum dijalankan.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    private function defaultKalenderKegiatan(): array
-    {
-        $currentMonth = now()->startOfMonth();
-        $date12 = $currentMonth->copy()->day(12);
-        $date19 = $currentMonth->copy()->day(19);
-        $date25 = $currentMonth->copy()->day(25);
-
-        return [
-            [
-                'id' => 101,
-                'date_iso' => $date12->toDateString(),
-                'day' => 12,
-                'month' => (int) $date12->format('n') - 1,
-                'year' => (int) $date12->format('Y'),
-                'date_formatted' => $date12->locale('id')->translatedFormat('l, j F Y'),
-                'title' => 'Khotmil Quran & Doa Bersama Santri',
-                'badge_title' => 'Khotmil Quran',
-                'organizer' => 'Pengurus Asrama & Pembimbing Tahfidz',
-                'time' => '08.00–11.00 WIB',
-                'location' => 'Asrama Cibiru, Bandung',
-                'description' => "Majelis khataman Al-Qur'an bulanan bersama seluruh santri asuh, pembimbing tahfidz, serta pembacaan doa keberkahan bagi para donatur dan muhsinin.",
-                'category' => 'Tahfidz Quran',
-            ],
-            [
-                'id' => 102,
-                'date_iso' => $date19->toDateString(),
-                'day' => 19,
-                'month' => (int) $date19->format('n') - 1,
-                'year' => (int) $date19->format('Y'),
-                'date_formatted' => $date19->locale('id')->translatedFormat('l, j F Y'),
-                'title' => 'Doa Bersama & Santunan Bulanan Santri',
-                'badge_title' => 'Doa Bersama',
-                'organizer' => 'HIMA RPL UPI Cibiru',
-                'time' => '13.30–15.00 WIB',
-                'location' => 'Asrama Cibiru, Bandung',
-                'description' => 'Silaturahmi berkah bersama seluruh anak asuh, pembacaan tahlil & istighotsah bersama, tausiyah santapan rohani, serta penyaluran santunan amanah donatur.',
-                'category' => 'Sosial',
-            ],
-            [
-                'id' => 103,
-                'date_iso' => $date25->toDateString(),
-                'day' => 25,
-                'month' => (int) $date25->format('n') - 1,
-                'year' => (int) $date25->format('Y'),
-                'date_formatted' => $date25->locale('id')->translatedFormat('l, j F Y'),
-                'title' => 'Kelas Relawan & Inspirasi Profesi',
-                'badge_title' => 'Kelas Relawan',
-                'organizer' => 'Komunitas Relawan Muda Bandung',
-                'time' => '09.00–12.00 WIB',
-                'location' => 'Ruang Belajar Cibiru, Bandung',
-                'description' => 'Berbagi cerita profesi, pendampingan belajar interaktif, dan sesi motivasi kreatif bersama kakak-kakak relawan untuk menumbuhkan cita-cita anak asuh.',
-                'category' => 'Pendidikan',
-            ],
         ];
     }
 

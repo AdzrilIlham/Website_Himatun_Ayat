@@ -80,8 +80,7 @@ class KampanyeController extends Controller
         $totalReguler = max(0, $totalAktif - $totalMendesak);
 
         $totalBeritaPublished = BeritaKegiatan::dipublikasikan()->count();
-        // Fallback default minimal 24 seperti di desain referensi jika berita belum di-seed
-        $kabarPenyaluranCount = max(24, $totalBeritaPublished);
+        $kabarPenyaluranCount = $totalBeritaPublished;
 
         $metrics = [
             'total_aktif' => $totalAktif,
