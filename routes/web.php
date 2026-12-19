@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\RealtimeController;
 use App\Http\Controllers\Admin\SertifikatController;
 use App\Http\Controllers\BeritaKegiatanController;
 use App\Http\Controllers\ImageUploadController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\User\LandingPageController;
 use App\Http\Controllers\User\PublicRealtimeController;
 use App\Http\Controllers\User\TentangKamiController;
@@ -26,6 +27,20 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+// ─── SEO, GEO & AEO Endpoints (Stateless, Zero Session DB Hit) ───────────────
+Route::withoutMiddleware([
+    EncryptCookies::class,
+    AddQueuedCookiesToResponse::class,
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class,
+])->group(function () {
+    Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+    Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+    Route::get('/llms.txt', [SeoController::class, 'llms'])->name('seo.llms');
+    Route::get('/llms-full.txt', [SeoController::class, 'llmsFull'])->name('seo.llms-full');
+});
 
 // ─── Halaman Publik Website Yayasan ──────────────────────────────────────────
 Route::get('/', [LandingPageController::class, 'index'])->name('home');

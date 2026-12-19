@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\PengajuanKegiatanController as AdminPengajuanCont
 use App\Models\BeritaKegiatan;
 use App\Models\PengajuanKegiatan;
 use App\Services\RealtimeVersionService;
+use App\Services\SeoService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -61,7 +62,7 @@ class BeritaKegiatanController extends Controller
     /**
      * Menampilkan halaman publik Berita & Kegiatan.
      */
-    public function index(RealtimeVersionService $versions)
+    public function index(RealtimeVersionService $versions, SeoService $seo)
     {
         $hasKalenderColumn = Schema::hasColumn('berita_kegiatans', 'terjadwal_di_kalender');
 
@@ -91,7 +92,28 @@ class BeritaKegiatanController extends Controller
             'intervalMs' => 2000,
         ];
 
-        return view('user.berita-kegiatan.index', compact('featured', 'articles', 'events', 'calendarEvents', 'realtimeKalenderConfig'));
+        $title = 'Berita & Kalender Kegiatan - Yayasan Himatun Ayat Bandung';
+        $seoData = $seo->make([
+            'title' => $title,
+            'description' => 'Dokumentasi berita terbaru, agenda kegiatan anak asuh, serta formulir pengajuan kunjungan dan santunan di Yayasan Himatun Ayat Bandung.',
+            'canonical' => '/berita-kegiatan',
+            'schemas' => [
+                $seo->breadcrumbSchema([
+                    ['name' => 'Beranda', 'url' => '/'],
+                    ['name' => 'Berita & Kegiatan', 'url' => '/berita-kegiatan'],
+                ]),
+            ],
+        ]);
+
+        return view('user.berita-kegiatan.index', [
+            'featured' => $featured,
+            'articles' => $articles,
+            'events' => $events,
+            'calendarEvents' => $calendarEvents,
+            'realtimeKalenderConfig' => $realtimeKalenderConfig,
+            'title' => $title,
+            'seo' => $seoData,
+        ]);
     }
 
     /**
@@ -343,10 +365,11 @@ class BeritaKegiatanController extends Controller
         ];
     }
 
-    public function show(BeritaKegiatan $beritaKegiatan)
+    public function show(BeritaKegiatan $beritaKegiatan, SeoService $seo)
     {
         abort_unless($beritaKegiatan->status === 'tayang' && $beritaKegiatan->tanggal->lte(today()), 404);
         $article = $this->formatDetail($beritaKegiatan);
+        $article['updated_iso'] = $beritaKegiatan->updated_at?->toIso8601String() ?? $beritaKegiatan->tanggal->toIso8601String();
 
         $related = BeritaKegiatan::query()
             ->dipublikasikan()
@@ -357,10 +380,34 @@ class BeritaKegiatanController extends Controller
             ->get()
             ->map(fn (BeritaKegiatan $berita) => $this->formatBerita($berita));
 
+        $canonicalPath = '/berita-kegiatan/'.$beritaKegiatan->slug;
+        $title = $beritaKegiatan->judul.' — Yayasan Himatun Ayat Bandung';
+
         return view('user.berita-kegiatan.show', [
             'article' => $article,
             'related' => $related,
-            'title' => $beritaKegiatan->judul.' — Yayasan Himatun Ayat Bandung',
+            'title' => $title,
+            'seo' => $seo->make([
+                'title' => $title,
+                'description' => $beritaKegiatan->ringkasan ?: $beritaKegiatan->judul,
+                'keywords' => array_merge($article['tags'] ?? [], ['Yayasan Himatun Ayat Bandung', 'Berita Panti Asuhan Bandung']),
+                'canonical' => $canonicalPath,
+                'og_type' => 'article',
+                'image' => $article['image'] ?? null,
+                'image_alt' => $article['image_caption'] ?? $beritaKegiatan->judul,
+                'published_time' => $beritaKegiatan->tanggal->toIso8601String(),
+                'modified_time' => $article['updated_iso'],
+                'section' => $beritaKegiatan->kategori,
+                'tags' => $article['tags'] ?? [],
+                'schemas' => [
+                    $seo->articleSchema($article, $canonicalPath),
+                    $seo->breadcrumbSchema([
+                        ['name' => 'Beranda', 'url' => '/'],
+                        ['name' => 'Berita & Kegiatan', 'url' => '/berita-kegiatan'],
+                        ['name' => $beritaKegiatan->judul, 'url' => $canonicalPath],
+                    ]),
+                ],
+            ]),
         ]);
     }
 }

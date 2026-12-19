@@ -8,6 +8,7 @@ use App\Models\BeritaKegiatan;
 use App\Models\Donasi;
 use App\Models\Kampanye;
 use App\Services\RealtimeVersionService;
+use App\Services\SeoService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -53,9 +54,10 @@ class LandingPageController extends Controller
     /**
      * Menampilkan halaman landing page utama untuk user / publik.
      */
-    public function index(RealtimeVersionService $versions)
+    public function index(RealtimeVersionService $versions, SeoService $seo)
     {
         $data = $this->buildLandingData();
+        $title = 'Yayasan Himatun Ayat Bandung | Donasi & Pembinaan Anak Yatim';
 
         return view('user.landing-page.index', [
             ...$data,
@@ -65,7 +67,15 @@ class LandingPageController extends Controller
                 'page' => 'landing',
                 'intervalMs' => 2000,
             ],
-            'title' => 'Yayasan Himatun Ayat Bandung | Donasi & Pembinaan Anak Yatim',
+            'title' => $title,
+            'seo' => $seo->make([
+                'title' => $title,
+                'description' => 'Yayasan Himatun Ayat Bandung (Himmatun Ayat) adalah panti asuhan dan lembaga sosial resmi di Cibiru Wetan, Bandung untuk pengasuhan, pendidikan, dan donasi transparan anak yatim & dhuafa.',
+                'canonical' => '/',
+                'schemas' => [
+                    $seo->faqSchema(),
+                ],
+            ]),
         ]);
     }
 
