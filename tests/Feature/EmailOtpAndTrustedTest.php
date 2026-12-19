@@ -34,7 +34,7 @@ class EmailOtpAndTrustedTest extends TestCase
 
         $this->admin = User::create([
             'name' => 'Admin Yayasan',
-            'email' => 'admin@himmatunayat.org',
+            'email' => 'admin@himatunayat.org',
             'password' => Hash::make('password123'),
         ]);
 
@@ -176,7 +176,7 @@ class EmailOtpAndTrustedTest extends TestCase
         // 2. Wrong password MUST still fail even on a trusted device
         $wrongPasswordResponse = $this->withCookie(TrustedDeviceService::COOKIE_NAME, $cookieVal)
             ->post('/admin/login', [
-                'email' => 'admin@himmatunayat.org',
+                'email' => 'admin@himatunayat.org',
                 'password' => 'wrong-password',
             ]);
 
@@ -186,7 +186,7 @@ class EmailOtpAndTrustedTest extends TestCase
         // 3. Valid password on a trusted device skips Email OTP and logs in directly
         $loginResponse = $this->withCookie(TrustedDeviceService::COOKIE_NAME, $cookieVal)
             ->post('/admin/login', [
-                'email' => 'admin@himmatunayat.org',
+                'email' => 'admin@himatunayat.org',
                 'password' => 'password123',
             ]);
 
@@ -215,7 +215,7 @@ class EmailOtpAndTrustedTest extends TestCase
 
         $loginResponse = $this->withCookie(TrustedDeviceService::COOKIE_NAME, $cookieVal)
             ->post('/admin/login', [
-                'email' => 'admin@himmatunayat.org',
+                'email' => 'admin@himatunayat.org',
                 'password' => 'password123',
             ]);
 

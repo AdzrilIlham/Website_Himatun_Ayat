@@ -1,7 +1,7 @@
 @extends('emails.layouts.auth')
 
-@section('title', 'Undangan Administrator — Yayasan Himmatun Ayat Bandung')
-@section('preheader', 'Anda diundang sebagai Administrator Sistem Informasi Yayasan Himmatun Ayat Bandung. Silakan setel password akun Anda.')
+@section('title', 'Undangan Administrator — Yayasan Himatun Ayat Bandung')
+@section('preheader', 'Anda diundang sebagai Administrator Sistem Informasi Yayasan Himatun Ayat Bandung. Silakan setel password akun Anda.')
 @section('header_subtitle', 'Undangan Administrator Baru')
 @section('badge', 'Undangan Administrator')
 
@@ -11,7 +11,7 @@
     </p>
 
     <p style="margin: 0 0 20px 0; font-size: 14px; color: #334155; line-height: 1.7;">
-        Selamat bergabung di tim pengelola <strong style="color: #1B4332;">Yayasan Himmatun Ayat Bandung</strong>.
+        Selamat bergabung di tim pengelola <strong style="color: #1B4332;">Yayasan Himatun Ayat Bandung</strong>.
         Akun Administrator Anda telah dibuatkan @if (filled($invitedByName))oleh <strong style="color: #0F172A;">{{ $invitedByName }}</strong> @endif untuk mengakses Sistem Informasi Pengelolaan Yayasan Terpadu.
     </p>
 

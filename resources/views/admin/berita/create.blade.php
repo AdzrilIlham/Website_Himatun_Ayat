@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Tulis Berita Baru - Admin Panel Himmatun Ayat')
+@section('title', 'Tulis Berita Baru - Admin Panel Himatun Ayat')
 @section('breadcrumb')
     <a href="{{ route('admin.berita.index') }}" class="font-medium text-muted-foreground hover:text-brand-800 transition">CMS Berita</a>
     <svg class="w-3.5 h-3.5 text-muted-foreground/60" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">

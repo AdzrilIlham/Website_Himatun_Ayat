@@ -21,7 +21,7 @@ class AdminAuthTest extends TestCase
 
         $admin = User::create([
             'name' => 'Admin Yayasan',
-            'email' => 'admin@himmatunayat.org',
+            'email' => 'admin@himatunayat.org',
             'password' => Hash::make('password123'),
         ]);
 
@@ -36,7 +36,7 @@ class AdminAuthTest extends TestCase
         $response = $this->get('/admin/login');
 
         $response->assertStatus(200);
-        $response->assertSee('Yayasan Himmatun Ayat');
+        $response->assertSee('Yayasan Himatun Ayat');
         $response->assertSee('Masuk ke Dashboard');
     }
 
@@ -47,7 +47,7 @@ class AdminAuthTest extends TestCase
         $admin = User::firstOrFail();
 
         $response = $this->post('/admin/login', [
-            'email' => 'admin@himmatunayat.org',
+            'email' => 'admin@himatunayat.org',
             'password' => 'password123',
         ]);
 
@@ -62,13 +62,13 @@ class AdminAuthTest extends TestCase
     {
         $unverifiedAdmin = User::create([
             'name' => 'Admin Belum Verifikasi',
-            'email' => 'unverified@himmatunayat.org',
+            'email' => 'unverified@himatunayat.org',
             'password' => Hash::make('password123'),
         ]);
         $unverifiedAdmin->forceFill(['role' => 'admin'])->save();
 
         $response = $this->post('/admin/login', [
-            'email' => 'unverified@himmatunayat.org',
+            'email' => 'unverified@himatunayat.org',
             'password' => 'password123',
         ]);
 
@@ -103,7 +103,7 @@ class AdminAuthTest extends TestCase
     {
         // Vulnerability F-01 regression test: password demo cannot bypass authentication
         $response = $this->post('/admin/login', [
-            'email' => 'admin@himmatunayat.org',
+            'email' => 'admin@himatunayat.org',
             'password' => 'password',
         ]);
 
@@ -114,7 +114,7 @@ class AdminAuthTest extends TestCase
     public function test_admin_cannot_login_with_invalid_password(): void
     {
         $response = $this->post('/admin/login', [
-            'email' => 'admin@himmatunayat.org',
+            'email' => 'admin@himatunayat.org',
             'password' => 'wrongpassword',
         ]);
 
@@ -159,14 +159,14 @@ class AdminAuthTest extends TestCase
     {
         for ($i = 0; $i < 5; $i++) {
             $this->post('/admin/login', [
-                'email' => 'admin@himmatunayat.org',
+                'email' => 'admin@himatunayat.org',
                 'password' => 'wrong-pass',
             ]);
         }
 
         // 6th attempt must be throttled with HTTP 429 Too Many Requests
         $response = $this->post('/admin/login', [
-            'email' => 'admin@himmatunayat.org',
+            'email' => 'admin@himatunayat.org',
             'password' => 'wrong-pass',
         ]);
 
@@ -178,7 +178,7 @@ class AdminAuthTest extends TestCase
     {
         // Existing user
         $responseExisting = $this->post('/admin/forgot-password', [
-            'email' => 'admin@himmatunayat.org',
+            'email' => 'admin@himatunayat.org',
         ]);
         $responseExisting->assertSessionHas('status');
 
@@ -196,14 +196,14 @@ class AdminAuthTest extends TestCase
         for ($i = 1; $i <= 5; $i++) {
             $this->withHeader('X-Forwarded-For', "10.0.0.{$i}")
                 ->post('/admin/login', [
-                    'email' => 'admin@himmatunayat.org',
+                    'email' => 'admin@himatunayat.org',
                     'password' => 'wrong-pass',
                 ]);
         }
 
         $response = $this->withHeader('X-Forwarded-For', '10.0.0.99')
             ->post('/admin/login', [
-                'email' => 'admin@himmatunayat.org',
+                'email' => 'admin@himatunayat.org',
                 'password' => 'wrong-pass',
             ]);
 
@@ -224,7 +224,7 @@ class AdminAuthTest extends TestCase
             ->assertSessionHas('status');
 
         Notification::assertSentTo($admin, ResetPassword::class, function (ResetPassword $notification) {
-            $resetUrl = url(route('password.reset', ['token' => $notification->token, 'email' => 'admin@himmatunayat.org'], false));
+            $resetUrl = url(route('password.reset', ['token' => $notification->token, 'email' => 'admin@himatunayat.org'], false));
 
             return ! str_contains($resetUrl, 'evil.example');
         });

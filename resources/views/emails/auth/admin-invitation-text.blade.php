@@ -1,4 +1,4 @@
-YAYASAN HIMMATUN AYAT BANDUNG
+YAYASAN HIMATUN AYAT BANDUNG
 Undangan Administrator Baru
 ========================================
 
@@ -6,7 +6,7 @@ Status: Undangan Administrator
 
 Assalamu'alaikum Warahmatullahi Wabarakatuh, {{ $user->name }}
 
-Selamat bergabung di tim pengelola Yayasan Himmatun Ayat Bandung.
+Selamat bergabung di tim pengelola Yayasan Himatun Ayat Bandung.
 Akun Administrator Anda telah dibuatkan @if (filled($invitedByName))oleh {{ $invitedByName }} @endif untuk mengakses Sistem Informasi Pengelolaan Yayasan Terpadu.
 
 RINGKASAN AKUN ADMINISTRATOR
@@ -31,7 +31,7 @@ INFORMASI MASA BERLAKU & KEAMANAN
 Tautan undangan ini berlaku selama {{ $expireMinutes }} menit dan hanya dapat digunakan satu kali. Apabila Anda tidak merasa mengharapkan undangan ini, silakan abaikan email ini atau hubungi pengurus yayasan.
 
 Wassalamu'alaikum Warahmatullahi Wabarakatuh,
-Pengurus Yayasan Himmatun Ayat Bandung
+Pengurus Yayasan Himatun Ayat Bandung
 
 ----------------------------------------
 Sistem Informasi Pengelolaan Yayasan Terpadu

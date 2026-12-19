@@ -40,7 +40,7 @@ class AdminInvitationNotification extends Notification
         $expireMinutes = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
 
         return (new MailMessage)
-            ->subject('Undangan Administrator — Yayasan Himmatun Ayat Bandung')
+            ->subject('Undangan Administrator — Yayasan Himatun Ayat Bandung')
             ->view([
                 'html' => 'emails.auth.admin-invitation',
                 'text' => 'emails.auth.admin-invitation-text',

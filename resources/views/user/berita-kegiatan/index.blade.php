@@ -15,7 +15,7 @@
                 Berita dan <span class="text-brand-700">Kegiatan</span>
             </h1>
             <p class="mt-2 sm:mt-2.5 max-w-2xl text-xs sm:text-sm leading-relaxed text-muted-foreground-1">
-                Cerita kebaikan, penyaluran amanah, dan keseharian anak asuh Yayasan Himmatun Ayat Bandung.
+                Cerita kebaikan, penyaluran amanah, dan keseharian anak asuh Yayasan Himatun Ayat Bandung.
                 Ikuti setiap langkah kecil menuju masa depan yang lebih baik.
             </p>
         </div>
@@ -1060,7 +1060,7 @@
                         <svg class="size-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.41 1.56 1.56 2.41 3.63 2.41 5.83 0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31c-.82-1.31-1.26-2.83-1.26-4.38 0-4.54 3.7-8.24 8.24-8.24zm4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.07-.39-2.03-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.17-.48-.29z"/>
                         </svg>
-                        <span>Admin Himmatun Ayat Bandung</span>
+                        <span>Admin Himatun Ayat Bandung</span>
                     </a>
                 </div>
             </div>
@@ -1333,7 +1333,7 @@
                     const jenis = this.formData.jenisKegiatan.trim() || '-';
                     const tanggal = this.formData.tanggalLabel.trim() || '-';
 
-                    const message = 'Assalamualaikum wr. wb. / Halo Pengurus Yayasan Himmatun Ayat Bandung,\n\n'
+                    const message = 'Assalamualaikum wr. wb. / Halo Pengurus Yayasan Himatun Ayat Bandung,\n\n'
                         + 'Saya telah mengisi formulir pengajuan jadwal kegiatan melalui website resmi yayasan atas nama ' + nama
                         + ' untuk rencana kegiatan ' + jenis
                         + ' pada tanggal ' + tanggal + '.\n\n'
@@ -1686,16 +1686,16 @@
                             Ikuti Keseharian &amp; Live Story Adik-adik Asuh di Media Sosial
                         </h2>
                         <p class="mt-1.5 text-xs leading-relaxed text-brand-100/90 sm:text-[13px]">
-                            Saksikan langsung penyaluran doa dan kebaikan Anda melalui akun resmi Instagram Yayasan Himmatun Ayat Bandung.
+                            Saksikan langsung penyaluran doa dan kebaikan Anda melalui akun resmi Instagram Yayasan Himatun Ayat Bandung.
                         </p>
                     </div>
 
-                    <a href="https://instagram.com/himmatunayatbandung" target="_blank" rel="noopener noreferrer"
+                    <a href="https://instagram.com/himatunayatbilyatimibandung" target="_blank" rel="noopener noreferrer"
                        class="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-brand-50 px-4 sm:px-5 py-2.5 text-xs font-semibold text-brand-900 shadow-xs transition hover:bg-white sm:text-sm">
                         <svg class="size-4" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 0 1 1.772 1.153 4.902 4.902 0 0 1 1.153 1.772c.247.636.416 1.363.465 2.427.048 1.024.06 1.378.06 3.808s-.012 2.784-.06 3.808c-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 0 1-1.153 1.772 4.902 4.902 0 0 1-1.772 1.153c-.636.247-1.363.416-2.427.465-1.024.048-1.378.06-3.808.06s-2.784-.012-3.808-.06c-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 0 1-1.772-1.153 4.902 4.902 0 0 1-1.153-1.772c-.247-.636-.416-1.363-.465-2.427C2.013 15.1 2 14.745 2 12.315s.013-2.784.06-3.808c.049-1.064.218-1.791.465-2.427a4.902 4.902 0 0 1 1.153-1.772A4.902 4.902 0 0 1 5.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 12.315 2Zm0 1.802c-2.39 0-2.67.009-3.61.052-.87.04-1.343.185-1.658.308-.417.162-.715.355-1.028.668-.313.313-.506.611-.668 1.028-.123.315-.268.788-.308 1.658-.043.94-.052 1.22-.052 3.61s.009 2.67.052 3.61c.04.87.185 1.343.308 1.658.162.417.355.715.668 1.028.313.313.611.506 1.028.668.315.123.788.268 1.658.308.94.043 1.22.052 3.61.052s2.67-.009 3.61-.052c.87-.04 1.343-.185 1.658-.308.417-.162.715-.355 1.028-.668.313-.313.506-.611.668-1.028.123-.315.268-.788.308-1.658.043-.94.052-1.22.052-3.61s-.009-2.67-.052-3.61c-.04-.87-.185-1.343-.308-1.658a2.757 2.757 0 0 0-.668-1.028 2.757 2.757 0 0 0-1.028-.668c-.315-.123-.788-.268-1.658-.308-.94-.043-1.22-.052-3.61-.052Zm0 3.064a5.449 5.449 0 1 1 0 10.898 5.449 5.449 0 0 1 0-10.898Zm0 1.802a3.647 3.647 0 1 0 0 7.294 3.647 3.647 0 0 0 0-7.294Zm5.66-3.203a1.273 1.273 0 1 1 0 2.546 1.273 1.273 0 0 1 0-2.546Z"/>
                         </svg>
-                        <span>@himmatunayatbandung</span>
+                        <span>@himatunayatbilyatimibandung</span>
                     </a>
                 </div>
             </div>

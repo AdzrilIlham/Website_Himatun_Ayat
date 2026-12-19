@@ -282,7 +282,7 @@ php artisan db:seed
 ```
 
 Seeder `DummyDataSeeder` akan membuat:
-- 2 akun admin: `admin@himmatunayat.org` dan `operator@himmatunayat.org` (password: `password`).
+- 2 akun admin: `admin@himatunayat.org` dan `operator@himatunayat.org` (password: `password`).
 - 14 kampanye (8 aktif, 3 selesai, 3 draft), termasuk 2 kampanye yang mendekati tenggat.
 - 80 data anak asuh dengan variasi jenjang, status, dan foto avatar.
 - 120 donasi (94 terverifikasi, 18 menunggu verifikasi, 8 ditolak) beserta perhitungan dana kampanye.

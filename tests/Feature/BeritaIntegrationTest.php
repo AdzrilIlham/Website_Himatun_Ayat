@@ -131,7 +131,11 @@ class BeritaIntegrationTest extends TestCase
             'tipe' => 'kegiatan', 'terjadwal_di_kalender' => true, 'tanggal' => today()->subMonths(2),
         ]);
 
-        $this->get(route('berita-kegiatan.index'))->assertOk()->assertViewHas('featured', null);
+        $this->get(route('berita-kegiatan.index'))
+            ->assertOk()
+            ->assertViewHas('featured', null)
+            ->assertViewHas('calendarEvents', fn ($events) => $events->isEmpty())
+            ->assertDontSee('HIMA RPL UPI Cibiru');
 
         $this->assertModelExists($event);
         $this->assertDatabaseCount('berita_kegiatans', 1);

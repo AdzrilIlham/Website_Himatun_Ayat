@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Dashboard - Admin Panel Himmatun Ayat')
+@section('title', 'Dashboard - Admin Panel Himatun Ayat')
 @section('breadcrumb', 'Dashboard')
 
 @section('content')

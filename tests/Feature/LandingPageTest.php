@@ -18,9 +18,9 @@ class LandingPageTest extends TestCase
     {
         $this->travelTo('2026-11-23 09:00:00');
 
-        $aktifCampaigns = collect(range(1, 5))->map(fn(int $index): Kampanye => $this->createKampanye([
-            'judul' => 'Program Aktif ' . $index,
-            'slug' => 'program-aktif-' . $index,
+        $aktifCampaigns = collect(range(1, 5))->map(fn (int $index): Kampanye => $this->createKampanye([
+            'judul' => 'Program Aktif '.$index,
+            'slug' => 'program-aktif-'.$index,
             'status' => 'aktif',
         ]));
 
@@ -70,7 +70,7 @@ class LandingPageTest extends TestCase
 
         foreach (range(1, 3) as $index) {
             AnakAsuh::create([
-                'nama_lengkap' => 'Santri Aktif ' . $index,
+                'nama_lengkap' => 'Santri Aktif '.$index,
                 'jenis_kelamin' => $index % 2 === 0 ? 'P' : 'L',
                 'status_asuhan' => 'Aktif',
             ]);
@@ -214,8 +214,8 @@ class LandingPageTest extends TestCase
 
     public function test_landing_page_shows_latest_four_published_news_with_their_own_links(): void
     {
-        $terbaru = collect(range(0, 4))->map(fn(int $index): BeritaKegiatan => BeritaKegiatan::factory()->create([
-            'judul' => 'Kabar Nomor ' . $index,
+        $terbaru = collect(range(0, 4))->map(fn (int $index): BeritaKegiatan => BeritaKegiatan::factory()->create([
+            'judul' => 'Kabar Nomor '.$index,
             'tanggal' => today()->subDays($index),
         ]));
 
@@ -430,15 +430,71 @@ class LandingPageTest extends TestCase
 
     public function test_landing_page_handles_empty_data_without_errors(): void
     {
-        $this->get(route('home'))
+        $response = $this->get(route('home'))
             ->assertOk()
             ->assertSee('Belum ada kabar terbaru')
+            ->assertSee('Belum ada agenda kegiatan terjadwal')
+            ->assertSee('Belum Ada Data')
+            ->assertSee('Belum ada data alokasi penyaluran dana terverifikasi.')
             ->assertDontSee('Paket Donasi Cepat Terarah')
+            ->assertDontSee('Ruang Belajar Cikutra')
+            ->assertDontSee('Contoh data')
             ->assertSee('data-impact-stat="total-dana">Rp 0</h3>', false)
             ->assertSee('data-impact-stat="anak-asuh">0</h3>', false)
             ->assertSee('data-impact-stat="program-aktif">0</h3>', false)
             ->assertDontSee('Rp. 400 Juta+')
             ->assertDontSee('250+');
+
+        $this->assertCount(0, $response->viewData('kegiatanMendatang'));
+        $this->assertSame([
+            'badge' => 'Belum Ada Data',
+            'center_label' => '0%',
+            'items' => [],
+        ], $response->viewData('alokasiDana'));
+    }
+
+    public function test_landing_page_alokasi_dana_shows_real_percentages_with_fewer_than_four_categories(): void
+    {
+        $pendidikan = $this->createKampanye([
+            'judul' => 'Program Pendidikan',
+            'slug' => 'program-pendidikan',
+            'kategori' => 'Pendidikan & Tahfidz',
+        ]);
+        $kemanusiaan = $this->createKampanye([
+            'judul' => 'Program Kemanusiaan',
+            'slug' => 'program-kemanusiaan',
+            'kategori' => 'Kemanusiaan',
+        ]);
+
+        Donasi::create([
+            'kampanye_id' => $pendidikan->id,
+            'nama_donatur' => 'Donatur A',
+            'nominal' => 750000,
+            'metode_pembayaran' => 'QRIS',
+            'status' => 'verified',
+        ]);
+        Donasi::create([
+            'kampanye_id' => $kemanusiaan->id,
+            'nama_donatur' => 'Donatur B',
+            'nominal' => 250000,
+            'metode_pembayaran' => 'Transfer Bank (BSI)',
+            'status' => 'verified',
+        ]);
+
+        $response = $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Data Terverifikasi')
+            ->assertDontSee('Contoh data')
+            ->assertDontSee('Operasional Amil');
+
+        $alokasi = $response->viewData('alokasiDana');
+        $this->assertSame('Data Terverifikasi', $alokasi['badge']);
+        $this->assertSame('100%', $alokasi['center_label']);
+        $this->assertCount(2, $alokasi['items']);
+        $this->assertSame('Pendidikan & Tahfidz', $alokasi['items'][0]['label']);
+        $this->assertSame('75%', $alokasi['items'][0]['percentage_label']);
+        $this->assertSame('Kemanusiaan', $alokasi['items'][1]['label']);
+        $this->assertSame('25%', $alokasi['items'][1]['percentage_label']);
     }
 
     public function test_download_laporan_pdf_returns_pdf_and_groups_by_campaign_with_totals(): void
@@ -528,6 +584,9 @@ class LandingPageTest extends TestCase
         $this->assertStringContainsString('TOTAL KESELURUHAN:', $html);
         $this->assertStringContainsString('3 Transaksi', $html);
         $this->assertStringContainsString('Rp450.000', $html);
+        $this->assertStringContainsString('085862033063', $html);
+        $this->assertStringNotContainsString('+62 812-2334-455', $html);
+        $this->assertStringNotContainsString('admin@himatunayat.org', $html);
         $this->assertStringNotContainsString('Donatur Pending', $html);
     }
 

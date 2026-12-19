@@ -38,7 +38,7 @@
 
                         <h1 class="text-4xl xl:text-[3.25rem] font-extrabold text-slate-900 leading-[1.12] tracking-tight"
                             data-hero-heading>
-                            Profil Lembaga &amp; Legalitas Hukum Resmi Yayasan Himmatun Ayat Bandung
+                            Profil Lembaga &amp; Legalitas Hukum Resmi Yayasan Himatun Ayat Bandung
                         </h1>
 
                         <p class="text-base text-slate-600 leading-relaxed font-normal max-w-xl"
@@ -82,7 +82,7 @@
                             <div class="relative bg-slate-50/80 px-8 py-10 flex items-center justify-center"
                                 style="background-image: radial-gradient(rgba(45, 106, 79, 0.12) 1px, transparent 1px); background-size: 20px 20px;">
                                 <div class="relative cursor-pointer" data-3d-hero-target data-tilt-3d data-tilt-max="12" data-tilt-scale="1.04">
-                                    <img src="{{ asset('images/logo-himmatun-ayat.avif') }}" alt="Logo Resmi Yayasan Himmatun Ayat"
+                                    <img src="{{ asset('images/logo-himmatun-ayat.avif') }}" alt="Logo Resmi Yayasan Himatun Ayat"
                                         class="w-72 xl:w-80 max-w-full h-auto object-contain drop-shadow-md"
                                         data-tilt-layer="20">
                                 </div>
@@ -92,7 +92,7 @@
                             <div class="bg-brand-900 px-6 py-4 flex items-center justify-between gap-4">
                                 <div>
                                     <p class="text-sm font-bold text-white tracking-tight leading-snug">
-                                        Yayasan Himmatun Ayat Bandung
+                                        Yayasan Himatun Ayat Bandung
                                     </p>
                                     <p class="text-xs text-brand-200 mt-0.5 tabular">
                                         Akta Notaris No. 01 &bull; Kemenkumham RI
@@ -156,7 +156,7 @@
                         </h2>
 
                         <p class="text-sm text-slate-600 leading-relaxed font-normal">
-                            Yayasan Himmatun Ayat Bandung didirikan atas dasar keprihatinan mendalam terhadap nasib
+                            Yayasan Himatun Ayat Bandung didirikan atas dasar keprihatinan mendalam terhadap nasib
                             anak-anak yatim dan dhuafa di wilayah Bandung Raya yang terancam putus sekolah serta kehilangan
                             figur pembimbing karakter. Berdiri secara resmi pada tahun 2005, yayasan berkomitmen menyediakan
                             ekosistem pengasuhan berbasis kekeluargaan (<em>family-based care</em>).
@@ -242,7 +242,7 @@
                                     Pak Yusuf
                                 </h4>
                                 <p class="text-xs text-brand-200 font-medium mt-0.5">
-                                    Ketua Yayasan Himmatun Ayat Bandung
+                                    Ketua Yayasan Himatun Ayat Bandung
                                 </p>
                             </div>
 
@@ -311,7 +311,7 @@
 
                     <h2
                         class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight uppercase">
-                        Struktur Organisasi Yayasan Himmatun Ayat Bandung
+                        Struktur Organisasi Yayasan Himatun Ayat Bandung
                     </h2>
 
                     <div class="inline-flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -663,7 +663,7 @@
                     </h2>
 
                     <p class="text-sm text-slate-600 leading-relaxed font-normal">
-                        Yayasan Himmatun Ayat Bandung beroperasi penuh di bawah payung hukum Republik Indonesia dan diaudit
+                        Yayasan Himatun Ayat Bandung beroperasi penuh di bawah payung hukum Republik Indonesia dan diaudit
                         secara berkala oleh kementerian terkait guna menjamin transparansi serta kepatuhan syariah yang
                         mutlak.
                     </p>

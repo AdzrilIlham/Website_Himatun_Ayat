@@ -27,19 +27,19 @@ class AuthEmailsTest extends TestCase
 
         $response = $this->actingAs($inviter)->post(route('admin.users.store'), [
             'name' => 'Siti Aminah',
-            'email' => 'siti@himmatunayat.org',
+            'email' => 'siti@himatunayat.org',
         ]);
 
         $response->assertRedirect(route('admin.users.index'));
 
-        $invitee = User::where('email', 'siti@himmatunayat.org')->firstOrFail();
+        $invitee = User::where('email', 'siti@himatunayat.org')->firstOrFail();
 
         Notification::assertSentTo($invitee, AdminInvitationNotification::class, function (AdminInvitationNotification $notification) use ($invitee): bool {
             $mailMessage = $notification->toMail($invitee);
 
             $this->assertInstanceOf(MailMessage::class, $mailMessage);
             $this->assertNull($mailMessage->markdown);
-            $this->assertSame('Undangan Administrator — Yayasan Himmatun Ayat Bandung', $mailMessage->subject);
+            $this->assertSame('Undangan Administrator — Yayasan Himatun Ayat Bandung', $mailMessage->subject);
             $this->assertIsArray($mailMessage->view);
             $this->assertSame('emails.auth.admin-invitation', $mailMessage->view['html']);
             $this->assertSame('emails.auth.admin-invitation-text', $mailMessage->view['text']);
@@ -51,7 +51,7 @@ class AuthEmailsTest extends TestCase
             $this->assertStringContainsString('Undangan Administrator', $html);
             $this->assertStringContainsString('Siti Aminah', $html);
             $this->assertStringContainsString('Ahmad Pengurus', $html);
-            $this->assertStringContainsString('siti@himmatunayat.org', $html);
+            $this->assertStringContainsString('siti@himatunayat.org', $html);
             $this->assertStringContainsString('Setel Password &amp; Aktifkan Akun', $html);
             $this->assertStringContainsString(e((string) $mailMessage->viewData['actionUrl']), $html);
             $this->assertStringContainsString((string) $mailMessage->viewData['actionUrl'], $text);
@@ -67,7 +67,7 @@ class AuthEmailsTest extends TestCase
 
         $admin = User::factory()->create([
             'name' => 'Budi Santoso',
-            'email' => 'budi@himmatunayat.org',
+            'email' => 'budi@himatunayat.org',
         ]);
 
         $this->post('/admin/forgot-password', [
@@ -79,7 +79,7 @@ class AuthEmailsTest extends TestCase
 
             $this->assertInstanceOf(MailMessage::class, $mailMessage);
             $this->assertNull($mailMessage->markdown);
-            $this->assertSame('Atur Ulang Password — Yayasan Himmatun Ayat Bandung', $mailMessage->subject);
+            $this->assertSame('Atur Ulang Password — Yayasan Himatun Ayat Bandung', $mailMessage->subject);
             $this->assertIsArray($mailMessage->view);
             $this->assertSame('emails.auth.reset-password', $mailMessage->view['html']);
             $this->assertSame('emails.auth.reset-password-text', $mailMessage->view['text']);
@@ -89,7 +89,7 @@ class AuthEmailsTest extends TestCase
 
             $this->assertBrandElementsPresent($html, $text);
             $this->assertStringContainsString('Budi Santoso', $html);
-            $this->assertStringContainsString('budi@himmatunayat.org', $html);
+            $this->assertStringContainsString('budi@himatunayat.org', $html);
             $this->assertStringContainsString('Atur Ulang Password', $html);
             $this->assertStringContainsString('60 menit', $html);
             $this->assertStringContainsString(e((string) $mailMessage->viewData['actionUrl']), $html);
@@ -106,7 +106,7 @@ class AuthEmailsTest extends TestCase
 
         $admin = User::factory()->unverified()->create([
             'name' => 'Dewi Lestari',
-            'email' => 'dewi@himmatunayat.org',
+            'email' => 'dewi@himatunayat.org',
         ]);
 
         $this->actingAs($admin)
@@ -118,7 +118,7 @@ class AuthEmailsTest extends TestCase
 
             $this->assertInstanceOf(MailMessage::class, $mailMessage);
             $this->assertNull($mailMessage->markdown);
-            $this->assertSame('Verifikasi Alamat Email — Yayasan Himmatun Ayat Bandung', $mailMessage->subject);
+            $this->assertSame('Verifikasi Alamat Email — Yayasan Himatun Ayat Bandung', $mailMessage->subject);
             $this->assertIsArray($mailMessage->view);
             $this->assertSame('emails.auth.verify-email', $mailMessage->view['html']);
             $this->assertSame('emails.auth.verify-email-text', $mailMessage->view['text']);
@@ -128,7 +128,7 @@ class AuthEmailsTest extends TestCase
 
             $this->assertBrandElementsPresent($html, $text);
             $this->assertStringContainsString('Dewi Lestari', $html);
-            $this->assertStringContainsString('dewi@himmatunayat.org', $html);
+            $this->assertStringContainsString('dewi@himatunayat.org', $html);
             $this->assertStringContainsString('Verifikasi Alamat Email', $html);
             $this->assertStringContainsString(e((string) $mailMessage->viewData['actionUrl']), $html);
             $this->assertStringContainsString((string) $mailMessage->viewData['actionUrl'], $text);
@@ -142,7 +142,7 @@ class AuthEmailsTest extends TestCase
     {
         $admin = User::factory()->create([
             'name' => 'Hasanuddin',
-            'email' => 'hasan@himmatunayat.org',
+            'email' => 'hasan@himatunayat.org',
         ]);
 
         $notification = new EmailOtpNotification('482910', 'verifikasi login dari perangkat baru');
@@ -150,7 +150,7 @@ class AuthEmailsTest extends TestCase
 
         $this->assertInstanceOf(MailMessage::class, $mailMessage);
         $this->assertNull($mailMessage->markdown);
-        $this->assertSame('Kode Keamanan OTP — Yayasan Himmatun Ayat Bandung', $mailMessage->subject);
+        $this->assertSame('Kode Keamanan OTP — Yayasan Himatun Ayat Bandung', $mailMessage->subject);
         $this->assertIsArray($mailMessage->view);
         $this->assertSame('emails.auth.email-otp', $mailMessage->view['html']);
         $this->assertSame('emails.auth.email-otp-text', $mailMessage->view['text']);
@@ -160,7 +160,7 @@ class AuthEmailsTest extends TestCase
 
         $this->assertBrandElementsPresent($html, $text);
         $this->assertStringContainsString('Hasanuddin', $html);
-        $this->assertStringContainsString('hasan@himmatunayat.org', $html);
+        $this->assertStringContainsString('hasan@himatunayat.org', $html);
         $this->assertStringContainsString('482910', $html);
         $this->assertStringContainsString('verifikasi login dari perangkat baru', $html);
         $this->assertStringContainsString(EmailOtpService::EXPIRY_MINUTES.' menit', $html);
@@ -175,9 +175,9 @@ class AuthEmailsTest extends TestCase
         $this->assertStringContainsString('#2D6A4F', $html);
         $this->assertStringContainsString('https://res.cloudinary.com/rjsox00n/image/upload/logo-himmatun-ayat.png', $html);
         $this->assertStringContainsString('Jalan Cibiru Indah VII', $html);
-        $this->assertStringContainsString('Yayasan Himmatun Ayat Bandung', $html);
+        $this->assertStringContainsString('Yayasan Himatun Ayat Bandung', $html);
         $this->assertStringContainsString('Jalan Cibiru Indah VII', $text);
-        $this->assertStringContainsString('YAYASAN HIMMATUN AYAT BANDUNG', $text);
+        $this->assertStringContainsString('YAYASAN HIMATUN AYAT BANDUNG', $text);
     }
 
     private function assertNoDefaultEnglishLaravelCopy(string $html, string $text): void

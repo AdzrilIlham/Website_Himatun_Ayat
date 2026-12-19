@@ -306,67 +306,6 @@ class LaporanEksporController extends Controller
             ['key' => 'tanggal', 'label' => 'Tanggal Bergabung', 'width' => 'min-w-[140px]'],
         ];
 
-        // Jika database belum diisi data (misal saat fresh test), sediakan sample mockup yang konsisten dengan slicing
-        if (AnakAsuh::count() === 0) {
-            $stats = [
-                'total' => '128',
-                'aktif_pendidikan' => '112',
-                'aktif_pendidikan_persen' => '87,5%',
-                'aktif_asrama' => '98',
-                'aktif_asrama_persen' => '76,6%',
-                'perlu_perhatian' => '16',
-                'perlu_perhatian_persen' => '12,5%',
-                'cards' => [
-                    [
-                        'title' => 'Total Anak Asuh',
-                        'value' => '128',
-                        'sub' => 'Data sesuai filter',
-                        'type' => 'total',
-                    ],
-                    [
-                        'title' => 'Aktif Pendidikan',
-                        'value' => '112',
-                        'sub' => '87,5% dari total',
-                        'type' => 'pendidikan',
-                    ],
-                    [
-                        'title' => 'Aktif di Asrama',
-                        'value' => '98',
-                        'sub' => '76,6% dari total',
-                        'type' => 'asrama',
-                    ],
-                    [
-                        'title' => 'Perlu Perhatian',
-                        'value' => '16',
-                        'sub' => '12,5% dari total',
-                        'type' => 'perhatian',
-                    ],
-                ],
-            ];
-
-            $sampleRows = [
-                ['no' => '001', 'id_anak' => 'AA-0021', 'nama' => 'Nur Aisyah', 'kategori' => 'Pendidikan', 'status' => 'Aktif', 'tanggal' => '12 Sep 2025', 'nilai_utama' => '12 Sep 2025', 'nilai_sub' => null],
-                ['no' => '002', 'id_anak' => 'AA-0022', 'nama' => 'Muhammad Rizki', 'kategori' => 'Yatim', 'status' => 'Aktif', 'tanggal' => '10 Sep 2025', 'nilai_utama' => '10 Sep 2025', 'nilai_sub' => null],
-                ['no' => '003', 'id_anak' => 'AA-0023', 'nama' => 'Siti Rahma', 'kategori' => 'Pendidikan', 'status' => 'Perlu Pembaruan', 'tanggal' => '08 Sep 2025', 'nilai_utama' => '08 Sep 2025', 'nilai_sub' => null],
-                ['no' => '004', 'id_anak' => 'AA-0024', 'nama' => 'Ahmad Fauzan', 'kategori' => 'Yatim', 'status' => 'Aktif', 'tanggal' => '05 Sep 2025', 'nilai_utama' => '05 Sep 2025', 'nilai_sub' => null],
-                ['no' => '005', 'id_anak' => 'AA-0025', 'nama' => 'Fadli Ramadhan', 'kategori' => 'Pendidikan', 'status' => 'Aktif', 'tanggal' => '01 Sep 2025', 'nilai_utama' => '01 Sep 2025', 'nilai_sub' => null],
-            ];
-
-            return [
-                'stats' => $stats,
-                'columns' => $columns,
-                'previewData' => $sampleRows,
-                'pagination' => [
-                    'current_page' => 1,
-                    'last_page' => 26,
-                    'total' => 128,
-                    'from' => 1,
-                    'to' => 5,
-                    'per_page' => 5,
-                ],
-            ];
-        }
-
         // Query database nyata
         $baseQuery = AnakAsuh::query();
         if ($bulanNum) {

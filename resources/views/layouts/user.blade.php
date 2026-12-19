@@ -1,13 +1,13 @@
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<html lang="id" class="scroll-smooth">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Yayasan Himatun Ayat - Mengukir Senyum dan Masa Depan Anak Yatim' }}</title>
+    <x-seo-head :seo="$seo ?? null" :title="$title ?? null" />
     <x-favicon />
 
     @if (file_exists(public_path('images/logo-himmatun-ayat.avif')))
@@ -60,12 +60,12 @@
             <a href="{{ route('home') }}"
                 class="flex items-center gap-2 group -ml-3 sm:-ml-4 pl-2 pr-4 py-1.5 rounded-full bg-white/70 border border-white/60 shadow-2xs hover:bg-white transition">
                 @if (file_exists(public_path('images/logo-himmatun-ayat.avif')))
-                    <img src="{{ asset('images/logo-himmatun-ayat.avif') }}" alt="Logo Himatun"
+                    <img src="{{ asset('images/logo-himmatun-ayat.avif') }}" alt="Logo Himatun Ayat"
                         class="w-8 h-8 object-contain" width="32" height="32" fetchpriority="high" decoding="async">
                 @endif
                 <span
                     class="font-bold text-base sm:text-lg tracking-tight text-brand-900 group-hover:text-brand-700 transition">
-                    Yayasan Himatun
+                    Yayasan Himatun Ayat
                 </span>
             </a>
 

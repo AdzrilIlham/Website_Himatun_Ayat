@@ -8,6 +8,7 @@ use App\Models\Kampanye;
 use App\Services\CloudinaryImageService;
 use App\Services\QrisDinamisService;
 use App\Services\RealtimeVersionService;
+use App\Services\SeoService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -567,7 +568,7 @@ class KampanyeDonasi extends Component
             ."• Metode: {$this->metodePembayaran}\n\n"
             .'Semoga berkah dan bermanfaat bagi adik-adik santri. Terima kasih.';
 
-        $whatsappAdmin = config('app.whatsapp_admin', '6283157371088');
+        $whatsappAdmin = config('app.whatsapp_admin', '6285862033063');
 
         return 'https://wa.me/'.$whatsappAdmin.'?text='.urlencode($text);
     }
@@ -595,7 +596,14 @@ class KampanyeDonasi extends Component
             ->get();
 
         $versions = app(RealtimeVersionService::class);
+        $seo = app(SeoService::class);
         $scopes = ['donasi', 'kampanye'];
+        $title = $selectedKampanye
+            ? $selectedKampanye->judul.' — Donasi Yayasan Himatun Ayat Bandung'
+            : 'Program Donasi & Kampanye Kebaikan - Yayasan Himatun Ayat Bandung';
+        $description = $selectedKampanye && filled($selectedKampanye->deskripsi)
+            ? $selectedKampanye->deskripsi
+            : 'Salurkan donasi terbaik Anda untuk anak yatim, piatu, dan dhuafa di Yayasan Himatun Ayat Bandung melalui QRIS Dinamis atau Transfer Bank BSI secara aman dan transparan.';
 
         return view('user.kampanye-donasi.kampanye-donasi', [
             'kampanyeList' => $kampanyeList,
@@ -608,6 +616,22 @@ class KampanyeDonasi extends Component
                 'page' => 'kampanye',
                 'intervalMs' => 2000,
             ],
+        ])->layoutData([
+            'title' => $title,
+            'seo' => $seo->make([
+                'title' => $title,
+                'description' => $description,
+                'canonical' => '/kampanye',
+                'image' => $selectedKampanye?->banner_url,
+                'schemas' => [
+                    $seo->campaignListSchema($kampanyeList, '/kampanye'),
+                    $seo->breadcrumbSchema([
+                        ['name' => 'Beranda', 'url' => '/'],
+                        ['name' => 'Program Donasi', 'url' => '/kampanye'],
+                    ]),
+                    $seo->faqSchema(),
+                ],
+            ]),
         ]);
     }
 }

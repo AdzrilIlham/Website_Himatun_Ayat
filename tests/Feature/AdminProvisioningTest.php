@@ -21,14 +21,14 @@ class AdminProvisioningTest extends TestCase
         // Run Artisan command admin:create-initial with interactive prompt responses
         $this->artisan('admin:create-initial')
             ->expectsQuestion('Nama Lengkap Administrator', 'Ahmad Fauzi')
-            ->expectsQuestion('Alamat Email', 'ahmad@himmatunayat.org')
+            ->expectsQuestion('Alamat Email', 'ahmad@himatunayat.org')
             ->expectsQuestion('Password Administrator (minimal 8 karakter)', 'Secret12345')
             ->expectsQuestion('Konfirmasi Password', 'Secret12345')
             ->assertExitCode(0);
 
         $this->assertDatabaseHas('users', [
             'name' => 'Ahmad Fauzi',
-            'email' => 'ahmad@himmatunayat.org',
+            'email' => 'ahmad@himatunayat.org',
             'role' => 'admin',
             'email_verified_at' => null, // Must verify before accessing dashboard
         ]);
@@ -39,7 +39,7 @@ class AdminProvisioningTest extends TestCase
         // Seed first admin
         $admin = User::create([
             'name' => 'Admin Utama',
-            'email' => 'admin@himmatunayat.org',
+            'email' => 'admin@himatunayat.org',
             'password' => Hash::make('password123'),
         ]);
         $admin->forceFill(['role' => 'admin'])->save();
@@ -57,7 +57,7 @@ class AdminProvisioningTest extends TestCase
 
         $admin = User::create([
             'name' => 'Admin Utama',
-            'email' => 'admin@himmatunayat.org',
+            'email' => 'admin@himatunayat.org',
             'password' => Hash::make('password123'),
         ]);
         $admin->forceFill([
@@ -67,20 +67,20 @@ class AdminProvisioningTest extends TestCase
 
         $response = $this->actingAs($admin)->post(route('admin.users.store'), [
             'name' => 'Admin Baru',
-            'email' => 'baru@himmatunayat.org',
+            'email' => 'baru@himatunayat.org',
         ]);
 
         $response->assertRedirect(route('admin.users.index'));
 
         $this->assertDatabaseHas('users', [
             'name' => 'Admin Baru',
-            'email' => 'baru@himmatunayat.org',
+            'email' => 'baru@himatunayat.org',
             'role' => 'admin',
             'email_verified_at' => null,
         ]);
 
         // Invitation notification was sent
-        $newAdmin = User::where('email', 'baru@himmatunayat.org')->first();
+        $newAdmin = User::where('email', 'baru@himatunayat.org')->first();
         Notification::assertSentTo(
             $newAdmin,
             AdminInvitationNotification::class
@@ -296,7 +296,7 @@ class AdminProvisioningTest extends TestCase
     {
         $unverifiedAdmin = User::create([
             'name' => 'Unverified Admin',
-            'email' => 'unverified@himmatunayat.org',
+            'email' => 'unverified@himatunayat.org',
             'password' => Hash::make('password123'),
         ]);
         $unverifiedAdmin->forceFill([

@@ -230,17 +230,9 @@ class KelolaDonasiController extends Controller
     }
 
     /**
-     * Verify a donation (alias for terima).
+     * Verify / accept a donation.
      */
     public function verifikasi(Donasi $donasi): RedirectResponse
-    {
-        return $this->terima($donasi);
-    }
-
-    /**
-     * Accept / Verify a donation.
-     */
-    public function terima(Donasi $donasi): RedirectResponse
     {
         DB::transaction(function () use ($donasi) {
             $locked = Donasi::lockForUpdate()->findOrFail($donasi->id);
@@ -330,7 +322,7 @@ class KelolaDonasiController extends Controller
      */
     public function export(Request $request): BinaryFileResponse
     {
-        $filename = 'data-kelola-donasi-himmatun-ayat-'.now()->format('Ymd-His').'.xlsx';
+        $filename = 'data-kelola-donasi-himatun-ayat-'.now()->format('Ymd-His').'.xlsx';
 
         return Excel::download(new DonasiExport, $filename);
     }
@@ -346,7 +338,7 @@ class KelolaDonasiController extends Controller
         $pdf = Pdf::loadView('admin.laporan.pdf-keuangan-zis', $keuangan);
         $pdf->setPaper('a4', 'portrait');
 
-        $filename = 'laporan-keuangan-zis-himmatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.pdf';
+        $filename = 'laporan-keuangan-zis-himatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.pdf';
 
         return $isInline ? $pdf->stream($filename) : $pdf->download($filename);
     }
@@ -357,7 +349,7 @@ class KelolaDonasiController extends Controller
     public function exportKeuanganExcel(): BinaryFileResponse
     {
         $keuangan = $this->laporanService->getRingkasanKeuanganZis();
-        $filename = 'laporan-keuangan-zis-himmatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.xlsx';
+        $filename = 'laporan-keuangan-zis-himatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.xlsx';
 
         return Excel::download(new KeuanganZisExport($keuangan), $filename);
     }

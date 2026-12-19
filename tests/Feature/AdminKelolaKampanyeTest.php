@@ -203,11 +203,11 @@ class AdminKelolaKampanyeTest extends TestCase
 
     public function test_kelola_kampanye_kabar_penyaluran_metric_uses_berita_kegiatan(): void
     {
-        // Fallback default is at least 24
+        // Tanpa berita tayang, metrik harus bernilai 0 (bukan angka mockup)
         $response = $this->get('/admin/kelola-kampanye');
         $response->assertStatus(200);
         $metrics = $response->viewData('metrics');
-        $this->assertEquals(24, $metrics['kabar_penyaluran']);
+        $this->assertEquals(0, $metrics['kabar_penyaluran']);
 
         // Create 26 published BeritaKegiatan
         for ($i = 1; $i <= 26; $i++) {

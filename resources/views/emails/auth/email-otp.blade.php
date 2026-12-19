@@ -1,6 +1,6 @@
 @extends('emails.layouts.auth')
 
-@section('title', 'Kode Keamanan OTP — Yayasan Himmatun Ayat Bandung')
+@section('title', 'Kode Keamanan OTP — Yayasan Himatun Ayat Bandung')
 @section('preheader', 'Gunakan kode OTP 6-digit untuk menyelesaikan proses verifikasi keamanan akun Administrator Anda.')
 @section('header_subtitle', 'Verifikasi Keamanan Perangkat')
 @section('badge', 'Kode Keamanan OTP')

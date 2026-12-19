@@ -1,4 +1,4 @@
-YAYASAN HIMMATUN AYAT BANDUNG
+YAYASAN HIMATUN AYAT BANDUNG
 Pengaturan Ulang Password
 ========================================
 
@@ -15,7 +15,7 @@ MASA BERLAKU & KEAMANAN AKUN
 Tautan atur ulang password ini hanya berlaku selama {{ $expireMinutes }} menit dan bersifat sekali pakai. Setelah password berhasil diperbarui, seluruh sesi aktif di perangkat lain akan otomatis dicabut. Jika Anda tidak mengajukan permintaan ini, abaikan email ini dan akun Anda tetap aman.
 
 Wassalamu'alaikum Warahmatullahi Wabarakatuh,
-Pengurus Yayasan Himmatun Ayat Bandung
+Pengurus Yayasan Himatun Ayat Bandung
 
 ----------------------------------------
 Sistem Informasi Pengelolaan Yayasan Terpadu

@@ -15,9 +15,14 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            DummyDataSeeder::class,
-            BeritaKegiatanSeeder::class,
             SertifikatSeeder::class,
         ]);
+
+        if (app()->environment('local', 'testing')) {
+            $this->call([
+                DummyDataSeeder::class,
+                BeritaKegiatanSeeder::class,
+            ]);
+        }
     }
 }

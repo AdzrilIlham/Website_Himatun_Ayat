@@ -26,6 +26,10 @@ class DummyDataSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            return;
+        }
+
         $this->seedAdmin();
         $kampanye = $this->seedKampanye();
         $this->seedAnakAsuh();

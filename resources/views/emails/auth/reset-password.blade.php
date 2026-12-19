@@ -1,7 +1,7 @@
 @extends('emails.layouts.auth')
 
-@section('title', 'Atur Ulang Password — Yayasan Himmatun Ayat Bandung')
-@section('preheader', 'Kami menerima permintaan untuk mengatur ulang password akun Administrator Yayasan Himmatun Ayat Bandung Anda.')
+@section('title', 'Atur Ulang Password — Yayasan Himatun Ayat Bandung')
+@section('preheader', 'Kami menerima permintaan untuk mengatur ulang password akun Administrator Yayasan Himatun Ayat Bandung Anda.')
 @section('header_subtitle', 'Pengaturan Ulang Password')
 @section('badge', 'Keamanan Akun')
 

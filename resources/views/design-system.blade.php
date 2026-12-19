@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Design System — Himmatun Ayat</title>
+    <title>Design System — Himatun Ayat</title>
     <x-favicon />
 
     <!-- Fonts -->
@@ -44,7 +44,7 @@
                 </div>
                 <div>
                     <p class="text-2xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-300">Design System</p>
-                    <h1 class="text-lg font-bold leading-tight text-brand-900 dark:text-brand-200">Himmatun Ayat</h1>
+                    <h1 class="text-lg font-bold leading-tight text-brand-900 dark:text-brand-200">Himatun Ayat</h1>
                 </div>
             </div>
 
@@ -274,7 +274,7 @@
         </section>
 
         <footer class="border-t border-border pt-6 text-center text-xs text-muted-foreground">
-            Design system Himmatun Ayat · <a href="/" class="font-semibold text-brand-700 dark:text-brand-300 hover:underline">Kembali ke aplikasi</a>
+            Design system Himatun Ayat · <a href="/" class="font-semibold text-brand-700 dark:text-brand-300 hover:underline">Kembali ke aplikasi</a>
         </footer>
     </main>
 </body>

@@ -5,8 +5,6 @@ namespace App\Providers;
 use App\Actions\Fortify\RecordAuthenticatedLogin;
 use App\Actions\Fortify\RedirectIfEmailOtpRequired;
 use App\Actions\Fortify\ResetUserPassword;
-use App\Actions\Fortify\UpdateUserPassword;
-use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Responses\GenericFailedPasswordResetLinkRequestResponse;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -44,8 +42,6 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
-        Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
         // Configure default password policy (minimum 8 characters)
@@ -79,7 +75,7 @@ class FortifyServiceProvider extends ServiceProvider
             ]);
         });
 
-        // Customize authentication email templates to match Yayasan Himmatun Ayat design system
+        // Customize authentication email templates to match Yayasan Himatun Ayat design system
         ResetPassword::toMailUsing(function (mixed $notifiable, #[\SensitiveParameter] string $token): MailMessage {
             $actionUrl = url(route('password.reset', [
                 'token' => $token,
@@ -88,7 +84,7 @@ class FortifyServiceProvider extends ServiceProvider
             $expireMinutes = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
 
             return (new MailMessage)
-                ->subject('Atur Ulang Password — Yayasan Himmatun Ayat Bandung')
+                ->subject('Atur Ulang Password — Yayasan Himatun Ayat Bandung')
                 ->view([
                     'html' => 'emails.auth.reset-password',
                     'text' => 'emails.auth.reset-password-text',
@@ -104,7 +100,7 @@ class FortifyServiceProvider extends ServiceProvider
             $expireMinutes = (int) config('auth.verification.expire', 60);
 
             return (new MailMessage)
-                ->subject('Verifikasi Alamat Email — Yayasan Himmatun Ayat Bandung')
+                ->subject('Verifikasi Alamat Email — Yayasan Himatun Ayat Bandung')
                 ->view([
                     'html' => 'emails.auth.verify-email',
                     'text' => 'emails.auth.verify-email-text',

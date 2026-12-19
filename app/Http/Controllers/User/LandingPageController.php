@@ -7,8 +7,8 @@ use App\Models\AnakAsuh;
 use App\Models\BeritaKegiatan;
 use App\Models\Donasi;
 use App\Models\Kampanye;
-use App\Services\LaporanService;
 use App\Services\RealtimeVersionService;
+use App\Services\SeoService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -54,9 +54,10 @@ class LandingPageController extends Controller
     /**
      * Menampilkan halaman landing page utama untuk user / publik.
      */
-    public function index(RealtimeVersionService $versions)
+    public function index(RealtimeVersionService $versions, SeoService $seo)
     {
         $data = $this->buildLandingData();
+        $title = 'Yayasan Himatun Ayat Bandung | Donasi & Pembinaan Anak Yatim';
 
         return view('user.landing-page.index', [
             ...$data,
@@ -66,14 +67,22 @@ class LandingPageController extends Controller
                 'page' => 'landing',
                 'intervalMs' => 2000,
             ],
-            'title' => 'Yayasan Himmatun Ayat Bandung - Mengukir Senyum dan Masa Depan Anak Yatim',
+            'title' => $title,
+            'seo' => $seo->make([
+                'title' => $title,
+                'description' => 'Yayasan Himatun Ayat Bandung (Himmatun Ayat) adalah panti asuhan dan lembaga sosial resmi di Cibiru Wetan, Bandung untuk pengasuhan, pendidikan, dan donasi transparan anak yatim & dhuafa.',
+                'canonical' => '/',
+                'schemas' => [
+                    $seo->faqSchema(),
+                ],
+            ]),
         ]);
     }
 
     /**
      * Tampilkan / unduh laporan keuangan PDF secara publik tanpa perlu login admin.
      */
-    public function downloadLaporanPdf(Request $request, LaporanService $laporanService)
+    public function downloadLaporanPdf(Request $request)
     {
         $startDate = $request->query('tanggal_awal');
         $endDate = $request->query('tanggal_akhir');
@@ -119,7 +128,7 @@ class LandingPageController extends Controller
         $pdf = Pdf::loadView('user.landing-page.laporan-pdf', compact('donasiPerKampanye', 'summary', 'startDate', 'endDate'));
         $pdf->setPaper('a4', 'portrait');
 
-        $filename = 'laporan-donasi-himmatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.pdf';
+        $filename = 'laporan-donasi-himatun-ayat-'.now('Asia/Jakarta')->format('Ymd-His').'.pdf';
 
         return $pdf->download($filename);
     }
@@ -321,7 +330,7 @@ class LandingPageController extends Controller
             'judul' => $kampanye->judul,
             'kategori' => $kampanye->kategori,
             'deskripsi' => Str::limit(strip_tags((string) $kampanye->deskripsi), $excerptLength),
-            'image' => asset($kampanye->banner_path ?: 'images/User/Renovasi Ruang Belajar.png'),
+            'image' => filled($kampanye->banner_path) ? $kampanye->banner_url : asset('images/User/Renovasi Ruang Belajar.png'),
             'donatur' => (int) $kampanye->donatur_count,
             'terkumpul' => 'Rp '.number_format($kampanye->total_terkumpul, 0, ',', '.'),
             'target' => 'Rp '.number_format((float) $kampanye->target_dana, 0, ',', '.'),
@@ -367,49 +376,13 @@ class LandingPageController extends Controller
                     'judul' => $kegiatan->judul,
                     'waktu' => $hari.', '.$waktu,
                     'lokasi' => $kegiatan->lokasi ?: 'Asrama Cibiru, Bandung',
-                    'penyelenggara' => $kegiatan->penyelenggara ?: 'Yayasan Himmatun Ayat Bandung',
+                    'penyelenggara' => $kegiatan->penyelenggara ?: 'Yayasan Himatun Ayat Bandung',
                     'url' => route('berita-kegiatan.index').'#kalender-kegiatan',
                 ];
             });
         }
 
-        $currentMonth = now()->startOfMonth();
-        $d1 = $currentMonth->copy()->day(19);
-        $d2 = $currentMonth->copy()->day(25);
-        $d3 = $currentMonth->copy()->addMonth()->day(2);
-
-        return collect([
-            [
-                'day' => $d1->format('d'),
-                'month_year' => Str::upper($d1->locale('id')->translatedFormat('M Y')),
-                'badge' => 'Terbuka untuk umum',
-                'judul' => 'Doa Bersama & Santunan Anak Yatim',
-                'waktu' => $d1->locale('id')->translatedFormat('l').', 09.00–11.30 WIB',
-                'lokasi' => 'Asrama Cibiru, Bandung',
-                'penyelenggara' => 'Yayasan Himmatun Ayat Bandung',
-                'url' => route('berita-kegiatan.index').'#kalender-kegiatan',
-            ],
-            [
-                'day' => $d2->format('d'),
-                'month_year' => Str::upper($d2->locale('id')->translatedFormat('M Y')),
-                'badge' => 'Pendaftaran dibuka',
-                'judul' => 'Kelas Inspirasi Bersama Relawan',
-                'waktu' => $d2->locale('id')->translatedFormat('l').', 09.00–12.00 WIB',
-                'lokasi' => 'Ruang Belajar Cikutra',
-                'penyelenggara' => 'Komunitas Relawan Muda Bandung',
-                'url' => route('berita-kegiatan.index').'#kalender-kegiatan',
-            ],
-            [
-                'day' => $d3->format('d'),
-                'month_year' => Str::upper($d3->locale('id')->translatedFormat('M Y')),
-                'badge' => 'Terbuka untuk umum',
-                'judul' => 'Kajian Ahad & Khataman Al-Quran',
-                'waktu' => $d3->locale('id')->translatedFormat('l').', 08.00–10.30 WIB',
-                'lokasi' => 'Asrama Cibiru, Bandung',
-                'penyelenggara' => 'Pengurus Asrama & Pembimbing Tahfidz',
-                'url' => route('berita-kegiatan.index').'#kalender-kegiatan',
-            ],
-        ]);
+        return collect();
     }
 
     /**
@@ -436,9 +409,16 @@ class LandingPageController extends Controller
 
         $totalNominal = (float) $rows->sum('total_nominal');
 
-        if ($totalNominal > 0 && $rows->count() >= 4) {
+        if ($totalNominal <= 0) {
+            return [
+                'badge' => 'Belum Ada Data',
+                'center_label' => '0%',
+                'items' => [],
+            ];
+        }
+
+        if ($rows->count() > 4) {
             $top3 = $rows->take(3)->values();
-            $otherNominal = (float) $rows->slice(3)->sum('total_nominal');
 
             $rawItems = [];
             $sumTop3Pct = 0.0;
@@ -461,15 +441,32 @@ class LandingPageController extends Controller
             $centerPercentage = (int) round($sumTop3Pct);
             $badgeLabel = 'Data Terverifikasi';
         } else {
-            // Struktur 3 Kategori Utama + 1 Lainnya sesuai desain referensi (Total 3 kategori utama = 69%, Lainnya = 31,3%)
-            $rawItems = [
-                ['label' => 'Pendidikan & Santunan', 'percentage' => 54.1, 'color' => $palette[0]],
-                ['label' => 'Dakwah & Syiar Islam', 'percentage' => 8.0, 'color' => $palette[1]],
-                ['label' => 'Operasional Amil', 'percentage' => 6.6, 'color' => $palette[2]],
-                ['label' => 'Program Lainnya', 'percentage' => 31.3, 'color' => $palette[3]],
-            ];
-            $centerPercentage = 69;
-            $badgeLabel = $totalNominal > 0 ? 'Data Terverifikasi' : 'Contoh data';
+            $rawItems = [];
+            $sumPrevPct = 0.0;
+            $lastIndex = $rows->count() - 1;
+            $sumTop3Pct = 0.0;
+
+            foreach ($rows->values() as $idx => $row) {
+                if ($idx === $lastIndex) {
+                    $pct = max(0.0, round(100 - $sumPrevPct, 1));
+                } else {
+                    $pct = round(((float) $row->total_nominal / $totalNominal) * 100, 1);
+                    $sumPrevPct += $pct;
+                }
+
+                if ($idx < 3) {
+                    $sumTop3Pct += $pct;
+                }
+
+                $rawItems[] = [
+                    'label' => $row->kategori_label,
+                    'percentage' => $pct,
+                    'color' => $palette[$idx],
+                ];
+            }
+
+            $centerPercentage = $rows->count() <= 3 ? 100 : (int) round($sumTop3Pct);
+            $badgeLabel = 'Data Terverifikasi';
         }
 
         // Hitung stroke-dasharray & stroke-dashoffset untuk SVG Donut (keliling lingkaran = 100)

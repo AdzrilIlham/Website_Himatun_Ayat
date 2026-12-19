@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Verifikasi Email — Yayasan Himmatun Ayat Bandung</title>
+    <title>Verifikasi Email — Yayasan Himatun Ayat Bandung</title>
     <x-favicon />
 
     <!-- Fonts -->
@@ -26,7 +26,7 @@
             <div class="text-center mb-6">
                 <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.04)] p-2 mx-auto mb-3.5 transition-transform hover:scale-105">
                     <img src="{{ asset('images/logo-himmatun-ayat.avif') }}" 
-                         alt="Logo Himmatun Ayat" 
+                         alt="Logo Himatun Ayat" 
                          class="w-11 h-11 object-contain">
                 </div>
 
@@ -74,7 +74,7 @@
 
         <!-- Footer -->
         <div class="mt-6 text-center text-xs text-slate-400 space-y-0.5">
-            <p>&copy; {{ date('Y') }} Yayasan Himmatun Ayat Bandung.</p>
+            <p>&copy; {{ date('Y') }} Yayasan Himatun Ayat Bandung.</p>
             <p class="text-[11px] text-slate-400/90">Sistem Informasi Pengelolaan Yayasan Terpadu</p>
         </div>
     </div>

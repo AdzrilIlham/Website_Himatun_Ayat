@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Kelola Administrator — Yayasan Himmatun Ayat')
+@section('title', 'Kelola Administrator — Yayasan Himatun Ayat')
 @section('breadcrumb', 'Kelola Admin')
 
 @section('content')
@@ -50,7 +50,7 @@
 
                 <div>
                     <label for="email" class="block text-xs font-semibold text-foreground mb-1">Alamat Email</label>
-                    <input type="email" id="email" name="email" value="{{ old('email') }}" required placeholder="admin@himmatunayat.org"
+                    <input type="email" id="email" name="email" value="{{ old('email') }}" required placeholder="admin@himatunayat.org"
                            class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-border bg-background text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 outline-none transition">
                 </div>
 

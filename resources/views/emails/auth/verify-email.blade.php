@@ -1,7 +1,7 @@
 @extends('emails.layouts.auth')
 
-@section('title', 'Verifikasi Alamat Email — Yayasan Himmatun Ayat Bandung')
-@section('preheader', 'Verifikasikan alamat email akun Administrator Yayasan Himmatun Ayat Bandung Anda untuk melanjutkan.')
+@section('title', 'Verifikasi Alamat Email — Yayasan Himatun Ayat Bandung')
+@section('preheader', 'Verifikasikan alamat email akun Administrator Yayasan Himatun Ayat Bandung Anda untuk melanjutkan.')
 @section('header_subtitle', 'Verifikasi Alamat Email')
 @section('badge', 'Verifikasi Email')
 
@@ -11,7 +11,7 @@
     </p>
 
     <p style="margin: 0 0 22px 0; font-size: 14px; color: #334155; line-height: 1.7;">
-        Terima kasih telah mengakses panel Administrator <strong style="color: #1B4332;">Yayasan Himmatun Ayat Bandung</strong>. Sebelum melanjutkan, silakan konfirmasi kepemilikan alamat email Anda (<strong style="color: #0F172A;">{{ $user->email }}</strong>) dengan menekan tombol di bawah ini.
+        Terima kasih telah mengakses panel Administrator <strong style="color: #1B4332;">Yayasan Himatun Ayat Bandung</strong>. Sebelum melanjutkan, silakan konfirmasi kepemilikan alamat email Anda (<strong style="color: #0F172A;">{{ $user->email }}</strong>) dengan menekan tombol di bawah ini.
     </p>
 
     <!-- Bulletproof CTA Button -->

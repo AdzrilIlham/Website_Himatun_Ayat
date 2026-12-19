@@ -17,9 +17,13 @@ class DashboardDemoSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            return;
+        }
+
         // 1. Buat User Admin
         $admin = User::firstOrCreate(
-            ['email' => 'admin@himmatunayat.org'],
+            ['email' => 'admin@himatunayat.org'],
             [
                 'name' => 'Admin Yayasan',
                 'password' => 'password123',

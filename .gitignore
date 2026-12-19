@@ -20,7 +20,6 @@
 /public/build
 /public/fonts-manifest.dev.json
 /public/hot
-/public/robots.txt
 /public/storage
 /storage/*.key
 /storage/pail
@@ -31,5 +30,5 @@ Homestead.yaml
 Thumbs.db
 .postman
 /postman
-MANUAL_BOOK_YAYASAN_HIMATUN_AYAT.pdf
 VIDEO_PROFILE_YAYASAN_HIMATUN_AYAT.mp4
+MANUAL_BOOK_YAYASAN_HIMATUN_AYAT.pdf

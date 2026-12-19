@@ -46,7 +46,7 @@ class CreateInitialAdmin extends Command
             return self::FAILURE;
         }
 
-        info('=== Inisialisasi Akun Administrator Yayasan Himmatun Ayat ===');
+        info('=== Inisialisasi Akun Administrator Yayasan Himatun Ayat ===');
 
         // 2. Interactive prompts with input masking for credentials
         $name = text(
@@ -60,7 +60,7 @@ class CreateInitialAdmin extends Command
 
         $email = text(
             label: 'Alamat Email',
-            placeholder: 'admin@himmatunayat.org',
+            placeholder: 'admin@himatunayat.org',
             required: true,
             validate: function (string $value) {
                 $v = Validator::make(['email' => strtolower(trim($value))], [

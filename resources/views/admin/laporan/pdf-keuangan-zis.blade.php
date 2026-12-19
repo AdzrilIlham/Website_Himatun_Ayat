@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Laporan Ringkasan Keuangan &amp; Arus Kas ZIS - Yayasan Himmatun Ayat Bandung</title>
+    <title>Laporan Ringkasan Keuangan &amp; Arus Kas ZIS - Yayasan Himatun Ayat Bandung</title>
     <style>
         body {
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -186,9 +186,15 @@
     @endphp
 
     <div class="header">
-        <h1>YAYASAN HIMMATUN AYAT BANDUNG</h1>
+        <h1>YAYASAN HIMATUN AYAT BANDUNG</h1>
         <p>Jl. Cibiru Indah 7 RT/RW 04/14 Des. Cibiru Wetan, Kec. Cileunyi, Kab. Bandung</p>
-        <p>Telepon / WhatsApp: +62 812-2334-455 &bull; Email: admin@himmatunayat.org</p>
+        @php
+            $waRaw = preg_replace('/\D+/', '', (string) config('app.whatsapp_admin', '6285862033063'));
+            $waDisplay = str_starts_with($waRaw, '62') ? '0'.substr($waRaw, 2) : $waRaw;
+            $mailFrom = (string) config('mail.from.address', '');
+            $showMail = filled($mailFrom) && ! str_ends_with(strtolower($mailFrom), '@example.com');
+        @endphp
+        <p>Telepon / WhatsApp: {{ $waDisplay }}@if($showMail) &bull; Email: {{ $mailFrom }}@endif</p>
     </div>
 
     <div class="title-block">

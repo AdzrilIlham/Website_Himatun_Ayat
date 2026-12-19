@@ -4,8 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="robots" content="noindex, nofollow">
 
-    <title>Login Admin — Yayasan Himmatun Ayat Bandung</title>
+    <title>Login Admin — Yayasan Himatun Ayat Bandung</title>
     <x-favicon />
 
     <!-- Fonts -->
@@ -28,12 +29,12 @@
                 <!-- White Square Logo Box -->
                 <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.04)] p-2 mx-auto mb-3.5 transition-transform hover:scale-105">
                     <img src="{{ asset('images/logo-himmatun-ayat.avif') }}" 
-                         alt="Logo Himmatun Ayat" 
+                         alt="Logo Himatun Ayat" 
                          class="w-11 h-11 object-contain">
                 </div>
 
                 <div>
-                    <h1 class="text-[22px] font-bold text-slate-800 tracking-tight">Yayasan Himmatun Ayat</h1>
+                    <h1 class="text-[22px] font-bold text-slate-800 tracking-tight">Yayasan Himatun Ayat</h1>
                     <p class="text-[13px] text-slate-500 font-normal mt-1">Masuk untuk mengakses dashboard manajemen</p>
                 </div>
             </div>
@@ -171,7 +172,7 @@
 
         <!-- Footer -->
         <div class="mt-6 text-center text-xs text-slate-400 space-y-0.5">
-            <p>&copy; {{ date('Y') }} Yayasan Himmatun Ayat Bandung.</p>
+            <p>&copy; {{ date('Y') }} Yayasan Himatun Ayat Bandung.</p>
             <p class="text-[11px] text-slate-400/90">Sistem Informasi Pengelolaan Yayasan Terpadu</p>
         </div>
     </div>

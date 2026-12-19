@@ -571,20 +571,25 @@ class PengajuanKegiatanTest extends TestCase
 
     public function test_public_submission_is_rate_limited_after_five_requests(): void
     {
-        $payload = [
+        $basePayload = [
             'nama_pemohon' => 'Komunitas Throttle',
             'nomor_whatsapp' => '081234567890',
-            'tanggal' => now()->addDays(5)->toDateString(),
             'waktu' => '09.00 - 12.00 WIB',
             'jenis_kegiatan' => 'Santunan & Bakti Sosial',
             'rencana_kegiatan' => 'Berbagi makan siang dan doa bersama santri asuh.',
         ];
 
         for ($i = 0; $i < 5; $i++) {
-            $this->postJson(route('pengajuan-kegiatan.store'), $payload)->assertStatus(200);
+            $this->postJson(route('pengajuan-kegiatan.store'), [
+                ...$basePayload,
+                'tanggal' => now()->addDays(5 + $i)->toDateString(),
+            ])->assertStatus(200);
         }
 
-        $this->postJson(route('pengajuan-kegiatan.store'), $payload)->assertStatus(429);
+        $this->postJson(route('pengajuan-kegiatan.store'), [
+            ...$basePayload,
+            'tanggal' => now()->addDays(10)->toDateString(),
+        ])->assertStatus(429);
     }
 
     public function test_public_realtime_polling_does_not_exhaust_pengajuan_kegiatan_rate_limit(): void

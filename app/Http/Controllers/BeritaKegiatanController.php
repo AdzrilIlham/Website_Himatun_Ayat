@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\PengajuanKegiatanController as AdminPengajuanCont
 use App\Models\BeritaKegiatan;
 use App\Models\PengajuanKegiatan;
 use App\Services\RealtimeVersionService;
+use App\Services\SeoService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -53,11 +54,7 @@ class BeritaKegiatanController extends Controller
                 ->values();
         }
 
-        if ($calendarEvents->isEmpty() && $pendingEvents->isEmpty()) {
-            $calendarEvents = collect($this->defaultKalenderKegiatan());
-        } else {
-            $calendarEvents = $calendarEvents->concat($pendingEvents)->values();
-        }
+        $calendarEvents = $calendarEvents->concat($pendingEvents)->values();
 
         return $calendarEvents->all();
     }
@@ -65,7 +62,7 @@ class BeritaKegiatanController extends Controller
     /**
      * Menampilkan halaman publik Berita & Kegiatan.
      */
-    public function index(RealtimeVersionService $versions)
+    public function index(RealtimeVersionService $versions, SeoService $seo)
     {
         $hasKalenderColumn = Schema::hasColumn('berita_kegiatans', 'terjadwal_di_kalender');
 
@@ -95,7 +92,28 @@ class BeritaKegiatanController extends Controller
             'intervalMs' => 2000,
         ];
 
-        return view('user.berita-kegiatan.index', compact('featured', 'articles', 'events', 'calendarEvents', 'realtimeKalenderConfig'));
+        $title = 'Berita & Kalender Kegiatan - Yayasan Himatun Ayat Bandung';
+        $seoData = $seo->make([
+            'title' => $title,
+            'description' => 'Dokumentasi berita terbaru, agenda kegiatan anak asuh, serta formulir pengajuan kunjungan dan santunan di Yayasan Himatun Ayat Bandung.',
+            'canonical' => '/berita-kegiatan',
+            'schemas' => [
+                $seo->breadcrumbSchema([
+                    ['name' => 'Beranda', 'url' => '/'],
+                    ['name' => 'Berita & Kegiatan', 'url' => '/berita-kegiatan'],
+                ]),
+            ],
+        ]);
+
+        return view('user.berita-kegiatan.index', [
+            'featured' => $featured,
+            'articles' => $articles,
+            'events' => $events,
+            'calendarEvents' => $calendarEvents,
+            'realtimeKalenderConfig' => $realtimeKalenderConfig,
+            'title' => $title,
+            'seo' => $seoData,
+        ]);
     }
 
     /**
@@ -219,7 +237,7 @@ class BeritaKegiatanController extends Controller
             'badge_title' => 'Dibooking (Menunggu ACC)',
             'organizer' => 'Sudah Dibooking (Menunggu ACC Admin)',
             'time' => $pengajuan->waktu ?: '08.00 - 12.00 WIB',
-            'location' => 'Asrama Yayasan Himmatun Ayat Bandung',
+            'location' => 'Asrama Yayasan Himatun Ayat Bandung',
             'description' => 'Slot waktu ini sudah dibooking oleh pemohon lain dan sedang menunggu persetujuan (ACC) Admin.',
             'category' => $pengajuan->jenis_kegiatan,
             'is_pending' => true,
@@ -264,7 +282,7 @@ class BeritaKegiatanController extends Controller
             'content_html' => $this->renderContent($berita),
             'tags' => $this->resolveTags($berita),
             'image_caption' => $berita->keterangan_gambar
-                ?: 'Dokumentasi Yayasan Himmatun Ayat Bandung',
+                ?: 'Dokumentasi Yayasan Himatun Ayat Bandung',
         ];
     }
 
@@ -283,7 +301,7 @@ class BeritaKegiatanController extends Controller
 
         return <<<HTML
             <p class="lead">{$excerpt}</p>
-            <p>Catatan ini menjadi bagian dari dokumentasi kegiatan {$category} Yayasan Himmatun Ayat Bandung bersama anak asuh dan keluarga binaan. Setiap langkah kecil yang dijalani bersama diharapkan membawa manfaat nyata bagi keseharian mereka.</p>
+            <p>Catatan ini menjadi bagian dari dokumentasi kegiatan {$category} Yayasan Himatun Ayat Bandung bersama anak asuh dan keluarga binaan. Setiap langkah kecil yang dijalani bersama diharapkan membawa manfaat nyata bagi keseharian mereka.</p>
             <h2>Bersama merawat amanah</h2>
             <p>Dukungan para donatur dan mitra menjadi bagian penting dari keberlangsungan program ini. Amanah yang dititipkan tidak hanya memenuhi kebutuhan sesaat, tetapi juga menemani proses tumbuh dan belajar adik-adik asuh.</p>
             <div class="callout">
@@ -339,7 +357,7 @@ class BeritaKegiatanController extends Controller
             'date_formatted' => $kegiatan->tanggal->locale('id')->translatedFormat('l, j F Y'),
             'title' => $kegiatan->judul,
             'badge_title' => $badgeTitle,
-            'organizer' => $kegiatan->penyelenggara ?: 'Pengurus Yayasan Himmatun Ayat Bandung',
+            'organizer' => $kegiatan->penyelenggara ?: 'Pengurus Yayasan Himatun Ayat Bandung',
             'time' => $waktu ?: '09.00–12.00 WIB',
             'location' => $kegiatan->lokasi ?: 'Asrama Cibiru, Bandung',
             'description' => $deskripsi,
@@ -347,71 +365,11 @@ class BeritaKegiatanController extends Controller
         ];
     }
 
-    /**
-     * Fallback data kalender pada bulan berjalan jika migrasi/seeder terbaru belum dijalankan.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    private function defaultKalenderKegiatan(): array
-    {
-        $currentMonth = now()->startOfMonth();
-        $date12 = $currentMonth->copy()->day(12);
-        $date19 = $currentMonth->copy()->day(19);
-        $date25 = $currentMonth->copy()->day(25);
-
-        return [
-            [
-                'id' => 101,
-                'date_iso' => $date12->toDateString(),
-                'day' => 12,
-                'month' => (int) $date12->format('n') - 1,
-                'year' => (int) $date12->format('Y'),
-                'date_formatted' => $date12->locale('id')->translatedFormat('l, j F Y'),
-                'title' => 'Khotmil Quran & Doa Bersama Santri',
-                'badge_title' => 'Khotmil Quran',
-                'organizer' => 'Pengurus Asrama & Pembimbing Tahfidz',
-                'time' => '08.00–11.00 WIB',
-                'location' => 'Asrama Cibiru, Bandung',
-                'description' => "Majelis khataman Al-Qur'an bulanan bersama seluruh santri asuh, pembimbing tahfidz, serta pembacaan doa keberkahan bagi para donatur dan muhsinin.",
-                'category' => 'Tahfidz Quran',
-            ],
-            [
-                'id' => 102,
-                'date_iso' => $date19->toDateString(),
-                'day' => 19,
-                'month' => (int) $date19->format('n') - 1,
-                'year' => (int) $date19->format('Y'),
-                'date_formatted' => $date19->locale('id')->translatedFormat('l, j F Y'),
-                'title' => 'Doa Bersama & Santunan Bulanan Santri',
-                'badge_title' => 'Doa Bersama',
-                'organizer' => 'HIMA RPL UPI Cibiru',
-                'time' => '13.30–15.00 WIB',
-                'location' => 'Asrama Cibiru, Bandung',
-                'description' => 'Silaturahmi berkah bersama seluruh anak asuh, pembacaan tahlil & istighotsah bersama, tausiyah santapan rohani, serta penyaluran santunan amanah donatur.',
-                'category' => 'Sosial',
-            ],
-            [
-                'id' => 103,
-                'date_iso' => $date25->toDateString(),
-                'day' => 25,
-                'month' => (int) $date25->format('n') - 1,
-                'year' => (int) $date25->format('Y'),
-                'date_formatted' => $date25->locale('id')->translatedFormat('l, j F Y'),
-                'title' => 'Kelas Relawan & Inspirasi Profesi',
-                'badge_title' => 'Kelas Relawan',
-                'organizer' => 'Komunitas Relawan Muda Bandung',
-                'time' => '09.00–12.00 WIB',
-                'location' => 'Ruang Belajar Cibiru, Bandung',
-                'description' => 'Berbagi cerita profesi, pendampingan belajar interaktif, dan sesi motivasi kreatif bersama kakak-kakak relawan untuk menumbuhkan cita-cita anak asuh.',
-                'category' => 'Pendidikan',
-            ],
-        ];
-    }
-
-    public function show(BeritaKegiatan $beritaKegiatan)
+    public function show(BeritaKegiatan $beritaKegiatan, SeoService $seo)
     {
         abort_unless($beritaKegiatan->status === 'tayang' && $beritaKegiatan->tanggal->lte(today()), 404);
         $article = $this->formatDetail($beritaKegiatan);
+        $article['updated_iso'] = $beritaKegiatan->updated_at?->toIso8601String() ?? $beritaKegiatan->tanggal->toIso8601String();
 
         $related = BeritaKegiatan::query()
             ->dipublikasikan()
@@ -422,10 +380,34 @@ class BeritaKegiatanController extends Controller
             ->get()
             ->map(fn (BeritaKegiatan $berita) => $this->formatBerita($berita));
 
+        $canonicalPath = '/berita-kegiatan/'.$beritaKegiatan->slug;
+        $title = $beritaKegiatan->judul.' — Yayasan Himatun Ayat Bandung';
+
         return view('user.berita-kegiatan.show', [
             'article' => $article,
             'related' => $related,
-            'title' => $beritaKegiatan->judul.' — Yayasan Himmatun Ayat Bandung',
+            'title' => $title,
+            'seo' => $seo->make([
+                'title' => $title,
+                'description' => $beritaKegiatan->ringkasan ?: $beritaKegiatan->judul,
+                'keywords' => array_merge($article['tags'] ?? [], ['Yayasan Himatun Ayat Bandung', 'Berita Panti Asuhan Bandung']),
+                'canonical' => $canonicalPath,
+                'og_type' => 'article',
+                'image' => $article['image'] ?? null,
+                'image_alt' => $article['image_caption'] ?? $beritaKegiatan->judul,
+                'published_time' => $beritaKegiatan->tanggal->toIso8601String(),
+                'modified_time' => $article['updated_iso'],
+                'section' => $beritaKegiatan->kategori,
+                'tags' => $article['tags'] ?? [],
+                'schemas' => [
+                    $seo->articleSchema($article, $canonicalPath),
+                    $seo->breadcrumbSchema([
+                        ['name' => 'Beranda', 'url' => '/'],
+                        ['name' => 'Berita & Kegiatan', 'url' => '/berita-kegiatan'],
+                        ['name' => $beritaKegiatan->judul, 'url' => $canonicalPath],
+                    ]),
+                ],
+            ]),
         ]);
     }
 }

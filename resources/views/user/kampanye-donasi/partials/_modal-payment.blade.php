@@ -60,7 +60,7 @@
                 @if ($paymentStep === 1)
                     <!-- STEP 1: POP-UP SESUAI MOCKUP -->
 
-                    <!-- Header Card: [X] Yayasan Himatun -->
+                    <!-- Header Card: [X] Yayasan Himatun Ayat -->
                     <div class="bg-card rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 flex items-center gap-4 shadow-2xs border border-border/50">
                         <button type="button" @click="closeModal()" class="text-danger hover:text-red-700 transition cursor-pointer p-0.5 flex items-center justify-center" aria-label="Tutup">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -68,7 +68,7 @@
                             </svg>
                         </button>
                         <h3 class="text-base sm:text-lg font-bold text-brand-900 tracking-tight">
-                            Yayasan Himatun
+                            Yayasan Himatun Ayat
                         </h3>
                     </div>
 
@@ -157,7 +157,7 @@
                 @else
                     <!-- STEP 2: DETAIL INSTRUKSI PEMBAYARAN & UPLOAD BUKTI -->
 
-                    <!-- Header Card Step 2: [<- Kembali] [Yayasan Himatun] [X] -->
+                    <!-- Header Card Step 2: [<- Kembali] [Yayasan Himatun Ayat] [X] -->
                     <div class="bg-card rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-2 shadow-2xs border border-border/50">
                         <button type="button" wire:click="backToStepOne"
                             class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-brand-700 hover:underline cursor-pointer">

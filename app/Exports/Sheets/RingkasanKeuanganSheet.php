@@ -36,7 +36,7 @@ class RingkasanKeuanganSheet implements FromArray, ShouldAutoSize, WithColumnFor
         $persenBulanLaluPrefix = $m['persen_bulan_lalu'] >= 0 ? '+' : '';
 
         $rows = [
-            ['LAPORAN RINGKASAN KEUANGAN & ARUS KAS ZIS - YAYASAN HIMMATUN AYAT BANDUNG'],
+            ['LAPORAN RINGKASAN KEUANGAN & ARUS KAS ZIS - YAYASAN HIMATUN AYAT BANDUNG'],
             ['Dicetak pada: '.now('Asia/Jakarta')->translatedFormat('d F Y H:i').' WIB'],
             [''],
             ['RINGKASAN 4 PILAR KEUANGAN & ARUS KAS'],

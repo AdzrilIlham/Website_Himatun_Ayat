@@ -15,3 +15,13 @@ storage/framework/sessions/*
 storage/framework/views/*.php
 .phpunit.cache
 .phpunit.result.cache
+tests
+.postman
+postman
+compose.yaml
+README.md
+tutordocker.md
+DESIGN_SYSTEM.md
+CLAUDE.md
+AGENTS.md
+boost.json
