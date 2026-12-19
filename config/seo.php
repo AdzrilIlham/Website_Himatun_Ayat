@@ -34,7 +34,7 @@ return [
     'locale' => 'id_ID',
     'language' => 'id',
 
-    'google_site_verification' => env('GOOGLE_SITE_VERIFICATION'),
+    'google_site_verification' => env('GOOGLE_SITE_VERIFICATION', '-hKzzLsT_1QiZL0RC4UvZ-PYfh_GwD-pL_wj2_W9amM'),
 
     'organization' => [
         'phone' => '+62-858-6203-3063',
