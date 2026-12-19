@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('purpose', 40);
             $table->string('code_hash', 64);
             $table->unsignedTinyInteger('attempts')->default(0);
-            $table->timestamp('expires_at');
+            $table->timestamp('expires_at')->nullable();
             $table->timestamp('consumed_at')->nullable();
             $table->string('ip_address', 45)->nullable();
             $table->timestamps();
