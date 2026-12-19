@@ -256,8 +256,8 @@
             </div>
 
             <!-- User Footer (Admin Yayasan / Admin) -->
-            <div class="shrink-0 p-4 border-t border-border-line-1 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-2"
-                 :class="isSidebarMinimized ? 'lg:flex-col lg:justify-center' : 'lg:justify-between'">
+            <div class="shrink-0 p-4 border-t border-border-line-1 flex flex-col lg:items-center gap-3 lg:gap-2"
+                 :class="isSidebarMinimized ? 'lg:flex-col lg:justify-center lg:px-2' : 'lg:flex-row lg:justify-between'">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-brand-700 flex items-center justify-center font-bold text-xs text-white shrink-0">
                         {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 2)) }}
@@ -267,7 +267,7 @@
                         <p class="text-muted-foreground font-medium truncate">{{ auth()->user()->email ?? 'Administrator' }}</p>
                     </div>
                 </div>
-                <form method="POST" action="{{ route('logout') }}" class="hidden lg:inline shrink-0">
+                <form method="POST" action="{{ route('logout') }}" class="hidden lg:inline-flex shrink-0">
                     @csrf
                     <button type="submit"
                             data-confirm="Apakah Anda yakin ingin keluar dari sesi Admin Panel?"
@@ -276,7 +276,7 @@
                             data-confirm-button="Ya, Keluar"
                             title="Keluar"
                             aria-label="Keluar"
-                            class="p-1.5 text-danger hover:text-danger/80 hover:bg-danger-soft rounded-lg transition cursor-pointer">
+                            class="inline-flex items-center justify-center p-1.5 text-danger hover:text-danger/80 hover:bg-danger-soft rounded-lg transition cursor-pointer">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
                         </svg>
