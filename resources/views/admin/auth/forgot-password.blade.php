@@ -55,7 +55,7 @@
                             </svg>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <h2 class="text-sm font-bold text-brand-900">Tautan Berhasil Dikirim!</h2>
+                            <h2 class="text-sm font-bold text-brand-900">Permintaan Diproses</h2>
                             <p class="mt-1 text-xs text-brand-800 leading-relaxed">
                                 {{ session('status') }}
                             </p>

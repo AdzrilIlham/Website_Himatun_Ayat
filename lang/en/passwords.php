@@ -14,7 +14,7 @@ return [
     */
 
     'reset' => 'Password Anda berhasil diperbarui.',
-    'sent' => 'Kami telah mengirimkan tautan reset password ke email Anda.',
+    'sent' => 'Jika email tersebut terdaftar di sistem kami, tautan reset password akan dikirimkan ke kotak masuk Anda.',
     'throttled' => 'Mohon tunggu beberapa saat sebelum mencoba kembali.',
     'token' => 'Token reset password ini tidak valid atau sudah kedaluwarsa.',
     'user' => 'Alamat email tersebut tidak ditemukan di sistem kami.',
